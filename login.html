@@ -3,11 +3,12 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <title>Sign In — Dramakan</title>
-    <meta name="description" content="Sign in or create your Dramakan account to sync your watchlist, history, and VIP perks.">
-    <meta name="theme-color" content="#000000">
+    <title>Sign In — VYBE</title>
+    <meta name="description" content="Sign in or create your VYBE account to sync your library, history, and VIP perks.">
+    <meta name="theme-color" content="#08080a">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="VYBE">
 
     <link rel="icon" href="/favicon.ico" sizes="any">
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon.png">
@@ -16,727 +17,1050 @@
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
 
-    <style>
-        :root {
-            --bg: #000000;
-            --surface: #121216;
-            --accent: #a855f7;
-            --accent-bright: #c084fc;
-            --text: #f5f5f7;
-            --muted: #8e8e93;
-            --ok: #34d399;
-            --err: #f87171;
-            --glass: linear-gradient(160deg, rgba(255, 255, 255, 0.08) 0%, rgba(18, 18, 24, 0.78) 100%);
-            --glass-border: rgba(255, 255, 255, 0.14);
-            --glass-shine: inset 0 1px 0 rgba(255, 255, 255, 0.24);
-            --ease: cubic-bezier(0.22, 1, 0.36, 1);
-            --tint-a: rgba(168, 85, 247, 0.24);
-            --tint-b: rgba(109, 40, 217, 0.14);
-        }
+    <link rel="stylesheet" href="vybe.css">
 
-        body.register-mode {
-            --tint-a: rgba(192, 132, 252, 0.24);
-            --tint-b: rgba(236, 72, 153, 0.14);
-        }
-        body.forgot-mode {
-            --tint-a: rgba(56, 189, 248, 0.22);
-            --tint-b: rgba(124, 58, 237, 0.16);
-        }
-
-        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-        html, body {
-            background: var(--bg);
-            color: var(--text);
-            font-family: -apple-system, BlinkMacSystemFont, 'Plus Jakarta Sans', sans-serif;
-            min-height: 100dvh;
+    <style data-page-style="login">
+        #vybe-view[data-page="login"] {
+            width: 100%;
+            max-width: 100%;
             overflow-x: clip;
-            -webkit-font-smoothing: antialiased;
-        }
-        a { color: inherit; text-decoration: none; }
-        button { font: inherit; color: inherit; background: none; border: none; cursor: pointer; }
-
-        body {
             display: flex;
-            flex-direction: column;
             align-items: center;
             justify-content: center;
-            padding: 76px 16px 32px;
-            position: relative;
         }
 
-        /* Lightweight GPU Ambient Glow */
-        .ambient-bg {
-            position: fixed;
+        .a-wrap {
+            width: 100%;
+            max-width: 1120px;
+            margin: 0 auto;
+            padding: 14px var(--pad) 44px;
+        }
+
+        /* --- ASYMMETRIC ARCHITECTURAL AUTH STAGE --- */
+        .a-stage {
+            width: 100%;
+            display: grid;
+            grid-template-columns: minmax(0, 1.08fr) minmax(360px, 440px);
+            gap: 20px;
+            align-items: stretch;
+        }
+
+        /* LEFT: LIVE CINEMA SHOWCASE CARD (DESKTOP) */
+        .a-showcase {
+            position: relative;
+            min-height: 540px;
+            border-radius: 30px;
+            padding: 28px;
+            overflow: hidden;
+            background: var(--s1);
+            border: 1px solid var(--border);
+            box-shadow: var(--shine), var(--shadow);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            isolation: isolate;
+        }
+        .a-art {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: center 22%;
+            opacity: 0;
+            transform: scale(1.06);
+            transition: opacity 0.85s var(--ease), transform 1.4s var(--ease);
+            pointer-events: none;
+            z-index: -2;
+        }
+        .a-art.is-active { opacity: 0.52; transform: scale(1); }
+        .a-showcase::after {
+            content: "";
+            position: absolute;
             inset: 0;
             z-index: -1;
-            pointer-events: none;
             background:
-                radial-gradient(ellipse 65% 55% at 22% 10%, var(--tint-a), transparent 70%),
-                radial-gradient(ellipse 60% 55% at 80% 88%, var(--tint-b), transparent 70%);
-            transition: background 0.6s ease;
+                radial-gradient(65% 60% at 10% 0%, rgba(242, 185, 75, 0.16), transparent 68%),
+                linear-gradient(180deg, rgba(8, 8, 10, 0.34) 0%, rgba(8, 8, 10, 0.72) 55%, rgba(8, 8, 10, 0.96) 100%);
         }
 
-        /* Top Minimal Bar */
-        .top-bar {
-            position: fixed;
-            top: 0;
-            inset-inline: 0;
-            z-index: 20;
+        .a-show-top {
             display: flex;
             align-items: center;
             justify-content: space-between;
-            padding: 16px clamp(16px, 4vw, 44px);
+            gap: 10px;
         }
-        .back-pill {
-            height: 36px;
-            padding: 0 15px;
+        .a-live-pill {
+            padding: 6px 12px;
             border-radius: 999px;
-            background: rgba(28, 28, 34, 0.65);
-            backdrop-filter: blur(18px) saturate(160%);
-            -webkit-backdrop-filter: blur(18px) saturate(160%);
-            border: 1px solid var(--glass-border);
-            box-shadow: var(--glass-shine);
-            font-size: 0.82rem;
-            font-weight: 600;
-            color: rgba(245, 245, 247, 0.85);
+            background: rgba(12, 12, 16, 0.72);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid var(--border-hi);
+            color: var(--yellow);
+            font-size: 0.7rem;
+            font-weight: 800;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
             display: inline-flex;
             align-items: center;
             gap: 7px;
-            transition: background 0.2s ease, color 0.2s ease;
-        }
-        .back-pill:hover { background: rgba(255, 255, 255, 0.16); color: #fff; }
-
-        /* --- APPLE LIQUID GLASS AUTH CARD --- */
-        .auth-card {
-            position: relative;
-            width: min(420px, 100%);
-            border-radius: 28px;
-            background: var(--glass);
-            backdrop-filter: blur(32px) saturate(180%);
-            -webkit-backdrop-filter: blur(32px) saturate(180%);
-            border: 1px solid var(--glass-border);
-            box-shadow: 0 32px 72px rgba(0, 0, 0, 0.78), var(--glass-shine);
+            max-width: 100%;
+            white-space: nowrap;
             overflow: hidden;
-            --mx: 50%;
-            --my: 50%;
+            text-overflow: ellipsis;
         }
-        .auth-card::after {
-            content: '';
+        .a-live-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: var(--yellow);
+            box-shadow: 0 0 10px var(--yellow);
+            flex-shrink: 0;
+        }
+
+        .a-show-foot {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+        .a-show-foot h1 {
+            font-size: clamp(1.9rem, 3vw, 2.7rem);
+            font-weight: 800;
+            letter-spacing: -0.035em;
+            line-height: 1.04;
+            max-width: 14ch;
+        }
+        .a-show-foot h1 span {
+            background: var(--vybe-grad);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+        .a-show-foot p {
+            font-size: 0.9rem;
+            line-height: 1.55;
+            color: rgba(244, 242, 238, 0.72);
+            max-width: 42ch;
+        }
+
+        .a-perks {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            padding-top: 6px;
+        }
+        .a-perk {
+            padding: 7px 12px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid var(--border);
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: rgba(244, 242, 238, 0.86);
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+        }
+        .a-perk i { color: var(--yellow); font-size: 0.72rem; }
+
+        /* RIGHT: SMOKED GLASS AUTH STUDIO CARD */
+        .a-card {
+            position: relative;
+            border-radius: 30px;
+            padding: 28px 26px 26px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            overflow: hidden;
+            isolation: isolate;
+            --mx: 50%;
+            --my: 0%;
+        }
+        .a-card::after {
+            content: "";
             position: absolute;
             inset: 0;
             pointer-events: none;
-            background: radial-gradient(circle 220px at var(--mx) var(--my), rgba(255, 255, 255, 0.055), transparent 78%);
+            z-index: 0;
+            background: radial-gradient(circle 240px at var(--mx) var(--my), rgba(242, 185, 75, 0.08), transparent 72%);
         }
+        .a-card > * { position: relative; z-index: 1; }
 
-        .card-head {
-            position: relative;
-            z-index: 2;
-            padding: 34px 30px 14px;
-            text-align: center;
-        }
-        .brand {
-            font-size: 1.85rem;
+        /* Mobile Top Ambient Ribbon (Hidden on Desktop) */
+        .a-mob-ribbon { display: none; }
+
+        .a-card-head { margin-bottom: 20px; }
+        .a-card-title {
+            font-size: 1.55rem;
             font-weight: 800;
-            letter-spacing: -0.045em;
-            display: inline-block;
-            margin-bottom: 6px;
+            letter-spacing: -0.03em;
+            line-height: 1.1;
         }
-        .brand span { color: var(--accent-bright); }
-        .card-sub { font-size: 0.84rem; color: var(--muted); margin-bottom: 22px; }
+        .a-card-sub {
+            margin-top: 5px;
+            font-size: 0.83rem;
+            color: var(--muted);
+            font-weight: 500;
+        }
 
-        /* Apple Segmented Control */
-        .seg-wrap { position: relative; height: 42px; }
-        .seg-control {
+        /* Measured Gliding Segmented Control */
+        .a-seg-wrap { position: relative; margin-bottom: 22px; min-height: 44px; }
+        .a-seg {
             position: relative;
-            display: flex;
-            padding: 3px;
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            padding: 4px;
             border-radius: 999px;
-            background: rgba(0, 0, 0, 0.45);
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            transition: opacity 0.25s ease, transform 0.25s ease;
+            background: rgba(8, 8, 10, 0.62);
+            border: 1px solid var(--border);
+            isolation: isolate;
+            transition: opacity 0.22s ease, transform 0.22s var(--ease);
         }
-        body.forgot-mode .seg-control { opacity: 0; transform: translateY(-6px); pointer-events: none; }
+        .a-seg.hidden { opacity: 0; transform: translateY(-6px); pointer-events: none; }
 
-        .seg-thumb {
+        .a-glider {
             position: absolute;
-            top: 3px;
-            left: 3px;
-            width: calc(50% - 3px);
-            height: calc(100% - 6px);
+            top: 4px;
+            left: 0;
+            height: calc(100% - 8px);
             border-radius: 999px;
-            background: #fff;
-            transition: transform 0.4s var(--ease);
-            z-index: 1;
+            background: var(--vybe-grad);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 6px 18px -5px rgba(239, 176, 56, 0.5);
+            z-index: 0;
+            pointer-events: none;
+            opacity: 0;
+            transition: transform 0.34s var(--glide), width 0.34s var(--glide), opacity 0.2s ease;
+            will-change: transform, width;
         }
-        .seg-btn {
-            position: relative;
-            z-index: 2;
-            flex: 1;
-            height: 34px;
-            font-size: 0.84rem;
-            font-weight: 700;
-            color: rgba(245, 245, 247, 0.7);
-            transition: color 0.25s ease;
-        }
-        .seg-btn.active { color: #000; }
+        .a-glider.ready { opacity: 1; }
+        .a-glider.no-anim { transition: none !important; }
 
-        .forgot-bar {
+        .a-seg-btn {
+            position: relative;
+            z-index: 1;
+            height: 36px;
+            border-radius: 999px;
+            font-size: 0.82rem;
+            font-weight: 700;
+            color: rgba(244, 242, 238, 0.62);
+            transition: color 0.2s ease;
+        }
+        .a-seg-btn:hover { color: var(--text); }
+        .a-seg-btn.active { color: var(--ink); }
+
+        .a-forgot-bar {
             position: absolute;
             inset: 0;
             display: flex;
             align-items: center;
-            justify-content: center;
+            gap: 10px;
             opacity: 0;
             transform: translateY(6px);
             pointer-events: none;
-            transition: opacity 0.25s ease, transform 0.25s ease;
+            transition: opacity 0.22s ease, transform 0.22s var(--ease);
         }
-        body.forgot-mode .forgot-bar { opacity: 1; transform: translateY(0); pointer-events: auto; }
-        .forgot-back {
-            position: absolute;
-            left: 0;
-            width: 34px;
-            height: 34px;
+        .a-forgot-bar.show { opacity: 1; transform: translateY(0); pointer-events: auto; }
+        .a-back-orb {
+            width: 36px;
+            height: 36px;
             border-radius: 50%;
-            background: rgba(255, 255, 255, 0.08);
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid var(--border);
+            color: var(--text);
+            display: grid;
+            place-items: center;
+            font-size: 0.8rem;
+            transition: border-color 0.18s ease, color 0.18s ease;
+        }
+        .a-back-orb:hover { border-color: var(--border-hi); color: var(--yellow); }
+        .a-forgot-bar strong { font-size: 0.94rem; font-weight: 700; }
+
+        /* Adaptive Form Panels */
+        .a-pane { display: none; animation: aPaneIn 0.26s var(--ease); }
+        .a-pane.active { display: block; }
+        @keyframes aPaneIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .a-form { display: flex; flex-direction: column; gap: 14px; }
+        .a-field { display: flex; flex-direction: column; gap: 6px; }
+        .a-lbl-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+        .a-field label { font-size: 0.74rem; font-weight: 700; color: var(--muted); }
+        .a-forgot-link { font-size: 0.74rem; font-weight: 700; color: var(--yellow); }
+        .a-forgot-link:hover { text-decoration: underline; }
+
+        .a-inp-wrap { position: relative; display: flex; align-items: center; }
+        .a-inp-ico {
+            position: absolute;
+            left: 14px;
+            font-size: 0.8rem;
+            color: var(--muted);
+            pointer-events: none;
+            transition: color 0.18s ease;
+        }
+        .a-inp {
+            width: 100%;
+            height: 46px;
+            padding: 0 14px 0 38px;
+            border-radius: 14px;
+            background: rgba(8, 8, 10, 0.62);
+            border: 1px solid var(--border);
+            color: var(--text);
+            font: inherit;
+            font-size: 0.9rem;
+            outline: none;
+            transition: border-color 0.18s ease, background 0.18s ease, box-shadow 0.18s ease;
+        }
+        .a-inp.has-eye { padding-right: 42px; }
+        .a-inp::placeholder { color: rgba(140, 137, 134, 0.65); }
+        .a-inp:focus {
+            border-color: var(--border-hi);
+            background: rgba(8, 8, 10, 0.88);
+            box-shadow: 0 0 0 3px rgba(242, 185, 75, 0.11);
+        }
+        .a-inp-wrap:focus-within .a-inp-ico { color: var(--yellow); }
+
+        .a-eye {
+            position: absolute;
+            right: 8px;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            color: var(--muted);
             display: grid;
             place-items: center;
             font-size: 0.82rem;
+            transition: color 0.16s ease, background 0.16s ease;
         }
-        .forgot-back:hover { background: rgba(255, 255, 255, 0.18); }
-        .forgot-bar strong { font-size: 0.94rem; font-weight: 700; }
+        .a-eye:hover { color: var(--text); background: rgba(255, 255, 255, 0.06); }
 
-        /* --- SLIDING FORM TRACK --- */
-        .track-clip { position: relative; z-index: 2; overflow: hidden; width: 100%; }
-        .form-track {
-            display: flex;
-            width: 300%;
-            transition: transform 0.52s var(--ease);
-            will-change: transform;
-        }
-        .form-slide { width: 33.3333%; padding: 16px 30px 32px; }
-        form { display: flex; flex-direction: column; gap: 14px; }
-
-        .field { position: relative; }
-        .field label {
-            display: block;
-            font-size: 0.74rem;
-            font-weight: 600;
-            color: var(--muted);
-            margin-bottom: 6px;
-        }
-        .label-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
-        .label-row label { margin: 0; }
-        .forgot-link { font-size: 0.74rem; font-weight: 600; color: var(--accent-bright); }
-        .forgot-link:hover { text-decoration: underline; }
-
-        .inp-wrap { position: relative; display: flex; align-items: center; }
-        .auth-input {
-            width: 100%;
-            height: 46px;
-            padding: 0 14px;
-            border-radius: 13px;
-            background: rgba(255, 255, 255, 0.05);
-            border: 1px solid rgba(255, 255, 255, 0.11);
-            color: #fff;
-            font: inherit;
-            font-size: 0.92rem;
-            outline: none;
-            transition: border-color 0.2s ease, background 0.2s ease;
-        }
-        .auth-input.has-eye { padding-right: 42px; }
-        .auth-input::placeholder { color: rgba(255, 255, 255, 0.3); }
-        .auth-input:focus { background: rgba(255, 255, 255, 0.08); border-color: rgba(255, 255, 255, 0.34); }
-
-        .eye-btn {
-            position: absolute;
-            right: 10px;
-            width: 30px;
-            height: 30px;
-            border-radius: 50%;
-            color: var(--muted);
+        /* 3-Segment Password Strength Meter */
+        .a-meter {
             display: grid;
-            place-items: center;
-            font-size: 0.84rem;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 5px;
+            margin-top: 2px;
         }
-        .eye-btn:hover { color: #fff; }
-
-        /* Pill Buttons */
-        .btn-primary, .btn-glass {
-            width: 100%;
-            height: 46px;
-            border-radius: 999px;
-            font-size: 0.9rem;
-            font-weight: 700;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 9px;
-            transition: transform 0.2s var(--ease), background 0.2s ease, opacity 0.2s ease;
+        .a-meter span {
+            height: 3px;
+            border-radius: 99px;
+            background: rgba(255, 255, 255, 0.08);
+            transition: background 0.24s ease;
         }
-        .btn-primary { background: #fff; color: #000; margin-top: 4px; }
-        .btn-primary:hover { transform: scale(1.015); opacity: 0.94; }
-        .btn-primary:disabled, .btn-glass:disabled { opacity: 0.6; pointer-events: none; }
+        .a-meter[data-lvl="1"] span:nth-child(1) { background: #f87171; }
+        .a-meter[data-lvl="2"] span:nth-child(-n+2) { background: var(--yellow); }
+        .a-meter[data-lvl="3"] span { background: #34d399; }
 
-        .btn-glass {
-            background: rgba(255, 255, 255, 0.07);
-            border: 1px solid var(--glass-border);
-            color: #fff;
-        }
-        .btn-glass:hover { background: rgba(255, 255, 255, 0.14); }
-        .btn-glass img { width: 17px; height: 17px; }
+        .a-submit { width: 100%; height: 46px; margin-top: 4px; }
+        .a-submit:disabled, .a-google:disabled { opacity: 0.6; pointer-events: none; }
 
-        .divider {
+        .a-div {
             display: flex;
             align-items: center;
             gap: 12px;
             color: var(--muted);
-            font-size: 0.72rem;
-            font-weight: 600;
+            font-size: 0.68rem;
+            font-weight: 700;
+            letter-spacing: 0.1em;
             text-transform: uppercase;
-            letter-spacing: 0.08em;
-            margin: 4px 0;
+            margin: 2px 0;
         }
-        .divider::before, .divider::after { content: ''; flex: 1; height: 1px; background: rgba(255, 255, 255, 0.1); }
+        .a-div::before, .a-div::after { content: ""; flex: 1; height: 1px; background: var(--border); }
 
-        .msg-box {
+        .a-google {
+            width: 100%;
+            height: 46px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border);
+            color: var(--text);
+            font-size: 0.86rem;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            transition: background 0.18s ease, border-color 0.18s ease, transform 0.2s var(--ease);
+        }
+        .a-google:hover { background: rgba(255, 255, 255, 0.1); border-color: var(--border-hi); transform: translateY(-1px); }
+        .a-google:active { transform: scale(0.97); }
+        .a-google img { width: 17px; height: 17px; }
+
+        .a-msg {
             display: none;
             padding: 11px 14px;
-            border-radius: 12px;
-            font-size: 0.82rem;
+            border-radius: 13px;
+            font-size: 0.8rem;
             font-weight: 600;
             text-align: center;
             border: 1px solid;
         }
-        .msg-box.error { color: var(--err); background: rgba(248, 113, 113, 0.1); border-color: rgba(248, 113, 113, 0.3); }
-        .msg-box.success { color: var(--ok); background: rgba(52, 211, 153, 0.1); border-color: rgba(52, 211, 153, 0.3); }
+        .a-msg.error { color: #fca5a5; background: rgba(239, 68, 68, 0.1); border-color: rgba(239, 68, 68, 0.32); }
+        .a-msg.success { color: #34d399; background: rgba(52, 211, 153, 0.1); border-color: rgba(52, 211, 153, 0.32); }
 
-        /* Active Session Card */
-        .session-box { padding: 14px 30px 34px; text-align: center; display: flex; flex-direction: column; gap: 12px; }
-        .session-box h2 { font-size: 1.35rem; font-weight: 800; letter-spacing: -0.02em; }
-        .session-box p { font-size: 0.86rem; color: var(--muted); margin-bottom: 8px; }
-        .session-box strong { color: #fff; }
+        /* Already Signed-In State */
+        .a-session {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            gap: 12px;
+            padding: 12px 4px 6px;
+            animation: aPaneIn 0.26s var(--ease);
+        }
+        .a-sess-orb {
+            width: 68px;
+            height: 68px;
+            border-radius: 22px;
+            background: rgba(52, 211, 153, 0.14);
+            border: 1px solid rgba(52, 211, 153, 0.36);
+            color: #34d399;
+            font-size: 1.7rem;
+            display: grid;
+            place-items: center;
+        }
+        .a-session h2 { font-size: 1.4rem; font-weight: 800; }
+        .a-session p { font-size: 0.85rem; color: var(--muted); margin-bottom: 6px; }
+        .a-session strong { color: var(--text); }
 
-        /* --- OTP VERIFICATION MODAL --- */
-        .otp-overlay {
+        /* --- 6-BOX SPLIT EMAIL OTP MODAL --- */
+        .a-otp-bg {
             position: fixed;
             inset: 0;
-            z-index: 1000;
-            background: rgba(0, 0, 0, 0.8);
+            z-index: 100028;
+            background: rgba(6, 6, 8, 0.82);
             backdrop-filter: blur(22px);
             -webkit-backdrop-filter: blur(22px);
-            display: none;
+            display: flex;
             align-items: center;
             justify-content: center;
             padding: 16px;
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+            transition: opacity 0.22s ease, visibility 0.22s ease;
         }
-        .otp-card {
-            width: min(390px, 100%);
-            padding: 32px 26px;
-            border-radius: 26px;
-            background: #14141a;
-            border: 1px solid var(--glass-border);
-            box-shadow: 0 32px 72px rgba(0, 0, 0, 0.85), var(--glass-shine);
+        .a-otp-bg.open { opacity: 1; visibility: visible; pointer-events: auto; }
+        .a-otp-card {
+            width: min(410px, 100%);
+            padding: 28px 24px 24px;
+            border-radius: 28px;
             text-align: center;
             display: flex;
             flex-direction: column;
             gap: 14px;
+            transform: translateY(14px) scale(0.97);
+            transition: transform 0.28s var(--ease);
         }
-        .otp-card h3 { font-size: 1.3rem; font-weight: 800; letter-spacing: -0.02em; }
-        .otp-card p { font-size: 0.84rem; color: var(--muted); line-height: 1.45; }
-        .otp-input {
-            width: 100%;
-            height: 58px;
-            border-radius: 14px;
-            background: rgba(255, 255, 255, 0.05);
-            border: 1px solid var(--glass-border);
-            color: #fff;
-            text-align: center;
-            font-size: 1.85rem;
-            font-weight: 700;
-            letter-spacing: 0.42em;
-            padding-left: 0.42em;
-            font-variant-numeric: tabular-nums;
-            outline: none;
+        .a-otp-bg.open .a-otp-card { transform: translateY(0) scale(1); }
+        .a-otp-ico {
+            width: 52px;
+            height: 52px;
+            border-radius: 17px;
+            margin: 0 auto;
+            background: rgba(242, 185, 75, 0.14);
+            border: 1px solid var(--border-hi);
+            color: var(--yellow);
+            font-size: 1.25rem;
+            display: grid;
+            place-items: center;
         }
-        .otp-input:focus { border-color: var(--accent-bright); }
+        .a-otp-card h3 { font-size: 1.32rem; font-weight: 800; letter-spacing: -0.02em; }
+        .a-otp-card p { font-size: 0.83rem; color: var(--muted); line-height: 1.5; }
+        .a-otp-card strong { color: var(--text); }
 
-        @media (max-width: 520px) {
-            .auth-card { border-radius: 24px; }
-            .card-head { padding: 28px 22px 12px; }
-            .form-slide, .session-box { padding: 14px 22px 28px; }
-            .auth-input { font-size: 16px; }
+        .a-otp-cells {
+            display: grid;
+            grid-template-columns: repeat(6, minmax(0, 1fr));
+            gap: 8px;
+            margin: 4px 0;
+        }
+        .a-otp-cell {
+            width: 100%;
+            height: 54px;
+            border-radius: 14px;
+            background: rgba(8, 8, 10, 0.7);
+            border: 1px solid var(--border);
+            color: var(--text);
+            text-align: center;
+            font-family: 'Bricolage Grotesque', monospace;
+            font-size: 1.45rem;
+            font-weight: 800;
+            outline: none;
+            transition: border-color 0.18s ease, box-shadow 0.18s ease, transform 0.16s var(--ease);
+        }
+        .a-otp-cell:focus {
+            border-color: var(--yellow);
+            box-shadow: 0 0 0 3px rgba(242, 185, 75, 0.16);
+            transform: translateY(-2px);
+        }
+
+        /* --- RESPONSIVE: TABLET & NATIVE MOBILE --- */
+        @media (max-width: 1020px) {
+            .a-stage { grid-template-columns: minmax(0, 460px); justify-content: center; }
+            .a-showcase { display: none; }
+            .a-mob-ribbon {
+                display: flex;
+                align-items: center;
+                gap: 8px;
+                margin-bottom: 14px;
+            }
+        }
+
+        @media (max-width: 960px) {
+            .a-wrap { padding: 8px 16px 32px; }
+            .a-card { border-radius: 26px; padding: 24px 20px 22px; }
+            .a-inp { font-size: 16px; }
+            .a-otp-bg { align-items: flex-end; padding: 0; }
+            .a-otp-card {
+                width: 100%;
+                border-radius: 28px 28px 0 0;
+                border-bottom: none;
+                border-inline: none;
+                padding: 24px 20px calc(28px + env(safe-area-inset-bottom, 0px));
+                transform: translateY(32px);
+            }
+            .a-otp-cell { height: 50px; font-size: 1.35rem; }
         }
     </style>
+
+    <script type="module" src="vybe.js"></script>
 </head>
 <body>
+    <main id="vybe-view" data-page="login">
+        <div class="a-wrap">
+            <div class="a-stage">
+                <!-- LEFT: LIVE CINEMA SHOWCASE (DESKTOP) -->
+                <section class="a-showcase" aria-label="VYBE Highlights">
+                    <img id="showArtA" class="a-art" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="">
+                    <img id="showArtB" class="a-art" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="">
 
-    <div class="ambient-bg" aria-hidden="true"></div>
+                    <div class="a-show-top">
+                        <span class="a-live-pill"><span class="a-live-dot"></span><span id="showTitle">Trending on VYBE</span></span>
+                    </div>
 
-    <header class="top-bar">
-        <a href="index.html" class="back-pill"><i class="fas fa-chevron-left"></i> Home</a>
-    </header>
+                    <div class="a-show-foot">
+                        <h1>Cinema, <span>without the noise.</span></h1>
+                        <p>Sync your Up Next queue, custom profiles, and saved vault effortlessly across phone, tablet, and desktop.</p>
+                        <div class="a-perks">
+                            <span class="a-perk"><i class="fas fa-cloud"></i> Instant Cloud Sync</span>
+                            <span class="a-perk"><i class="fas fa-bolt"></i> Seamless Playback</span>
+                            <span class="a-perk"><i class="fas fa-crown"></i> VIP Multi-Profiles</span>
+                        </div>
+                    </div>
+                </section>
 
-    <main class="auth-card" id="interactive-card">
-        <div class="card-head">
-            <a href="index.html" class="brand">Drama<span>Kan</span></a>
-            <p class="card-sub" id="cardSub">Sign in to sync your library &amp; history</p>
+                <!-- RIGHT: AUTH STUDIO CARD -->
+                <section class="a-card v-glass" id="authCard" aria-label="Account Authentication">
+                    <div class="a-mob-ribbon">
+                        <span class="a-live-pill"><span class="a-live-dot"></span> VYBE Account</span>
+                    </div>
 
-            <div class="seg-wrap" id="navigation-toggles">
-                <div class="seg-control" role="tablist" aria-label="Authentication Mode">
-                    <div class="seg-thumb" id="highlighter"></div>
-                    <button type="button" class="seg-btn active" id="btn-login" data-mode="login">Sign In</button>
-                    <button type="button" class="seg-btn" id="btn-register" data-mode="register">Create Account</button>
-                </div>
+                    <div class="a-card-head" id="cardHead">
+                        <h2 class="a-card-title" id="cardTitle">Welcome back</h2>
+                        <p class="a-card-sub" id="cardSub">Sign in to sync your library &amp; Up Next queue</p>
+                    </div>
 
-                <div class="forgot-bar">
-                    <button type="button" class="forgot-back" data-mode="login" aria-label="Back to Sign In"><i class="fas fa-chevron-left"></i></button>
-                    <strong>Reset Password</strong>
-                </div>
+                    <div class="a-seg-wrap" id="segWrap">
+                        <div class="a-seg" id="segBar" role="tablist" aria-label="Authentication Mode">
+                            <div class="a-glider" id="segGlider" aria-hidden="true"></div>
+                            <button type="button" class="a-seg-btn active" role="tab" aria-selected="true" data-mode="login">Sign In</button>
+                            <button type="button" class="a-seg-btn" role="tab" aria-selected="false" data-mode="register">Create Account</button>
+                        </div>
+
+                        <div class="a-forgot-bar" id="forgotBar">
+                            <button type="button" class="a-back-orb" data-mode="login" aria-label="Back to Sign In"><i class="fas fa-chevron-left"></i></button>
+                            <strong>Reset Password</strong>
+                        </div>
+                    </div>
+
+                    <div id="authBody">
+                        <!-- 1. SIGN IN -->
+                        <div class="a-pane active" id="pane-login">
+                            <form id="login-form" class="a-form">
+                                <div class="a-field">
+                                    <label for="login-email">Email</label>
+                                    <div class="a-inp-wrap">
+                                        <i class="far fa-envelope a-inp-ico" aria-hidden="true"></i>
+                                        <input type="email" id="login-email" class="a-inp" placeholder="you@example.com" autocomplete="email" required>
+                                    </div>
+                                </div>
+                                <div class="a-field">
+                                    <div class="a-lbl-row">
+                                        <label for="login-password">Password</label>
+                                        <button type="button" class="a-forgot-link" data-mode="forgot">Forgot?</button>
+                                    </div>
+                                    <div class="a-inp-wrap">
+                                        <i class="fas fa-lock a-inp-ico" aria-hidden="true"></i>
+                                        <input type="password" id="login-password" class="a-inp has-eye" placeholder="Enter your password" autocomplete="current-password" required>
+                                        <button type="button" class="a-eye" data-eye="login-password" aria-label="Show password"><i class="far fa-eye"></i></button>
+                                    </div>
+                                </div>
+                                <button type="submit" class="v-btn v-btn-primary a-submit" id="login-submit-btn">Sign In</button>
+                                <div class="a-div">or</div>
+                                <button type="button" class="a-google google-trigger">
+                                    <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt=""> Continue with Google
+                                </button>
+                                <div class="a-msg" id="login-msg" role="alert"></div>
+                            </form>
+                        </div>
+
+                        <!-- 2. CREATE ACCOUNT -->
+                        <div class="a-pane" id="pane-register">
+                            <form id="register-form" class="a-form">
+                                <div class="a-field">
+                                    <label for="reg-username">Username</label>
+                                    <div class="a-inp-wrap">
+                                        <i class="far fa-user a-inp-ico" aria-hidden="true"></i>
+                                        <input type="text" id="reg-username" class="a-inp" placeholder="Choose a display name" autocomplete="username" maxlength="20" required>
+                                    </div>
+                                </div>
+                                <div class="a-field">
+                                    <label for="reg-email">Email</label>
+                                    <div class="a-inp-wrap">
+                                        <i class="far fa-envelope a-inp-ico" aria-hidden="true"></i>
+                                        <input type="email" id="reg-email" class="a-inp" placeholder="you@example.com" autocomplete="email" required>
+                                    </div>
+                                </div>
+                                <div class="a-field">
+                                    <label for="reg-password">Password</label>
+                                    <div class="a-inp-wrap">
+                                        <i class="fas fa-lock a-inp-ico" aria-hidden="true"></i>
+                                        <input type="password" id="reg-password" class="a-inp has-eye" placeholder="At least 6 characters" autocomplete="new-password" minlength="6" required>
+                                        <button type="button" class="a-eye" data-eye="reg-password" aria-label="Show password"><i class="far fa-eye"></i></button>
+                                    </div>
+                                    <div class="a-meter" id="pwMeter" data-lvl="0" aria-hidden="true"><span></span><span></span><span></span></div>
+                                </div>
+                                <button type="submit" class="v-btn v-btn-primary a-submit" id="reg-submit-btn">Create Account</button>
+                                <div class="a-div">or</div>
+                                <button type="button" class="a-google google-trigger">
+                                    <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt=""> Continue with Google
+                                </button>
+                                <div class="a-msg" id="reg-msg" role="alert"></div>
+                            </form>
+                        </div>
+
+                        <!-- 3. RESET PASSWORD -->
+                        <div class="a-pane" id="pane-forgot">
+                            <form id="forgot-form" class="a-form">
+                                <div class="a-field">
+                                    <label for="forgot-email">Registered Email</label>
+                                    <div class="a-inp-wrap">
+                                        <i class="far fa-envelope a-inp-ico" aria-hidden="true"></i>
+                                        <input type="email" id="forgot-email" class="a-inp" placeholder="you@example.com" autocomplete="email" required>
+                                    </div>
+                                </div>
+                                <button type="submit" class="v-btn v-btn-primary a-submit" id="forgot-submit-btn">Send Reset Link</button>
+                                <div class="a-msg" id="forgot-msg" role="status"></div>
+                            </form>
+                        </div>
+                    </div>
+
+                    <!-- ACTIVE SESSION VIEW (SHOWN IF ALREADY SIGNED IN) -->
+                    <div id="sessionView" class="a-session" hidden>
+                        <div class="a-sess-orb"><i class="fas fa-check"></i></div>
+                        <h2>You're signed in</h2>
+                        <p>Active account: <strong id="activeEmail">Member</strong></p>
+                        <a href="profile.html" class="v-btn v-btn-primary a-submit"><i class="fas fa-user"></i> Open Profile</a>
+                        <button type="button" id="force-logout" class="a-google"><i class="fas fa-arrow-right-from-bracket"></i> Sign Out</button>
+                    </div>
+                </section>
             </div>
         </div>
 
-        <div class="track-clip" id="track-clip">
-            <div class="form-track" id="form-track">
-                <!-- 1. SIGN IN -->
-                <section class="form-slide" aria-label="Sign In">
-                    <form id="login-form">
-                        <div class="field">
-                            <label for="login-email">Email</label>
-                            <input type="email" id="login-email" class="auth-input" placeholder="you@example.com" autocomplete="email" required>
-                        </div>
-                        <div class="field">
-                            <div class="label-row">
-                                <label for="login-password">Password</label>
-                                <button type="button" class="forgot-link" data-mode="forgot">Forgot?</button>
-                            </div>
-                            <div class="inp-wrap">
-                                <input type="password" id="login-password" class="auth-input has-eye" placeholder="Enter your password" autocomplete="current-password" required>
-                                <button type="button" class="eye-btn" data-eye="login-password" aria-label="Show password"><i class="far fa-eye"></i></button>
-                            </div>
-                        </div>
-                        <button type="submit" class="btn-primary" id="login-submit-btn">Sign In</button>
-                        <div class="divider">or</div>
-                        <button type="button" class="btn-glass google-trigger">
-                            <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt=""> Continue with Google
-                        </button>
-                        <div class="msg-box" id="login-msg" role="alert"></div>
-                    </form>
-                </section>
-
-                <!-- 2. CREATE ACCOUNT -->
-                <section class="form-slide" aria-label="Create Account">
-                    <form id="register-form">
-                        <div class="field">
-                            <label for="reg-username">Username</label>
-                            <input type="text" id="reg-username" class="auth-input" placeholder="Choose a display name" autocomplete="username" maxlength="20" required>
-                        </div>
-                        <div class="field">
-                            <label for="reg-email">Email</label>
-                            <input type="email" id="reg-email" class="auth-input" placeholder="you@example.com" autocomplete="email" required>
-                        </div>
-                        <div class="field">
-                            <label for="reg-password">Password</label>
-                            <div class="inp-wrap">
-                                <input type="password" id="reg-password" class="auth-input has-eye" placeholder="At least 6 characters" autocomplete="new-password" minlength="6" required>
-                                <button type="button" class="eye-btn" data-eye="reg-password" aria-label="Show password"><i class="far fa-eye"></i></button>
-                            </div>
-                        </div>
-                        <button type="submit" class="btn-primary" id="reg-submit-btn">Create Account</button>
-                        <div class="divider">or</div>
-                        <button type="button" class="btn-glass google-trigger">
-                            <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt=""> Continue with Google
-                        </button>
-                        <div class="msg-box" id="reg-msg" role="alert"></div>
-                    </form>
-                </section>
-
-                <!-- 3. RESET PASSWORD -->
-                <section class="form-slide" aria-label="Reset Password">
-                    <form id="forgot-form">
-                        <div class="field">
-                            <label for="forgot-email">Registered Email</label>
-                            <input type="email" id="forgot-email" class="auth-input" placeholder="you@example.com" autocomplete="email" required>
-                        </div>
-                        <button type="submit" class="btn-primary" id="forgot-submit-btn">Send Reset Link</button>
-                        <div class="msg-box" id="forgot-msg" role="status"></div>
-                    </form>
-                </section>
+        <!-- 6-DIGIT EMAIL OTP MODAL (NEW GOOGLE ACCOUNTS) -->
+        <div class="a-otp-bg" id="otp-modal" role="dialog" aria-modal="true" aria-label="Email Verification">
+            <div class="a-otp-card v-glass">
+                <div class="a-otp-ico"><i class="fas fa-shield-halved"></i></div>
+                <h3>Verify your email</h3>
+                <p>Enter the 6-digit security code sent to <strong id="otp-target-email">your email</strong>.</p>
+                <div class="a-otp-cells" id="otpCells" aria-label="6-digit verification code">
+                    <input type="text" class="a-otp-cell" inputmode="numeric" maxlength="1" autocomplete="one-time-code" aria-label="Digit 1">
+                    <input type="text" class="a-otp-cell" inputmode="numeric" maxlength="1" aria-label="Digit 2">
+                    <input type="text" class="a-otp-cell" inputmode="numeric" maxlength="1" aria-label="Digit 3">
+                    <input type="text" class="a-otp-cell" inputmode="numeric" maxlength="1" aria-label="Digit 4">
+                    <input type="text" class="a-otp-cell" inputmode="numeric" maxlength="1" aria-label="Digit 5">
+                    <input type="text" class="a-otp-cell" inputmode="numeric" maxlength="1" aria-label="Digit 6">
+                </div>
+                <button type="button" class="v-btn v-btn-primary a-submit" id="verify-otp-btn">Verify &amp; Continue</button>
+                <button type="button" class="a-google" id="cancel-otp-btn">Cancel</button>
+                <div class="a-msg error" id="otp-msg-box" role="alert"></div>
             </div>
         </div>
     </main>
 
-    <!-- 6-DIGIT EMAIL OTP MODAL (NEW GOOGLE ACCOUNTS) -->
-    <div class="otp-overlay" id="otp-modal" role="dialog" aria-modal="true" aria-label="Email Verification">
-        <div class="otp-card">
-            <h3>Verify Email</h3>
-            <p>Enter the 6-digit code sent to <strong id="otp-target-email" style="color:#fff;">your email</strong>.</p>
-            <input type="text" id="otp-input" class="otp-input" inputmode="numeric" placeholder="000000" maxlength="6" autocomplete="one-time-code">
-            <button type="button" class="btn-primary" id="verify-otp-btn">Verify &amp; Continue</button>
-            <button type="button" class="btn-glass" id="cancel-otp-btn">Cancel</button>
-            <div class="msg-box error" id="otp-msg-box" role="alert"></div>
-        </div>
-    </div>
-
-    <script type="module">
+    <script type="module" data-page-script="login">
         "use strict";
 
-        import { initializeApp, getApps, getApp } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-app.js";
-        import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, onAuthStateChanged, GoogleAuthProvider, signInWithPopup, sendPasswordResetEmail, signOut } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-auth.js";
-        import { getFirestore, doc, getDoc, setDoc, collection, query, where, getDocs } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
-
-        const firebaseConfig = {
-            apiKey: "AIzaSyB7i67_T7fs87BHIY2Pxs6KRAknhXrowIA",
-            authDomain: "dramakan007.firebaseapp.com",
-            projectId: "dramakan007",
-            storageBucket: "dramakan007.firebasestorage.app",
-            messagingSenderId: "1069933586213",
-            appId: "1:1069933586213:web:b28ab37436679a4906dccc"
-        };
-
-        const app = getApps().length ? getApp() : initializeApp(firebaseConfig);
-        const auth = getAuth(app);
-        const db = getFirestore(app);
-        const googleProvider = new GoogleAuthProvider();
         const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyl9a-pUQBTzhT4_8rBXubs-u_IOE9Qkp-opjzarIiwufT2ooGaq2ohPS2ctg1FTIm9/exec";
+        let cleanups = [];
 
-        const $ = (id) => document.getElementById(id);
-        let isAuthenticating = false, pendingGoogleUser = null, generatedOtp = null, pendingUsername = null;
-
-        // Subtle Card Pointer Glow
-        const card = $("interactive-card");
-        card.addEventListener("pointermove", (e) => {
-            const r = card.getBoundingClientRect();
-            card.style.setProperty("--mx", `${e.clientX - r.left}px`);
-            card.style.setProperty("--my", `${e.clientY - r.top}px`);
-        }, { passive: true });
-
-        // Mode Switcher (Sign In / Register / Reset)
-        const SUBS = {
-            login: "Sign in to sync your library & history",
-            register: "Create your free Dramakan account",
-            forgot: "We'll send a recovery link to your inbox"
-        };
-        function switchMode(mode) {
-            document.querySelectorAll(".msg-box").forEach((b) => { b.style.display = "none"; });
-            document.body.classList.remove("register-mode", "forgot-mode");
-            $("cardSub").textContent = SUBS[mode] || SUBS.login;
-
-            const track = $("form-track"), thumb = $("highlighter");
-            if (mode === "register") {
-                track.style.transform = "translate3d(-33.3333%,0,0)";
-                thumb.style.transform = "translateX(100%)";
-                $("btn-login").classList.remove("active");
-                $("btn-register").classList.add("active");
-                document.body.classList.add("register-mode");
-            } else if (mode === "forgot") {
-                track.style.transform = "translate3d(-66.6666%,0,0)";
-                document.body.classList.add("forgot-mode");
-            } else {
-                track.style.transform = "translate3d(0,0,0)";
-                thumb.style.transform = "translateX(0)";
-                $("btn-register").classList.remove("active");
-                $("btn-login").classList.add("active");
-            }
+        function unmount() {
+            cleanups.forEach((fn) => { try { fn(); } catch {} });
+            cleanups = [];
         }
 
-        document.addEventListener("click", (e) => {
-            const mBtn = e.target.closest("[data-mode]");
-            if (mBtn) { switchMode(mBtn.dataset.mode); return; }
+        async function mount(root, Vybe) {
+            unmount();
 
-            const eye = e.target.closest("[data-eye]");
-            if (eye) {
-                const inp = $(eye.dataset.eye);
-                if (!inp) return;
-                const show = inp.type === "password";
-                inp.type = show ? "text" : "password";
-                eye.innerHTML = show ? '<i class="far fa-eye-slash"></i>' : '<i class="far fa-eye"></i>';
-            }
-        });
+            const ac = new AbortController();
+            const { signal } = ac;
+            const $ = (id) => root.querySelector(`#${id}`);
+            cleanups.push(() => ac.abort());
 
-        function showMsg(id, text, type = "error") {
-            const el = $(id);
-            el.textContent = text;
-            el.className = `msg-box ${type}`;
-            el.style.display = "block";
-        }
+            let isAuthenticating = false, pendingGoogleUser = null, generatedOtp = null, pendingUsername = null;
 
-        // Live Server–safe HTML Email Builder (avoids raw body/html closing tags in inline script)
-        function buildEmailHtml(heading, copy, ctaOrCode, isCode = false) {
-            const inner = isCode
-                ? `<div style="background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.12);border-radius:14px;padding:18px 26px;margin:24px auto;width:max-content;"><span style="font-size:32px;font-weight:700;color:#fff;letter-spacing:14px;margin-right:-14px;">${ctaOrCode}</span></div>`
-                : `<a href="https://dramakan.site" style="display:inline-block;background:#fff;color:#000;text-decoration:none;padding:13px 32px;margin-top:24px;border-radius:999px;font-weight:700;">${ctaOrCode}</a>`;
-            return (
-                "<!DOCTYPE html><ht" + "ml><bo" + 'dy style="background:#000;margin:0;padding:36px 12px;font-family:-apple-system,sans-serif;">' +
-                `<table width="100%" cellpadding="0" cellspacing="0"><tr><td align="center"><table width="100%" style="max-width:560px;background:#121216;border:1px solid rgba(255,255,255,0.12);border-radius:24px;text-align:center;"><tr><td style="padding:48px 24px;">` +
-                `<h1 style="color:#fff;margin:0;font-weight:800;">Drama<span style="color:#c084fc;">Kan</span></h1>` +
-                `<h2 style="color:#fff;font-weight:600;margin:22px 0 8px;">${heading}</h2>` +
-                `<p style="color:#8e8e93;margin:0;">${copy}</p>${inner}` +
-                `</td></tr></table></td></tr></table></bo` + "dy></ht" + "ml>"
-            );
-        }
+            // Subtle Card Pointer Spotlight
+            const authCard = $("authCard");
+            authCard?.addEventListener("pointermove", (e) => {
+                const r = authCard.getBoundingClientRect();
+                authCard.style.setProperty("--mx", `${e.clientX - r.left}px`);
+                authCard.style.setProperty("--my", `${e.clientY - r.top}px`);
+            }, { passive: true, signal });
 
-        const sendMail = (to, subject, html) =>
-            fetch(GOOGLE_SCRIPT_URL, { method: "POST", body: JSON.stringify({ emails: [to], subject, html }) }).catch(() => {});
-
-        // Active Session Detection
-        onAuthStateChanged(auth, (user) => {
-            if (!user || isAuthenticating) return;
-            $("navigation-toggles").style.display = "none";
-            $("cardSub").style.display = "none";
-
-            const box = document.createElement("div");
-            box.className = "session-box";
-            box.innerHTML = `<h2>Signed In</h2><p>Continue as <strong id="activeEmail"></strong></p><a href="profile.html" class="btn-primary">Go to Profile</a><button type="button" id="force-logout" class="btn-glass">Sign Out</button>`;
-            box.querySelector("#activeEmail").textContent = user.email || "Member";
-            box.querySelector("#force-logout").addEventListener("click", () => signOut(auth).then(() => location.reload()));
-
-            $("track-clip").innerHTML = "";
-            $("track-clip").appendChild(box);
-        });
-
-        // 1. Email Sign In
-        $("login-form").addEventListener("submit", async (e) => {
-            e.preventDefault();
-            isAuthenticating = true;
-            const btn = $("login-submit-btn");
-            btn.disabled = true; btn.textContent = "Signing in...";
-            $("login-msg").style.display = "none";
-
-            try {
-                const cred = await signInWithEmailAndPassword(auth, $("login-email").value.trim(), $("login-password").value);
-                await sendMail(cred.user.email, "Welcome back to DramaKan", buildEmailHtml("Welcome back.", "Your watchlist and history are synced.", "Start Watching"));
-                location.replace("profile.html");
-            } catch (err) {
-                const map = {
-                    "auth/invalid-credential": "Incorrect email or password.",
-                    "auth/user-not-found": "Incorrect email or password.",
-                    "auth/wrong-password": "Incorrect email or password.",
-                    "auth/invalid-email": "Please enter a valid email address.",
-                    "auth/too-many-requests": "Too many attempts. Reset your password or wait a moment.",
-                    "auth/user-disabled": "This account has been disabled.",
-                    "auth/network-request-failed": "Network error. Check your internet connection."
-                };
-                showMsg("login-msg", map[err.code] || err.message.replace("Firebase: ", ""), "error");
-                btn.disabled = false; btn.textContent = "Sign In";
-                isAuthenticating = false;
-            }
-        });
-
-        // 2. Email Registration
-        $("register-form").addEventListener("submit", async (e) => {
-            e.preventDefault();
-            isAuthenticating = true;
-            const btn = $("reg-submit-btn");
-            btn.disabled = true; btn.textContent = "Creating account...";
-            $("reg-msg").style.display = "none";
-
-            const username = $("reg-username").value.trim();
-            const email = $("reg-email").value.trim();
-            const password = $("reg-password").value;
-
-            try {
-                const taken = await getDocs(query(collection(db, "users"), where("username", "==", username)));
-                if (!taken.empty) {
-                    showMsg("reg-msg", "That username is already taken.", "error");
-                    btn.disabled = false; btn.textContent = "Create Account";
-                    isAuthenticating = false;
-                    return;
+            // Measured Gliding Segmented Control
+            const segBar = $("segBar");
+            const segGlider = $("segGlider");
+            const moveSeg = (animate = true) => {
+                const act = segBar?.querySelector(".a-seg-btn.active");
+                if (!act || !segGlider || !act.offsetWidth) return;
+                if (!animate) segGlider.classList.add("no-anim");
+                segGlider.style.width = `${act.offsetWidth}px`;
+                segGlider.style.transform = `translate3d(${act.offsetLeft}px, 0, 0)`;
+                segGlider.classList.add("ready");
+                if (!animate) {
+                    segGlider.getBoundingClientRect();
+                    segGlider.classList.remove("no-anim");
                 }
-                const cred = await createUserWithEmailAndPassword(auth, email, password);
-                await setDoc(doc(db, "users", cred.user.uid), { username, email, role: "viewer", createdAt: new Date() });
-                await sendMail(email, "Welcome to DramaKan", buildEmailHtml("Welcome aboard.", "Your DramaKan account is ready.", "Start Streaming"));
-                location.replace("profile.html");
-            } catch (err) {
-                showMsg("reg-msg", err.message.replace("Firebase: ", ""), "error");
-                btn.disabled = false; btn.textContent = "Create Account";
-                isAuthenticating = false;
-            }
-        });
+            };
+            const ro = new ResizeObserver(() => moveSeg(false));
+            if (segBar) ro.observe(segBar);
+            window.addEventListener("resize", () => moveSeg(false), { signal });
+            document.fonts?.ready?.then(() => { if (!signal.aborted) moveSeg(false); });
+            cleanups.push(() => ro.disconnect());
 
-        // 3. Password Reset
-        $("forgot-form").addEventListener("submit", async (e) => {
-            e.preventDefault();
-            const btn = $("forgot-submit-btn");
-            btn.disabled = true; btn.textContent = "Sending...";
-            $("forgot-msg").style.display = "none";
-            try {
-                await sendPasswordResetEmail(auth, $("forgot-email").value.trim());
-                showMsg("forgot-msg", "Password reset link sent. Check your inbox.", "success");
-            } catch {
-                showMsg("forgot-msg", "Couldn't send reset link for that email.", "error");
-            } finally {
-                btn.disabled = false; btn.textContent = "Send Reset Link";
-            }
-        });
+            const HEADS = {
+                login: ["Welcome back", "Sign in to sync your library & Up Next queue"],
+                register: ["Join VYBE", "Create your free account in seconds"],
+                forgot: ["Recover access", "We'll send a reset link straight to your inbox"]
+            };
 
-        // 4. Google OAuth + New-Account 6-Digit Email OTP
-        document.querySelectorAll(".google-trigger").forEach((btn) => {
-            btn.addEventListener("click", async () => {
+            function switchMode(mode, animate = true) {
+                const m = HEADS[mode] ? mode : "login";
+                root.querySelectorAll(".a-msg").forEach((b) => { b.style.display = "none"; });
+                $("cardTitle").textContent = HEADS[m][0];
+                $("cardSub").textContent = HEADS[m][1];
+
+                segBar.classList.toggle("hidden", m === "forgot");
+                $("forgotBar").classList.toggle("show", m === "forgot");
+
+                segBar.querySelectorAll(".a-seg-btn").forEach((b) => {
+                    const on = b.dataset.mode === m;
+                    b.classList.toggle("active", on);
+                    b.setAttribute("aria-selected", String(on));
+                });
+
+                root.querySelectorAll(".a-pane").forEach((p) => p.classList.toggle("active", p.id === `pane-${m}`));
+                if (m !== "forgot") requestAnimationFrame(() => moveSeg(animate));
+            }
+
+            // Password Strength Micro-Meter
+            $("reg-password")?.addEventListener("input", (e) => {
+                const v = e.target.value;
+                let lvl = 0;
+                if (v.length >= 6) lvl = 1;
+                if (v.length >= 8 && /[A-Z0-9]/i.test(v) && /\d/.test(v)) lvl = 2;
+                if (v.length >= 10 && /[^A-Za-z0-9]/.test(v) && /\d/.test(v)) lvl = 3;
+                $("pwMeter").dataset.lvl = String(lvl);
+            }, { signal });
+
+            // Delegated Mode + Eye Toggle
+            root.addEventListener("click", (e) => {
+                const mBtn = e.target.closest("[data-mode]");
+                if (mBtn) { switchMode(mBtn.dataset.mode, true); return; }
+
+                const eye = e.target.closest("[data-eye]");
+                if (eye) {
+                    const inp = $(eye.dataset.eye);
+                    if (!inp) return;
+                    const show = inp.type === "password";
+                    inp.type = show ? "text" : "password";
+                    eye.innerHTML = show ? '<i class="far fa-eye-slash"></i>' : '<i class="far fa-eye"></i>';
+                }
+            }, { signal });
+
+            // 6-Cell Split OTP Input Behavior
+            const otpCells = [...root.querySelectorAll(".a-otp-cell")];
+            const getOtpValue = () => otpCells.map((c) => c.value).join("");
+            const clearOtpCells = () => otpCells.forEach((c) => { c.value = ""; });
+
+            otpCells.forEach((cell, idx) => {
+                cell.addEventListener("input", (e) => {
+                    const digits = e.target.value.replace(/\D/g, "");
+                    if (!digits) { cell.value = ""; return; }
+                    if (digits.length > 1) {
+                        digits.slice(0, 6).split("").forEach((d, i) => { if (otpCells[i]) otpCells[i].value = d; });
+                        otpCells[Math.min(digits.length, 5)].focus();
+                    } else {
+                        cell.value = digits;
+                        if (idx < 5) otpCells[idx + 1].focus();
+                    }
+                    if (getOtpValue().length === 6) $("verify-otp-btn").click();
+                }, { signal });
+
+                cell.addEventListener("keydown", (e) => {
+                    if (e.key === "Backspace" && !cell.value && idx > 0) otpCells[idx - 1].focus();
+                    else if (e.key === "ArrowLeft" && idx > 0) otpCells[idx - 1].focus();
+                    else if (e.key === "ArrowRight" && idx < 5) otpCells[idx + 1].focus();
+                    else if (e.key === "Enter") $("verify-otp-btn").click();
+                }, { signal });
+
+                cell.addEventListener("paste", (e) => {
+                    const text = (e.clipboardData || window.clipboardData).getData("text").replace(/\D/g, "").slice(0, 6);
+                    if (!text) return;
+                    e.preventDefault();
+                    text.split("").forEach((d, i) => { if (otpCells[i]) otpCells[i].value = d; });
+                    otpCells[Math.min(text.length, 5)].focus();
+                    if (text.length === 6) $("verify-otp-btn").click();
+                }, { signal });
+            });
+
+            // Live Cinema Backdrop Showcase (Desktop)
+            let artIdx = 0, artLayer = 0, artTimer = null;
+            const artEls = [$("showArtA"), $("showArtB")];
+            cleanups.push(() => clearInterval(artTimer));
+
+            if (window.innerWidth > 1020) {
+                fetch(`${Vybe.API}/trending/all/week?api_key=${Vybe.KEY}`, { signal })
+                    .then((r) => r.json())
+                    .then((d) => {
+                        if (signal.aborted) return;
+                        const picks = (d.results || []).filter((x) => x.backdrop_path).slice(0, 5);
+                        if (!picks.length) return;
+                        const showArt = (i) => {
+                            const item = picks[i % picks.length];
+                            const inc = artEls[artLayer ^ 1], out = artEls[artLayer];
+                            if (!inc || !out) return;
+                            inc.onload = () => {
+                                if (signal.aborted) return;
+                                inc.classList.add("is-active");
+                                out.classList.remove("is-active");
+                                artLayer ^= 1;
+                            };
+                            inc.src = `${Vybe.IMG}/w1280${item.backdrop_path}`;
+                            $("showTitle").textContent = `Now Trending · ${item.title || item.name}`;
+                        };
+                        showArt(0);
+                        artTimer = setInterval(() => { if (!document.hidden) showArt(++artIdx); }, 6500);
+                    })
+                    .catch(() => {});
+            }
+
+            // Helper: Messages & Live-Server-Safe Email HTML Builder
+            function showMsg(id, text, type = "error") {
+                const el = $(id);
+                if (!el) return;
+                el.textContent = text;
+                el.className = `a-msg ${type}`;
+                el.style.display = "block";
+            }
+
+            function buildEmailHtml(heading, copy, ctaOrCode, isCode = false) {
+                const inner = isCode
+                    ? `<div style="background:rgba(242,185,75,0.12);border:1px solid rgba(242,185,75,0.36);border-radius:14px;padding:18px 26px;margin:24px auto;width:max-content;"><span style="font-size:32px;font-weight:800;color:#f2b94b;letter-spacing:14px;margin-right:-14px;">${ctaOrCode}</span></div>`
+                    : `<a href="https://dramakan.site" style="display:inline-block;background:#f2b94b;color:#120d05;text-decoration:none;padding:13px 32px;margin-top:24px;border-radius:999px;font-weight:800;">${ctaOrCode}</a>`;
+                return (
+                    "<!DOCTYPE html><ht" + "ml><bo" + 'dy style="background:#08080a;margin:0;padding:36px 12px;font-family:-apple-system,sans-serif;">' +
+                    `<table width="100%" cellpadding="0" cellspacing="0"><tr><td align="center"><table width="100%" style="max-width:560px;background:#111114;border:1px solid rgba(255,255,255,0.1);border-radius:24px;text-align:center;"><tr><td style="padding:48px 24px;">` +
+                    `<h1 style="color:#f4f2ee;margin:0;font-weight:800;letter-spacing:0.16em;">VY<span style="color:#f2b94b;">BE</span></h1>` +
+                    `<h2 style="color:#f4f2ee;font-weight:700;margin:22px 0 8px;">${heading}</h2>` +
+                    `<p style="color:#8c8986;margin:0;">${copy}</p>${inner}` +
+                    `</td></tr></table></td></tr></table></bo` + "dy></ht" + "ml>"
+                );
+            }
+
+            const sendMail = (to, subject, html) =>
+                fetch(GOOGLE_SCRIPT_URL, { method: "POST", body: JSON.stringify({ emails: [to], subject, html }) }).catch(() => {});
+
+            // Initial Mode from URL (?mode=register | ?mode=forgot)
+            const initMode = new URLSearchParams(location.search).get("mode") || "login";
+            switchMode(initMode, false);
+
+            // Shared Firebase Auth & Firestore
+            const { auth, db, au, fs } = await Vybe.getFb();
+            if (signal.aborted) return;
+            const googleProvider = new au.GoogleAuthProvider();
+
+            // Active Session Detection
+            const unsubAuth = au.onAuthStateChanged(auth, (user) => {
+                if (signal.aborted || isAuthenticating) return;
+                const signedIn = Boolean(user);
+                $("cardHead").hidden = signedIn;
+                $("segWrap").hidden = signedIn;
+                $("authBody").hidden = signedIn;
+                $("sessionView").hidden = !signedIn;
+                if (signedIn) $("activeEmail").textContent = user.email || "VYBE Member";
+                else requestAnimationFrame(() => moveSeg(false));
+            });
+            cleanups.push(() => unsubAuth?.());
+
+            $("force-logout").addEventListener("click", () => au.signOut(auth).then(() => Vybe.toast("Signed out")), { signal });
+
+            // 1. Email Sign In
+            $("login-form").addEventListener("submit", async (e) => {
+                e.preventDefault();
                 isAuthenticating = true;
-                document.querySelectorAll(".msg-box").forEach((b) => { b.style.display = "none"; });
-                const orig = btn.innerHTML;
-                btn.disabled = true; btn.textContent = "Connecting...";
+                const btn = $("login-submit-btn");
+                btn.disabled = true; btn.textContent = "Signing in...";
+                $("login-msg").style.display = "none";
 
                 try {
-                    const res = await signInWithPopup(auth, googleProvider);
-                    const snap = await getDoc(doc(db, "users", res.user.uid));
-
-                    if (!snap.exists()) {
-                        pendingGoogleUser = res.user;
-                        const base = (res.user.displayName || "DramaFan").replace(/\s+/g, "").slice(0, 16) || "DramaFan";
-                        pendingUsername = base;
-                        let n = 1;
-                        while (!(await getDocs(query(collection(db, "users"), where("username", "==", pendingUsername)))).empty) {
-                            pendingUsername = `${base}${n++}`;
-                        }
-                        generatedOtp = String(Math.floor(100000 + Math.random() * 900000));
-                        await sendMail(pendingGoogleUser.email, "DramaKan Security Code", buildEmailHtml("Verification Code", "Enter this code to finish setting up your account.", generatedOtp, true));
-                        $("otp-target-email").textContent = pendingGoogleUser.email;
-                        $("otp-modal").style.display = "flex";
-                        $("otp-input").focus();
-                        btn.disabled = false; btn.innerHTML = orig;
-                    } else {
-                        await sendMail(res.user.email, "Welcome back to DramaKan", buildEmailHtml("Welcome back.", "Your watchlist and history are synced.", "Start Watching"));
-                        location.replace("profile.html");
-                    }
-                } catch {
-                    const boxId = btn.closest("form").id === "login-form" ? "login-msg" : "reg-msg";
-                    showMsg(boxId, "Google sign-in was cancelled or failed.", "error");
-                    btn.disabled = false; btn.innerHTML = orig;
+                    const cred = await au.signInWithEmailAndPassword(auth, $("login-email").value.trim(), $("login-password").value);
+                    await sendMail(cred.user.email, "Welcome back to VYBE", buildEmailHtml("Welcome back.", "Your watchlist and history are synced.", "Start Watching"));
+                    Vybe.toast("Welcome back");
+                    Vybe.navigate("profile.html");
+                } catch (err) {
+                    const map = {
+                        "auth/invalid-credential": "Incorrect email or password.",
+                        "auth/user-not-found": "Incorrect email or password.",
+                        "auth/wrong-password": "Incorrect email or password.",
+                        "auth/invalid-email": "Please enter a valid email address.",
+                        "auth/too-many-requests": "Too many attempts. Reset your password or wait a moment.",
+                        "auth/user-disabled": "This account has been disabled.",
+                        "auth/network-request-failed": "Network error. Check your internet connection."
+                    };
+                    showMsg("login-msg", map[err.code] || err.message.replace("Firebase: ", ""), "error");
+                    btn.disabled = false; btn.textContent = "Sign In";
                     isAuthenticating = false;
                 }
+            }, { signal });
+
+            // 2. Email Registration
+            $("register-form").addEventListener("submit", async (e) => {
+                e.preventDefault();
+                isAuthenticating = true;
+                const btn = $("reg-submit-btn");
+                btn.disabled = true; btn.textContent = "Creating account...";
+                $("reg-msg").style.display = "none";
+
+                const username = $("reg-username").value.trim();
+                const email = $("reg-email").value.trim();
+                const password = $("reg-password").value;
+
+                try {
+                    const taken = await fs.getDocs(fs.query(fs.collection(db, "users"), fs.where("username", "==", username)));
+                    if (!taken.empty) {
+                        showMsg("reg-msg", "That username is already taken.", "error");
+                        btn.disabled = false; btn.textContent = "Create Account";
+                        isAuthenticating = false;
+                        return;
+                    }
+                    const cred = await au.createUserWithEmailAndPassword(auth, email, password);
+                    await fs.setDoc(fs.doc(db, "users", cred.user.uid), { username, email, role: "viewer", createdAt: new Date() });
+                    await sendMail(email, "Welcome to VYBE", buildEmailHtml("Welcome aboard.", "Your VYBE account is ready.", "Start Streaming"));
+                    Vybe.toast("Account created");
+                    Vybe.navigate("profile.html");
+                } catch (err) {
+                    showMsg("reg-msg", err.message.replace("Firebase: ", ""), "error");
+                    btn.disabled = false; btn.textContent = "Create Account";
+                    isAuthenticating = false;
+                }
+            }, { signal });
+
+            // 3. Password Reset
+            $("forgot-form").addEventListener("submit", async (e) => {
+                e.preventDefault();
+                const btn = $("forgot-submit-btn");
+                btn.disabled = true; btn.textContent = "Sending...";
+                $("forgot-msg").style.display = "none";
+                try {
+                    await au.sendPasswordResetEmail(auth, $("forgot-email").value.trim());
+                    showMsg("forgot-msg", "Password reset link sent. Check your inbox.", "success");
+                } catch {
+                    showMsg("forgot-msg", "Couldn't send reset link for that email.", "error");
+                } finally {
+                    btn.disabled = false; btn.textContent = "Send Reset Link";
+                }
+            }, { signal });
+
+            // 4. Google OAuth + New-Account 6-Digit Email OTP
+            root.querySelectorAll(".google-trigger").forEach((btn) => {
+                btn.addEventListener("click", async () => {
+                    isAuthenticating = true;
+                    root.querySelectorAll(".a-msg").forEach((b) => { b.style.display = "none"; });
+                    const orig = btn.innerHTML;
+                    btn.disabled = true; btn.textContent = "Connecting...";
+
+                    try {
+                        const res = await au.signInWithPopup(auth, googleProvider);
+                        const snap = await fs.getDoc(fs.doc(db, "users", res.user.uid));
+
+                        if (!snap.exists()) {
+                            pendingGoogleUser = res.user;
+                            const base = (res.user.displayName || "VybeUser").replace(/\s+/g, "").slice(0, 16) || "VybeUser";
+                            pendingUsername = base;
+                            let n = 1;
+                            while (!(await fs.getDocs(fs.query(fs.collection(db, "users"), fs.where("username", "==", pendingUsername)))).empty) {
+                                pendingUsername = `${base}${n++}`;
+                            }
+                            generatedOtp = String(Math.floor(100000 + Math.random() * 900000));
+                            await sendMail(pendingGoogleUser.email, "VYBE Security Code", buildEmailHtml("Verification Code", "Enter this code to finish setting up your account.", generatedOtp, true));
+                            $("otp-target-email").textContent = pendingGoogleUser.email;
+                            clearOtpCells();
+                            $("otp-msg-box").style.display = "none";
+                            $("otp-modal").classList.add("open");
+                            setTimeout(() => otpCells[0]?.focus(), 80);
+                            btn.disabled = false; btn.innerHTML = orig;
+                        } else {
+                            await sendMail(res.user.email, "Welcome back to VYBE", buildEmailHtml("Welcome back.", "Your watchlist and history are synced.", "Start Watching"));
+                            Vybe.toast("Signed in with Google");
+                            Vybe.navigate("profile.html");
+                        }
+                    } catch {
+                        const boxId = btn.closest("form")?.id === "login-form" ? "login-msg" : "reg-msg";
+                        showMsg(boxId, "Google sign-in was cancelled or failed.", "error");
+                        btn.disabled = false; btn.innerHTML = orig;
+                        isAuthenticating = false;
+                    }
+                }, { signal });
             });
-        });
 
-        $("verify-otp-btn").addEventListener("click", async () => {
-            const entered = $("otp-input").value.trim();
-            if (entered !== generatedOtp) return showMsg("otp-msg-box", "Invalid verification code.", "error");
-            const btn = $("verify-otp-btn");
-            btn.disabled = true; btn.textContent = "Verifying...";
-            try {
-                await setDoc(doc(db, "users", pendingGoogleUser.uid), { username: pendingUsername, email: pendingGoogleUser.email, role: "viewer", createdAt: new Date() });
-                await sendMail(pendingGoogleUser.email, "Welcome to DramaKan", buildEmailHtml("Welcome aboard.", "Your DramaKan account is ready.", "Start Streaming"));
-                location.replace("profile.html");
-            } catch {
-                showMsg("otp-msg-box", "Error saving account. Try again.", "error");
-                btn.disabled = false; btn.textContent = "Verify & Continue";
-            }
-        });
+            $("verify-otp-btn").addEventListener("click", async () => {
+                const entered = getOtpValue().trim();
+                if (entered !== generatedOtp) return showMsg("otp-msg-box", "Invalid 6-digit verification code.", "error");
+                const btn = $("verify-otp-btn");
+                btn.disabled = true; btn.textContent = "Verifying...";
+                try {
+                    await fs.setDoc(fs.doc(db, "users", pendingGoogleUser.uid), { username: pendingUsername, email: pendingGoogleUser.email, role: "viewer", createdAt: new Date() });
+                    await sendMail(pendingGoogleUser.email, "Welcome to VYBE", buildEmailHtml("Welcome aboard.", "Your VYBE account is ready.", "Start Streaming"));
+                    $("otp-modal").classList.remove("open");
+                    Vybe.toast("Account verified");
+                    Vybe.navigate("profile.html");
+                } catch {
+                    showMsg("otp-msg-box", "Error saving account. Try again.", "error");
+                    btn.disabled = false; btn.textContent = "Verify & Continue";
+                }
+            }, { signal });
 
-        $("otp-input").addEventListener("keydown", (e) => { if (e.key === "Enter") $("verify-otp-btn").click(); });
+            $("cancel-otp-btn").addEventListener("click", async () => {
+                try { await pendingGoogleUser?.delete(); } catch {}
+                try { await au.signOut(auth); } catch {}
+                $("otp-modal").classList.remove("open");
+                clearOtpCells();
+                $("otp-msg-box").style.display = "none";
+                isAuthenticating = false;
+            }, { signal });
+        }
 
-        $("cancel-otp-btn").addEventListener("click", async () => {
-            try { await pendingGoogleUser?.delete(); } catch {}
-            try { await signOut(auth); } catch {}
-            $("otp-modal").style.display = "none";
-            $("otp-input").value = "";
-            $("otp-msg-box").style.display = "none";
-            isAuthenticating = false;
-        });
+        (window.__VYBE_Q__ ||= []).push(["login", { mount, unmount }]);
+        window.Vybe?.boot?.("login");
     </script>
 </body>
 </html>

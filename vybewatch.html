@@ -1,0 +1,2392 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Watch — VYBE</title>
+    <meta name="description" content="Stream movies, series, anime, and Asian dramas in HD on VYBE.">
+    <meta name="theme-color" content="#08080a">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="VYBE">
+
+    <link rel="icon" href="/favicon.ico" sizes="any">
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon.png">
+    <link rel="apple-touch-icon" href="/favicon.png">
+    <link rel="manifest" href="/manifest.json">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
+    <link rel="stylesheet" href="vybe.css">
+
+    <style data-page-style="watch">
+        #vybe-view[data-page="watch"] {
+            width: 100%;
+            max-width: 100%;
+            overflow-x: clip;
+        }
+
+        /* --- AUTO LANDSCAPE FULLSCREEN ON MOBILE --- */
+        body.w-land-fs {
+            overflow: hidden !important;
+        }
+        body.w-land-fs .v-topbar,
+        body.w-land-fs .v-rail,
+        body.w-land-fs .v-dock,
+        body.w-land-fs .v-dock-fade,
+        body.w-land-fs .v-footer {
+            display: none !important;
+        }
+        body.w-land-fs #vybe-view {
+            transform: none !important;
+            animation: none !important;
+            z-index: 100040 !important;
+        }
+        body.w-land-fs .w-player {
+            position: fixed !important;
+            inset: 0 !important;
+            width: 100vw !important;
+            height: 100dvh !important;
+            max-height: 100dvh !important;
+            aspect-ratio: auto !important;
+            border-radius: 0 !important;
+            border: none !important;
+            margin: 0 !important;
+            z-index: 100050 !important;
+            background: #000 !important;
+            box-shadow: none !important;
+        }
+        .w-fs-exit {
+            position: absolute;
+            top: max(12px, env(safe-area-inset-top, 12px));
+            right: max(14px, env(safe-area-inset-right, 14px));
+            z-index: 1020;
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            background: rgba(10, 10, 14, 0.72);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            color: #fff;
+            font-size: 0.85rem;
+            display: none;
+            place-items: center;
+            opacity: 0.78;
+            transition: opacity 0.2s ease, transform 0.2s var(--ease);
+        }
+        body.w-land-fs .w-fs-exit { display: grid; }
+        .w-fs-exit:active { transform: scale(0.9); }
+
+        /* --- CINEMA LIGHTS-OFF FOCUS MODE --- */
+        body.w-lights-off #vybe-view { z-index: 10005; }
+        body.w-lights-off .v-topbar,
+        body.w-lights-off .v-rail,
+        body.w-lights-off .v-dock,
+        body.w-lights-off .v-footer {
+            opacity: 0.1;
+            transition: opacity 0.35s ease;
+        }
+        body.w-lights-off .v-topbar:hover,
+        body.w-lights-off .v-rail:hover,
+        body.w-lights-off .v-dock:hover { opacity: 1; }
+
+        .w-dim-veil {
+            position: fixed;
+            inset: 0;
+            z-index: 900;
+            background: rgba(3, 3, 5, 0.9);
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.38s var(--ease);
+        }
+        body.w-lights-off .w-dim-veil { opacity: 1; pointer-events: auto; }
+        .w-cinema-unit {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            min-width: 0;
+            transition: z-index 0s;
+        }
+        body.w-lights-off .w-cinema-unit { z-index: 950; }
+        body.w-lights-off .w-player {
+            box-shadow: 0 0 0 1px var(--border-hi), 0 36px 90px rgba(0, 0, 0, 0.96), 0 0 70px -18px rgba(242, 185, 75, 0.24);
+        }
+
+        /* Ambient Backdrop Tint */
+        .w-ambient {
+            position: fixed;
+            inset: 0 0 auto 0;
+            height: 60dvh;
+            z-index: -1;
+            overflow: hidden;
+            pointer-events: none;
+            contain: strict;
+        }
+        .w-ambient img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            opacity: 0;
+            filter: blur(54px) saturate(140%);
+            transform: scale(1.12);
+            transition: opacity 0.65s ease;
+        }
+        .w-ambient img.loaded { opacity: 0.22; }
+        .w-ambient::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(180deg, rgba(8, 8, 10, 0.36) 0%, var(--bg) 100%);
+        }
+
+        .w-wrap {
+            width: 100%;
+            max-width: 1580px;
+            min-width: 0;
+            margin: 0 auto;
+            padding: 8px var(--pad) 40px;
+            overflow-x: clip;
+        }
+        .w-bento {
+            width: 100%;
+            min-width: 0;
+            display: grid;
+            grid-template-columns: minmax(0, 1.82fr) minmax(300px, 372px);
+            gap: 18px;
+            align-items: start;
+            transition: grid-template-columns 0.28s var(--ease);
+        }
+        .w-bento.theater { grid-template-columns: minmax(0, 1fr); }
+        .w-bento.theater .w-side { position: static; }
+
+        .w-main { display: flex; flex-direction: column; gap: 16px; min-width: 0; max-width: 100%; }
+        .w-side { display: flex; flex-direction: column; gap: 16px; min-width: 0; max-width: 100%; position: sticky; top: calc(var(--top-h) + 12px); }
+
+        /* --- GLASS-BEZELED CINEMA PLAYER --- */
+        .w-player {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 16 / 9;
+            max-height: 76dvh;
+            border-radius: 26px;
+            overflow: hidden;
+            background: #040406;
+            border: 1px solid var(--border-hi);
+            box-shadow: var(--shine), 0 28px 60px -18px rgba(0, 0, 0, 0.88);
+            isolation: isolate;
+            transition: box-shadow 0.35s ease;
+        }
+        .w-player iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: none; background: #000; z-index: 1; }
+
+        .w-notice {
+            position: absolute;
+            z-index: 985;
+            padding: 7px 14px;
+            border-radius: 999px;
+            background: rgba(12, 12, 16, 0.88);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid var(--border-hi);
+            font-size: 0.74rem;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .w-auto-pill { bottom: 16px; left: 50%; transform: translate3d(-50%, 10px, 0); opacity: 0; pointer-events: none; transition: opacity 0.24s ease, transform 0.24s var(--ease); }
+        .w-auto-pill.visible { opacity: 1; transform: translate3d(-50%, 0, 0); }
+        .w-auto-pill i { color: var(--yellow); }
+        .w-break-pill { top: 14px; left: 14px; display: none; }
+        .w-break-pill .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--yellow); }
+
+        .w-spinner {
+            position: absolute;
+            inset: 0;
+            z-index: 1005;
+            background: rgba(8, 8, 10, 0.88);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--muted);
+        }
+        .w-spinner i { font-size: 1.85rem; color: var(--yellow); }
+
+        /* --- STREAM GATE & VAST REEL --- */
+        .w-gate {
+            position: absolute;
+            inset: 0;
+            z-index: 1000;
+            background: #08080a center / cover no-repeat;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
+        .w-gate::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(circle, rgba(12, 12, 16, 0.35) 0%, rgba(6, 6, 8, 0.92) 100%);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+        }
+        .w-gate-inner { position: relative; z-index: 2; width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; text-align: center; }
+        .w-gate-acts { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+
+        .w-live-pill {
+            position: absolute;
+            top: 0;
+            left: 0;
+            padding: 6px 12px;
+            border-radius: 999px;
+            background: rgba(12, 12, 16, 0.78);
+            border: 1px solid var(--border-hi);
+            font-size: 0.7rem;
+            font-weight: 800;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .w-live-pill .live { width: 7px; height: 7px; border-radius: 50%; background: #34d399; }
+
+        .w-vip-cta {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 5px 12px 5px 6px;
+            border-radius: 999px;
+            background: rgba(17, 17, 21, 0.88);
+            border: 1px solid var(--border-hi);
+            color: var(--text);
+            font-size: 0.73rem;
+            font-weight: 800;
+            white-space: nowrap;
+            transition: transform 0.2s var(--spring), border-color 0.2s ease;
+        }
+        .w-vip-cta:hover { transform: scale(1.04); border-color: var(--yellow); }
+        .w-vip-cta .crown { width: 22px; height: 22px; border-radius: 50%; background: var(--vybe-grad); color: var(--ink); display: grid; place-items: center; font-size: 0.64rem; }
+        .w-vip-cta .chip { background: var(--yellow); color: var(--ink); font-size: 0.63rem; font-weight: 800; padding: 2px 6px; border-radius: 999px; }
+        .w-gate-inner > .w-vip-cta { position: absolute; top: 0; right: 0; }
+
+        .w-play-orb {
+            width: 76px;
+            height: 76px;
+            border-radius: 50%;
+            background: var(--vybe-grad);
+            color: var(--ink);
+            font-size: 1.65rem;
+            padding-left: 5px;
+            display: grid;
+            place-items: center;
+            box-shadow: 0 16px 38px rgba(239, 176, 56, 0.48);
+            transition: transform 0.24s var(--spring);
+        }
+        .w-play-orb:hover { transform: scale(1.08); }
+        .w-unlock-pill {
+            padding: 8px 18px;
+            border-radius: 999px;
+            background: rgba(14, 14, 18, 0.84);
+            border: 1px solid var(--border-hi);
+            font-size: 0.75rem;
+            font-weight: 800;
+            letter-spacing: 0.05em;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .w-unlock-pill .ad-tag { background: rgba(242, 185, 75, 0.18); color: var(--yellow); padding: 2px 7px; border-radius: 6px; font-size: 0.62rem; }
+
+        .w-wait-box { display: none; flex-direction: column; align-items: center; gap: 10px; }
+        .w-timer-ring { width: 62px; height: 62px; border-radius: 50%; border: 3px solid var(--yellow); display: grid; place-items: center; font-family: 'Bricolage Grotesque', sans-serif; font-size: 1.4rem; font-weight: 800; background: rgba(8, 8, 10, 0.78); }
+        .w-wait-hint { font-size: 0.74rem; font-weight: 800; color: var(--yellow); letter-spacing: 0.06em; }
+
+        .w-shield-box { display: none; flex-direction: column; align-items: center; gap: 10px; max-width: 380px; padding: 18px; border-radius: 20px; background: rgba(17, 17, 21, 0.94); border: 1px solid rgba(239, 68, 68, 0.45); }
+        .w-shield-box i.s-ico { font-size: 1.5rem; color: var(--yellow); }
+        .w-shield-box h3 { font-size: 0.96rem; }
+        .w-shield-box p { font-size: 0.78rem; color: var(--muted); line-height: 1.45; }
+        .w-shield-acts { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+
+        .w-reel { position: absolute; inset: 0; z-index: 12; background: #000; display: none; }
+        .w-reel video { width: 100%; height: 100%; object-fit: contain; cursor: pointer; }
+        .w-reel-top { position: absolute; top: 12px; inset-inline: 12px; z-index: 16; display: flex; justify-content: space-between; align-items: center; gap: 8px; pointer-events: none; }
+        .w-reel-top > * { pointer-events: auto; }
+        .w-reel-ctrls { display: flex; align-items: center; gap: 8px; }
+        .w-reel-badge { padding: 5px 12px; border-radius: 999px; background: rgba(8, 8, 10, 0.84); border: 1px solid var(--border-hi); font-size: 0.73rem; font-weight: 700; display: inline-flex; align-items: center; gap: 7px; }
+        .w-reel-badge .g { background: var(--yellow); color: var(--ink); padding: 1px 6px; border-radius: 5px; font-size: 0.62rem; font-weight: 800; }
+        .w-reel-mute { width: 32px; height: 32px; border-radius: 50%; background: rgba(8, 8, 10, 0.82); border: 1px solid var(--border-hi); display: grid; place-items: center; font-size: 0.82rem; }
+        .w-reel-bottom { position: absolute; bottom: 0; inset-inline: 0; z-index: 16; padding: 16px 14px 12px; background: linear-gradient(0deg, rgba(0, 0, 0, 0.92), transparent); display: flex; flex-direction: column; gap: 8px; }
+        .w-reel-row { display: flex; justify-content: space-between; align-items: center; }
+        .w-reel-btn { padding: 6px 13px; border-radius: 999px; background: rgba(242, 185, 75, 0.16); border: 1px solid var(--border-hi); font-size: 0.74rem; font-weight: 800; display: inline-flex; align-items: center; gap: 6px; }
+        .w-reel-btn:hover { background: var(--vybe-grad); color: var(--ink); border-color: transparent; }
+        .w-skip-right { margin-left: auto; }
+        .w-reel-track { height: 3.5px; border-radius: 99px; background: rgba(255, 255, 255, 0.22); overflow: hidden; }
+        .w-reel-fill { height: 100%; width: 0%; background: var(--vybe-grad); transition: width 0.2s linear; }
+
+        .w-vip-drawer { position: absolute; inset: 0; z-index: 25; background: rgba(10, 10, 13, 0.96); display: none; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 16px; text-align: center; overflow-y: auto; }
+        .w-vip-drawer h3 { font-size: 1.08rem; }
+        .w-vip-drawer h3 i { color: var(--yellow); margin-right: 6px; }
+        .w-vip-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: 100%; max-width: 520px; }
+        .w-vip-card { background: var(--s1); border: 1px solid var(--border); border-radius: 18px; padding: 14px; text-align: left; display: flex; flex-direction: column; justify-content: space-between; gap: 8px; }
+        .w-vip-card.featured { border-color: var(--border-hi); background: var(--glass-hi); }
+        .w-vip-name { font-size: 0.85rem; font-weight: 800; }
+        .w-vip-price { font-family: 'Bricolage Grotesque', sans-serif; font-size: 1.3rem; font-weight: 800; color: var(--yellow); }
+        .w-vip-price small { font-size: 0.72rem; color: var(--muted); font-weight: 500; }
+        .w-vip-perks { list-style: none; font-size: 0.73rem; color: rgba(244, 242, 238, 0.82); display: flex; flex-direction: column; gap: 4px; }
+        .w-vip-perks i { color: #34d399; margin-right: 5px; }
+        .w-vip-btn { padding: 8px; border-radius: 999px; background: var(--text); color: var(--ink); font-size: 0.76rem; font-weight: 800; text-align: center; display: block; }
+        .w-vip-card.featured .w-vip-btn { background: var(--vybe-grad); }
+        .w-vip-dismiss { font-size: 0.75rem; color: var(--muted); }
+
+        /* --- PRECISION GLASS CONTROL DECK (ZERO AWKWARD WRAPPING) --- */
+        .w-deck {
+            border-radius: 22px;
+            padding: 10px 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            min-width: 0;
+        }
+        .w-stepper {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 4px;
+            border-radius: 999px;
+            background: rgba(8, 8, 10, 0.62);
+            border: 1px solid var(--border);
+            flex-shrink: 0;
+        }
+        .w-step-btn {
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            display: grid;
+            place-items: center;
+            font-size: 0.78rem;
+            color: var(--text);
+            transition: background 0.16s ease, color 0.16s ease, transform 0.16s var(--spring);
+        }
+        .w-step-btn:hover { background: rgba(242, 185, 75, 0.16); color: var(--yellow); }
+        .w-step-btn:active { transform: scale(0.9); }
+        .w-step-btn.disabled { opacity: 0.28; pointer-events: none; }
+        .w-step-label {
+            padding: 0 10px;
+            font-size: 0.78rem;
+            font-weight: 800;
+            color: var(--yellow);
+            white-space: nowrap;
+        }
+
+        .w-deck-right {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            min-width: 0;
+            flex-wrap: wrap;
+            justify-content: flex-end;
+        }
+        .w-primary-pair {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .w-dl-btn { height: 38px; padding: 0 16px; font-size: 0.8rem; }
+        .w-save-btn { height: 38px; padding: 0 15px; font-size: 0.8rem; }
+        .w-sm-btn { height: 38px; padding: 0 16px; font-size: 0.8rem; }
+        .w-full-btn { width: 100%; height: 42px; font-size: 0.86rem; }
+
+        .w-tools-strip {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .w-tool-btn {
+            height: 38px;
+            min-width: 38px;
+            padding: 0 11px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.045);
+            border: 1px solid var(--border);
+            color: var(--text);
+            font-size: 0.78rem;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            white-space: nowrap;
+            transition: transform 0.2s var(--spring), background 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+        }
+        .w-tool-btn:hover { background: rgba(255, 255, 255, 0.09); border-color: var(--border-hi); color: var(--yellow); transform: translateY(-1px); }
+        .w-tool-btn:active { transform: scale(0.93); }
+        .w-tool-btn.active { background: var(--vybe-grad); color: var(--ink); border-color: transparent; }
+        .w-tool-btn.warn { color: #fca5a5; border-color: rgba(239, 68, 68, 0.3); background: rgba(239, 68, 68, 0.08); }
+        .w-tool-btn.warn:hover { background: rgba(239, 68, 68, 0.18); color: #fff; }
+        .w-tool-btn .t-lbl { display: none; }
+        .w-tool-btn.has-desk-lbl .t-lbl { display: inline; }
+
+        /* Smart Alternate Match Banner (Eliminates Movie/TV Collisions) */
+        .w-alt-match {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 11px 16px;
+            border-radius: 18px;
+            border: 1px solid var(--border-hi);
+            background: linear-gradient(155deg, rgba(242, 185, 75, 0.12) 0%, rgba(17, 17, 21, 0.88) 100%);
+            font-size: 0.8rem;
+        }
+        .w-alt-match[hidden] { display: none; }
+        .w-alt-copy { display: flex; align-items: center; gap: 9px; min-width: 0; color: rgba(244, 242, 238, 0.86); }
+        .w-alt-copy i { color: var(--yellow); flex-shrink: 0; }
+        .w-alt-copy span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .w-alt-btn {
+            flex-shrink: 0;
+            height: 32px;
+            padding: 0 13px;
+            border-radius: 999px;
+            background: var(--vybe-grad);
+            color: var(--ink);
+            font-size: 0.74rem;
+            font-weight: 800;
+            white-space: nowrap;
+        }
+
+        /* --- GLASS SHOW INFO CARD --- */
+        .w-info { border-radius: 26px; padding: clamp(18px, 2.5vw, 24px); display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+        .w-info-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+        .w-title { font-size: clamp(1.48rem, 2.6vw, 2.2rem); font-weight: 800; letter-spacing: -0.03em; line-height: 1.08; }
+
+        .w-trailer-pill {
+            height: 34px;
+            padding: 0 13px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.055);
+            border: 1px solid var(--border);
+            color: var(--text);
+            font-size: 0.76rem;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            white-space: nowrap;
+            transition: border-color 0.18s ease, color 0.18s ease, background 0.18s ease;
+        }
+        .w-trailer-pill i { color: var(--yellow); }
+        .w-trailer-pill:hover { border-color: var(--border-hi); color: var(--yellow); background: rgba(242, 185, 75, 0.1); }
+        .w-trailer-pill[hidden] { display: none; }
+
+        .w-meta {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 7px;
+            font-size: 0.81rem;
+            font-weight: 700;
+            color: var(--muted);
+        }
+        .w-meta .match { color: var(--yellow); }
+        .w-tag {
+            padding: 2px 7px;
+            border-radius: 7px;
+            background: rgba(242, 185, 75, 0.11);
+            border: 1px solid var(--border);
+            color: var(--yellow);
+            font-size: 0.68rem;
+            font-weight: 800;
+            white-space: nowrap;
+        }
+        .w-src-badge {
+            padding: 2px 8px;
+            border-radius: 7px;
+            background: rgba(52, 211, 153, 0.11);
+            border: 1px solid rgba(52, 211, 153, 0.28);
+            color: #34d399;
+            font-size: 0.67rem;
+            font-weight: 800;
+            font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        }
+
+        .w-genres { display: flex; flex-wrap: wrap; gap: 6px; }
+        .w-genres:empty { display: none; }
+        .w-genre-chip {
+            padding: 4px 10px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid var(--border);
+            font-size: 0.72rem;
+            font-weight: 600;
+            color: rgba(244, 242, 238, 0.78);
+        }
+
+        .w-synopsis { font-size: 0.92rem; line-height: 1.62; color: rgba(244, 242, 238, 0.8); max-width: 78ch; }
+        .w-cast { font-size: 0.82rem; color: var(--muted); line-height: 1.5; }
+        .w-cast strong { color: var(--text); }
+
+        /* --- EPISODES GLASS DRAWER --- */
+        .w-ep-panel { border-radius: 26px; padding: 18px; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+        .w-ep-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+        .w-ep-head h2 { font-size: 1.08rem; font-weight: 800; letter-spacing: -0.02em; }
+        .w-ep-tools { display: flex; align-items: center; gap: 8px; }
+
+        .w-ep-filter {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+        .w-ep-filter[hidden] { display: none; }
+        .w-ep-filter i { position: absolute; left: 12px; font-size: 0.74rem; color: var(--muted); pointer-events: none; }
+        .w-ep-filter input {
+            width: 100%;
+            height: 36px;
+            padding: 0 12px 0 32px;
+            border-radius: 12px;
+            background: rgba(8, 8, 10, 0.6);
+            border: 1px solid var(--border);
+            color: var(--text);
+            font: inherit;
+            font-size: 0.8rem;
+            outline: none;
+        }
+        .w-ep-filter input:focus { border-color: var(--border-hi); }
+
+        .w-view-toggle {
+            width: 32px;
+            height: 32px;
+            border-radius: 10px;
+            background: rgba(242, 185, 75, 0.1);
+            border: 1px solid var(--border);
+            color: var(--yellow);
+            display: grid;
+            place-items: center;
+            font-size: 0.78rem;
+            transition: background 0.18s ease, color 0.18s ease;
+        }
+        .w-view-toggle:hover { background: var(--vybe-grad); color: var(--ink); border-color: transparent; }
+
+        .w-season-dd { position: relative; }
+        .w-season-btn {
+            height: 32px;
+            padding: 0 12px;
+            border-radius: 999px;
+            background: rgba(242, 185, 75, 0.12);
+            border: 1px solid var(--border-hi);
+            font-size: 0.76rem;
+            font-weight: 800;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .w-season-btn i { font-size: 0.64rem; color: var(--yellow); }
+        .w-season-menu {
+            position: absolute;
+            top: calc(100% + 6px);
+            right: 0;
+            min-width: 170px;
+            max-height: 240px;
+            overflow-y: auto;
+            padding: 5px;
+            border-radius: 16px;
+            background: rgba(17, 17, 21, 0.96);
+            backdrop-filter: blur(22px);
+            -webkit-backdrop-filter: blur(22px);
+            border: 1px solid var(--border-hi);
+            box-shadow: 0 18px 40px rgba(0, 0, 0, 0.85);
+            display: none;
+            flex-direction: column;
+            gap: 3px;
+            z-index: 40;
+        }
+        .w-season-dd.open .w-season-menu { display: flex; }
+        .w-season-opt { padding: 8px 11px; border-radius: 10px; font-size: 0.8rem; font-weight: 600; color: var(--muted); display: flex; justify-content: space-between; cursor: pointer; }
+        .w-season-opt:hover { background: rgba(242, 185, 75, 0.12); color: var(--text); }
+        .w-season-opt.active { background: var(--vybe-grad); color: var(--ink); font-weight: 800; }
+
+        .w-ep-list {
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+            max-height: 460px;
+            overflow-y: auto;
+            padding-right: 4px;
+        }
+        .w-ep-list.grid-mode {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(56px, 1fr));
+            gap: 8px;
+        }
+        .w-ep-row {
+            width: 100%;
+            text-align: left;
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            padding: 9px 10px;
+            border-radius: 15px;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid transparent;
+            transition: background 0.16s ease, border-color 0.16s ease;
+        }
+        .w-ep-row[hidden] { display: none; }
+        .w-ep-row:hover { background: rgba(242, 185, 75, 0.09); border-color: var(--border); }
+        .w-ep-row.active { background: rgba(242, 185, 75, 0.16); border-color: var(--border-hi); }
+        .w-ep-num {
+            width: 32px;
+            height: 32px;
+            border-radius: 11px;
+            background: rgba(242, 185, 75, 0.1);
+            color: var(--yellow);
+            font-family: 'Bricolage Grotesque', sans-serif;
+            font-size: 0.78rem;
+            font-weight: 800;
+            display: grid;
+            place-items: center;
+            flex-shrink: 0;
+        }
+        .w-ep-row.active .w-ep-num { background: var(--vybe-grad); color: var(--ink); }
+        .w-ep-meta { flex: 1; min-width: 0; }
+        .w-ep-meta h4 { font-size: 0.84rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .w-ep-meta span { font-size: 0.72rem; color: var(--muted); }
+        .w-ep-row.active .w-ep-meta span { color: var(--yellow); font-weight: 700; }
+
+        .w-ep-list.grid-mode .w-ep-row { justify-content: center; padding: 10px 6px; border-radius: 14px; }
+        .w-ep-list.grid-mode .w-ep-meta { display: none; }
+        .w-ep-list.grid-mode .w-ep-num { width: auto; height: auto; background: none; font-size: 0.86rem; }
+        .w-ep-list.grid-mode .w-ep-row.active { background: var(--vybe-grad); border-color: transparent; }
+        .w-ep-list.grid-mode .w-ep-row.active .w-ep-num { color: var(--ink); background: none; }
+
+        /* --- MORE LIKE THIS & REVIEWS --- */
+        .w-section { margin-top: 28px; }
+        .w-h2 { font-size: clamp(1.14rem, 1.8vw, 1.38rem); font-weight: 800; letter-spacing: -0.025em; margin-bottom: 14px; }
+        .w-rail { display: flex; gap: 14px; overflow-x: auto; padding: 4px 2px 10px; scrollbar-width: none; }
+        .w-rail::-webkit-scrollbar { display: none; }
+
+        .w-reviews { border-radius: 26px; padding: clamp(18px, 2.5vw, 24px); }
+        .w-cform { display: flex; gap: 12px; align-items: flex-start; margin-bottom: 18px; }
+        .w-cfield { flex: 1; min-width: 0; }
+        .w-csubmit { display: flex; justify-content: flex-end; margin-top: 8px; }
+        .w-cavatar { width: 38px; height: 38px; border-radius: 50%; object-fit: cover; background: var(--s2); border: 1px solid var(--border); flex-shrink: 0; }
+        .w-input {
+            width: 100%;
+            padding: 11px 14px;
+            border-radius: 14px;
+            background: rgba(8, 8, 10, 0.62);
+            border: 1px solid var(--border);
+            color: var(--text);
+            font: inherit;
+            font-size: 0.88rem;
+            outline: none;
+            resize: vertical;
+        }
+        .w-input:focus { border-color: var(--border-hi); }
+        .w-clist { display: flex; flex-direction: column; gap: 10px; }
+        .w-citem { display: flex; gap: 12px; align-items: flex-start; }
+        .w-cbubble { flex: 1; min-width: 0; padding: 12px 14px; border-radius: 16px; background: rgba(255, 255, 255, 0.03); border: 1px solid var(--border); }
+        .w-ctop { display: flex; justify-content: space-between; font-size: 0.82rem; margin-bottom: 4px; }
+        .w-ctop span { color: var(--muted); font-size: 0.72rem; }
+        .w-cbody { font-size: 0.87rem; color: rgba(244, 242, 238, 0.86); line-height: 1.5; overflow-wrap: anywhere; }
+
+        .w-ad-stage { width: 100%; display: flex; justify-content: center; align-items: center; overflow: hidden; border-radius: 14px; }
+        .w-ad-stage iframe, .w-ad-stage img, .w-ad-stage ins { max-width: 100% !important; border: none; border-radius: 12px; }
+
+        /* --- MODALS & SMART MATCH SEARCH --- */
+        .w-modal-bg { position: fixed; inset: 0; z-index: 100025; background: rgba(6, 6, 8, 0.8); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); display: none; align-items: center; justify-content: center; padding: 16px; }
+        .w-modal-bg.open { display: flex; }
+        .w-modal-card { position: relative; width: min(460px, 100%); max-height: 88dvh; overflow-y: auto; padding: 24px; border-radius: 26px; }
+        .w-modal-card.wide { width: min(820px, 100%); padding: 14px; }
+        .w-modal-card.center { text-align: center; }
+        .w-modal-x { position: absolute; top: 14px; right: 16px; width: 32px; height: 32px; border-radius: 50%; background: rgba(255, 255, 255, 0.08); font-size: 1.1rem; display: grid; place-items: center; color: var(--text); z-index: 5; }
+        .w-modal-x:hover { background: var(--vybe-grad); color: var(--ink); }
+        .w-mtitle { font-size: 1.18rem; font-weight: 800; margin-bottom: 4px; }
+        .w-msub { font-size: 0.82rem; color: var(--muted); margin-bottom: 14px; }
+        .w-mhint { font-size: 0.78rem; color: var(--muted); line-height: 1.45; margin-bottom: 8px; }
+        .w-row { display: flex; gap: 8px; margin-bottom: 10px; }
+        .w-row .w-input { flex: 1; min-width: 0; }
+        .w-mb8 { margin-bottom: 8px; }
+        .w-mb12 { margin-bottom: 12px; }
+
+        .w-trailer-box { position: relative; width: 100%; aspect-ratio: 16 / 9; border-radius: 18px; overflow: hidden; background: #000; }
+        .w-trailer-box iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: none; }
+
+        .w-dl-opt { width: 100%; padding: 14px; border-radius: 18px; background: rgba(255, 255, 255, 0.04); border: 1px solid var(--border); display: flex; flex-direction: column; align-items: center; gap: 4px; margin-bottom: 10px; transition: border-color 0.18s ease, background 0.18s ease; }
+        .w-dl-opt:last-child { margin-bottom: 0; }
+        .w-dl-opt:hover { background: rgba(242, 185, 75, 0.12); border-color: var(--border-hi); }
+        .w-dl-opt i { color: var(--yellow); font-size: 1.25rem; }
+        .w-dl-opt small { color: var(--muted); font-size: 0.76rem; }
+
+        .w-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; border-radius: 999px; background: rgba(8, 8, 10, 0.62); border: 1px solid var(--border); margin: 12px 0; }
+        .w-tab { padding: 8px; border-radius: 999px; font-size: 0.8rem; font-weight: 700; color: var(--muted); }
+        .w-tab.active { background: var(--vybe-grad); color: var(--ink); }
+
+        .w-id-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            flex-wrap: wrap;
+            padding: 9px 12px;
+            border-radius: 13px;
+            background: rgba(8, 8, 10, 0.6);
+            border: 1px solid var(--border);
+            font-size: 0.75rem;
+            color: var(--muted);
+            margin-bottom: 12px;
+        }
+        .w-id-bar code { color: var(--yellow); font-family: ui-monospace, monospace; font-weight: 700; }
+        .w-src-toggle {
+            padding: 4px 10px;
+            border-radius: 999px;
+            background: rgba(242, 185, 75, 0.14);
+            border: 1px solid var(--border-hi);
+            color: var(--yellow);
+            font-size: 0.7rem;
+            font-weight: 800;
+        }
+        .w-src-toggle:hover { background: var(--vybe-grad); color: var(--ink); }
+
+        .w-fix-results {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            max-height: 200px;
+            overflow-y: auto;
+            margin-bottom: 12px;
+        }
+        .w-fix-results:empty { display: none; }
+        .w-fix-item {
+            width: 100%;
+            text-align: left;
+            padding: 7px 9px;
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.035);
+            border: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: background 0.16s ease, border-color 0.16s ease;
+        }
+        .w-fix-item:hover { background: rgba(242, 185, 75, 0.12); border-color: var(--border-hi); }
+        .w-fix-item img { width: 34px; height: 50px; border-radius: 7px; object-fit: cover; background: var(--s2); flex-shrink: 0; }
+        .w-fix-meta { flex: 1; min-width: 0; }
+        .w-fix-meta strong { display: block; font-size: 0.84rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .w-fix-meta span { font-size: 0.7rem; color: var(--muted); }
+
+        .w-links { display: flex; justify-content: space-between; align-items: center; margin-top: 4px; }
+        .w-tlink { font-size: 0.76rem; font-weight: 700; color: var(--yellow); }
+        .w-tlink.muted { color: var(--muted); text-decoration: underline; }
+        .w-chips { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+        .w-chip { padding: 9px 11px; border-radius: 12px; background: rgba(8, 8, 10, 0.56); border: 1px solid var(--border); font-size: 0.78rem; font-weight: 600; color: var(--muted); text-align: left; }
+        .w-chip.selected { background: rgba(242, 185, 75, 0.18); border-color: var(--yellow); color: var(--text); }
+
+        .w-share-card { display: flex; gap: 14px; margin-bottom: 16px; }
+        .w-share-card img { width: 72px; height: 106px; border-radius: 12px; object-fit: cover; background: var(--s2); flex-shrink: 0; }
+        .w-share-meta { flex: 1; min-width: 0; }
+        .w-share-meta h4 { font-size: 1rem; margin-bottom: 4px; }
+        .w-share-meta p { font-size: 0.83rem; color: var(--yellow); font-weight: 700; margin-bottom: 6px; }
+
+        .w-skel { background: linear-gradient(90deg, #111114 25%, #1d1d23 50%, #111114 75%); background-size: 200% 100%; animation: vShimmer 1.3s ease infinite; color: transparent !important; border-radius: 10px; }
+        .w-skel * { visibility: hidden; }
+        .w-ep-skel { height: 48px; }
+        .w-err { min-height: 55dvh; display: grid; place-items: center; text-align: center; }
+        .w-err-box { max-width: 420px; width: 100%; border-radius: 26px; padding: 26px; }
+        .w-err-acts { display: flex; gap: 10px; justify-content: center; margin-top: 16px; }
+
+        /* --- RESPONSIVE: TABLET & PERFECTLY ALIGNED MOBILE --- */
+        @media (max-width: 1120px) {
+            .w-bento { grid-template-columns: minmax(0, 1fr); }
+            .w-side { position: static; }
+            #btn-theater { display: none; }
+        }
+
+        @media (max-width: 960px) {
+            .w-wrap { padding: 4px 16px 28px; }
+            .w-player { border-radius: 20px; }
+
+            /* Symmetrical Native Mobile Control Deck (ZERO Orphan Wrapping) */
+            .w-deck {
+                border-radius: 22px;
+                padding: 12px;
+                flex-direction: column;
+                align-items: stretch;
+                gap: 10px;
+            }
+            .w-stepper { width: 100%; justify-content: space-between; }
+            .w-deck-right { width: 100%; flex-direction: column; align-items: stretch; gap: 10px; }
+            .w-primary-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); width: 100%; gap: 8px; }
+            .w-dl-btn, .w-save-btn { width: 100%; height: 40px; padding: 0 12px; font-size: 0.8rem; }
+
+            .w-tools-strip {
+                display: grid;
+                grid-template-columns: repeat(4, minmax(0, 1fr));
+                width: 100%;
+                gap: 8px;
+            }
+            .w-tool-btn {
+                height: 46px;
+                padding: 4px 4px;
+                border-radius: 14px;
+                flex-direction: column;
+                gap: 3px;
+                font-size: 0.86rem;
+            }
+            .w-tool-btn .t-lbl,
+            .w-tool-btn.has-desk-lbl .t-lbl {
+                display: block;
+                font-size: 0.62rem;
+                font-weight: 700;
+                letter-spacing: 0.01em;
+                opacity: 0.85;
+            }
+
+            .w-info { border-radius: 22px; padding: 18px 16px; }
+            .w-meta { font-size: 0.77rem; gap: 6px; }
+            .w-input { font-size: 16px; }
+            .w-alt-match { flex-direction: column; align-items: stretch; gap: 8px; padding: 12px; }
+            .w-alt-btn { width: 100%; height: 36px; }
+
+            .w-play-orb { width: 58px; height: 58px; font-size: 1.3rem; }
+            .w-unlock-pill { padding: 6px 13px; font-size: 0.7rem; }
+            .w-vip-cta { font-size: 0.66rem; padding: 4px 9px 4px 6px; }
+            .w-vip-cta .crown { width: 18px; height: 18px; font-size: 0.56rem; }
+            .w-vip-grid { grid-template-columns: 1fr; max-height: 126px; overflow-y: auto; }
+            .w-vip-perks { display: none; }
+            .w-vip-card { flex-direction: row; align-items: center; padding: 9px 12px; }
+            .w-vip-btn { padding: 7px 12px; white-space: nowrap; }
+
+            .w-modal-bg { align-items: flex-end; padding: 0; }
+            .w-modal-card {
+                width: 100%;
+                border-radius: 28px 28px 0 0;
+                border-bottom: none;
+                border-inline: none;
+                padding: 22px 18px calc(28px + env(safe-area-inset-bottom, 0px));
+            }
+            .w-modal-card.wide { padding: 14px 14px calc(24px + env(safe-area-inset-bottom, 0px)); }
+        }
+
+        @media (max-height: 660px) and (max-width: 960px) {
+            .w-player { max-height: 62dvh; }
+        }
+        @media (max-width: 420px) {
+            .w-chips { grid-template-columns: 1fr; }
+            .w-vip-cta .chip { display: none; }
+        }
+    </style>
+
+    <script>
+        (function () {
+            const p = localStorage.getItem("dramakan_user_plan") || "";
+            if (p.includes("Premium") || p.includes("Crown")) {
+                document.documentElement.classList.add("premium-ad-free-mode");
+            }
+        })();
+    </script>
+
+    <script src="feedback-popup.js" defer></script>
+    <script type="module" src="vybe.js"></script>
+</head>
+<body>
+    <main id="vybe-view" data-page="watch">
+        <div class="w-ambient" aria-hidden="true">
+            <img id="ambilight-bg" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="">
+        </div>
+        <div class="w-dim-veil" id="dimVeil" aria-hidden="true"></div>
+
+        <div class="w-wrap" id="main-content">
+            <div class="w-bento" id="watchBento">
+                <!-- LEFT: CINEMA UNIT (PLAYER + DECK) + DETAILS -->
+                <div class="w-main">
+                    <div class="w-cinema-unit">
+                        <section class="w-player" id="video-wrapper" aria-label="Video Player">
+                            <iframe id="video-player-iframe" title="VYBE Video Player" src="" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="no-referrer" sandbox="allow-scripts allow-forms allow-presentation allow-same-origin"></iframe>
+
+                            <button type="button" id="w-fs-exit-btn" class="w-fs-exit" aria-label="Exit Fullscreen" title="Exit Fullscreen"><i class="fas fa-compress"></i></button>
+
+                            <div id="dk-autoplay-pill" class="w-notice w-auto-pill" aria-live="polite">
+                                <i class="fas fa-circle-play"></i><span id="dk-autoplay-pill-text">Starting video...</span>
+                            </div>
+                            <div id="dk-break-notice" class="w-notice w-break-pill" aria-live="polite">
+                                <span class="dot"></span><span id="dk-break-notice-text">Ad break in 5s</span>
+                            </div>
+
+                            <div id="video-loading-spinner" class="w-spinner">
+                                <i class="fas fa-circle-notch fa-spin"></i>
+                                <span>Loading stream...</span>
+                            </div>
+
+                            <div id="dk-stream-gate" class="w-gate">
+                                <div class="w-gate-inner" id="dk-gate-start">
+                                    <div class="w-live-pill"><span class="live"></span><span id="dk-gate-ep-label">HD STREAM</span></div>
+                                    <button type="button" class="w-vip-cta" id="dk-open-plans-gate">
+                                        <span class="crown"><i class="fas fa-crown"></i></span>
+                                        <span>Go Ad-Free</span><span class="chip">₹29</span>
+                                    </button>
+
+                                    <div id="dk-gate-actions" class="w-gate-acts">
+                                        <button type="button" class="w-play-orb" id="dk-play-orb-btn" aria-label="Play Video"><i class="fas fa-play"></i></button>
+                                        <button type="button" class="w-unlock-pill" id="dk-play-pill-btn"><span>TAP TO PLAY</span><span class="ad-tag">1 VIDEO AD</span></button>
+                                    </div>
+
+                                    <div id="dk-wait-box" class="w-wait-box">
+                                        <div class="w-timer-ring" id="dk-wait-timer">5</div>
+                                        <div class="w-wait-hint" id="dk-wait-label">STARTING STREAM...</div>
+                                    </div>
+
+                                    <div id="dk-shield-box" class="w-shield-box">
+                                        <i class="fas fa-shield-halved s-ico"></i>
+                                        <h3>AdBlocker Detected</h3>
+                                        <p>Pause your AdBlocker to watch free episodes, or upgrade to VIP from ₹29/month for zero ads.</p>
+                                        <div class="w-shield-acts">
+                                            <button type="button" id="dk-shield-retry-btn" class="v-btn v-btn-primary w-sm-btn"><i class="fas fa-rotate-right"></i> Retry</button>
+                                            <button type="button" id="dk-shield-vip-btn" class="w-vip-cta"><span class="crown"><i class="fas fa-crown"></i></span><span>Go Ad-Free</span><span class="chip">₹29</span></button>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div id="dk-reel-stage" class="w-reel">
+                                    <video id="dk-reel-video" playsinline webkit-playsinline preload="auto"></video>
+                                    <div class="w-reel-top">
+                                        <div class="w-reel-badge"><span class="g" id="dk-reel-tag">AD</span><span id="dk-reel-timer">Starts in --s</span></div>
+                                        <div class="w-reel-ctrls">
+                                            <button type="button" id="dk-reel-mute-btn" class="w-reel-mute" aria-label="Mute"><i class="fas fa-volume-high"></i></button>
+                                            <button type="button" id="dk-open-plans-reel" class="w-vip-cta"><span class="crown"><i class="fas fa-crown"></i></span><span>Ad-Free</span><span class="chip">₹29</span></button>
+                                        </div>
+                                    </div>
+                                    <div class="w-reel-bottom">
+                                        <div class="w-reel-row">
+                                            <a id="dk-reel-visit-btn" href="#" target="_blank" rel="noopener noreferrer" class="w-reel-btn" hidden>Visit Sponsor <i class="fas fa-external-link-alt"></i></a>
+                                            <button type="button" id="dk-reel-skip-btn" class="w-reel-btn w-skip-right" hidden>Skip <i class="fas fa-forward"></i></button>
+                                        </div>
+                                        <div class="w-reel-track"><div id="dk-reel-fill" class="w-reel-fill"></div></div>
+                                    </div>
+                                </div>
+
+                                <div id="dk-vip-drawer" class="w-vip-drawer">
+                                    <h3><i class="fas fa-crown"></i> Go Ad-Free Starting ₹29</h3>
+                                    <div class="w-vip-grid">
+                                        <div class="w-vip-card">
+                                            <div>
+                                                <div class="w-vip-name">Plus VIP</div>
+                                                <div class="w-vip-price">₹29 <small>/mo</small></div>
+                                            </div>
+                                            <ul class="w-vip-perks">
+                                                <li><i class="fas fa-check"></i> Zero Player Ads</li>
+                                                <li><i class="fas fa-check"></i> 1080p HD · 2 Profiles</li>
+                                            </ul>
+                                            <a href="subscription.html" class="w-vip-btn">Choose Plus</a>
+                                        </div>
+                                        <div class="w-vip-card featured">
+                                            <div>
+                                                <div class="w-vip-name">Premium VIP</div>
+                                                <div class="w-vip-price">₹49 <small>/mo</small></div>
+                                            </div>
+                                            <ul class="w-vip-perks">
+                                                <li><i class="fas fa-check"></i> Zero Site &amp; Player Ads</li>
+                                                <li><i class="fas fa-check"></i> High Bitrate · 4 Profiles</li>
+                                            </ul>
+                                            <a href="subscription.html" class="w-vip-btn">Get Premium</a>
+                                        </div>
+                                    </div>
+                                    <button type="button" id="dk-close-plans-btn" class="w-vip-dismiss">Continue with free ad-supported playback</button>
+                                </div>
+                            </div>
+                        </section>
+
+                        <!-- PRECISION SYMMETRICAL CONTROL DECK -->
+                        <div class="w-deck v-glass w-skel" id="actions-row">
+                            <div class="w-stepper" aria-label="Episode Switcher">
+                                <button type="button" class="w-step-btn disabled" id="btn-prev-ep" title="Previous Episode (P)" aria-label="Previous Episode"><i class="fas fa-backward-step"></i></button>
+                                <span class="w-step-label" id="deck-ep-label">S1 · E1</span>
+                                <button type="button" class="w-step-btn" id="btn-next-ep" title="Next Episode (N)" aria-label="Next Episode"><i class="fas fa-forward-step"></i></button>
+                            </div>
+
+                            <div class="w-deck-right">
+                                <div class="w-primary-pair">
+                                    <button type="button" class="v-btn v-btn-primary w-dl-btn" id="btn-download-popup"><i class="fas fa-download"></i><span>Download</span></button>
+                                    <button type="button" class="v-btn v-btn-glass w-save-btn" id="add-to-list-btn" title="Save to My List (F)"><i class="fas fa-plus"></i><span>Save</span></button>
+                                </div>
+
+                                <div class="w-tools-strip">
+                                    <button type="button" class="w-tool-btn" id="btn-lights" title="Lights Off Focus (L)" aria-label="Toggle Lights Off">
+                                        <i class="fas fa-moon"></i><span class="t-lbl">Lights</span>
+                                    </button>
+                                    <button type="button" class="w-tool-btn" id="btn-theater" title="Theater Mode (T)" aria-label="Theater Mode">
+                                        <i class="fas fa-expand"></i><span class="t-lbl">Wide</span>
+                                    </button>
+                                    <button type="button" class="w-tool-btn" id="btn-share" title="Share" aria-label="Share">
+                                        <i class="fas fa-arrow-up-from-bracket"></i><span class="t-lbl">Share</span>
+                                    </button>
+                                    <button type="button" class="w-tool-btn warn has-desk-lbl" id="btn-mismatch" title="Fix Wrong Movie/Show">
+                                        <i class="fas fa-wand-magic-sparkles"></i><span class="t-lbl">Fix ID</span>
+                                    </button>
+                                    <button type="button" class="w-tool-btn" id="btn-report" title="Report Issue" aria-label="Report Issue">
+                                        <i class="fas fa-flag"></i><span class="t-lbl">Report</span>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- SMART MOVIE / SERIES COLLISION SWITCHER -->
+                        <div class="w-alt-match" id="altMatchBanner" hidden>
+                            <div class="w-alt-copy">
+                                <i class="fas fa-sparkles"></i>
+                                <span id="altMatchText">Looking for another title with this ID?</span>
+                            </div>
+                            <button type="button" class="w-alt-btn" id="altMatchBtn">Switch</button>
+                        </div>
+                    </div>
+
+                    <!-- GLASS SHOW INFO CARD -->
+                    <section class="w-info v-glass" aria-label="Show Overview">
+                        <div class="w-info-top">
+                            <h1 class="w-title w-skel" id="ui-title">Loading Title...</h1>
+                            <button type="button" class="w-trailer-pill" id="btn-trailer" hidden>
+                                <i class="fas fa-film"></i><span>Trailer</span>
+                            </button>
+                        </div>
+
+                        <div class="w-meta w-skel" id="meta-container">
+                            <span class="match" id="ui-tmdb-score">-- Match</span>
+                            <span>·</span><span id="ui-year">----</span>
+                            <span>·</span><span id="ui-eps">-- Episodes</span>
+                            <span class="w-tag">HD</span>
+                            <span class="w-tag" id="ui-rating">TV-MA</span>
+                            <span class="w-src-badge" id="ui-source-badge" hidden>TMDB</span>
+                        </div>
+
+                        <div class="w-genres" id="ui-genres"></div>
+                        <p class="w-synopsis w-skel" id="ui-synopsis">Loading overview...</p>
+                        <p class="w-cast w-skel" id="hero-cast-inline"><strong>Starring:</strong> <span id="ui-cast-inline-names">Loading...</span></p>
+                    </section>
+
+                    <div class="v-ad-band" data-hilltop-slot="1">
+                        <span class="v-ad-lbl">Sponsored</span>
+                        <div class="w-ad-stage"></div>
+                    </div>
+                </div>
+
+                <!-- RIGHT: GLASS EPISODES DRAWER + AD -->
+                <aside class="w-side" aria-label="Episodes">
+                    <section class="w-ep-panel v-glass">
+                        <div class="w-ep-head">
+                            <h2>Episodes</h2>
+                            <div class="w-ep-tools">
+                                <button type="button" class="w-view-toggle" id="ep-view-toggle" title="Switch Grid / List" aria-label="Toggle episode grid view"><i class="fas fa-grip"></i></button>
+                                <div id="custom-season-dropdown" class="w-season-dd" hidden>
+                                    <button type="button" class="w-season-btn" id="season-tray-trigger" aria-expanded="false">
+                                        <span id="season-tray-label">Season 1</span>
+                                        <i class="fas fa-chevron-down"></i>
+                                    </button>
+                                    <div class="w-season-menu" id="season-tray-menu" role="listbox"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="w-ep-filter" id="epFilterWrap" hidden>
+                            <i class="fas fa-search"></i>
+                            <input type="search" id="epFilterInput" placeholder="Jump to episode # or name..." autocomplete="off">
+                        </div>
+
+                        <div class="w-ep-list" id="episodes-list-container">
+                            <div class="w-skel w-ep-skel"></div>
+                            <div class="w-skel w-ep-skel"></div>
+                            <div class="w-skel w-ep-skel"></div>
+                        </div>
+                    </section>
+
+                    <div class="v-ad-band" data-hilltop-slot="2">
+                        <span class="v-ad-lbl">Sponsored</span>
+                        <div class="w-ad-stage"></div>
+                    </div>
+                </aside>
+            </div>
+
+            <!-- MORE LIKE THIS -->
+            <section class="w-section" aria-label="More Like This">
+                <h2 class="w-h2">More Like This</h2>
+                <div class="w-rail" id="ui-recs">
+                    <div class="v-skel"></div>
+                    <div class="v-skel"></div>
+                    <div class="v-skel"></div>
+                    <div class="v-skel"></div>
+                </div>
+            </section>
+
+            <!-- COMMUNITY REVIEWS -->
+            <section class="w-section" aria-label="Community Reviews">
+                <h2 class="w-h2">Community Reviews</h2>
+                <div class="w-reviews v-glass">
+                    <form id="comment-form" class="w-cform">
+                        <img id="current-user-avatar" class="w-cavatar" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%238c8986'><path d='M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 3a3 3 0 1 1 0 6 3 3 0 0 1 0-6zm0 14.2c-2.5 0-4.7-1.3-6-3.2 0-2 4-3.1 6-3.1s6 1.1 6 3.1c-1.3 1.9-3.5 3.2-6 3.2z'/></svg>" alt="Your avatar">
+                        <div class="w-cfield">
+                            <textarea id="comment-text-input" class="w-input" rows="2" placeholder="Drop a review or talk about this episode..."></textarea>
+                            <div class="w-csubmit">
+                                <button type="submit" id="submit-comment-btn" class="v-btn v-btn-primary w-sm-btn">Post</button>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="comments-list" class="w-clist"></div>
+                </div>
+            </section>
+        </div>
+
+        <!-- TRAILER LIGHTBOX MODAL -->
+        <div id="trailerModal" class="w-modal-bg" role="dialog" aria-modal="true" aria-label="Official Trailer">
+            <div class="w-modal-card wide v-glass">
+                <button type="button" class="w-modal-x" data-close-modal="trailerModal" aria-label="Close">&times;</button>
+                <div class="w-trailer-box" id="trailerBox"></div>
+            </div>
+        </div>
+
+        <!-- DOWNLOAD MODAL -->
+        <div id="downloadModal" class="w-modal-bg" role="dialog" aria-modal="true" aria-label="Download">
+            <div class="w-modal-card v-glass center">
+                <button type="button" class="w-modal-x" data-close-modal="downloadModal" aria-label="Close">&times;</button>
+                <h3 class="w-mtitle">Download Episode</h3>
+                <p class="w-msub">Choose your download speed.</p>
+                <button type="button" id="btn-dl-premium" class="w-dl-opt">
+                    <i class="fas fa-crown"></i><strong>Get Premium (From ₹29)</strong><small>Direct high-speed &amp; ad-free</small>
+                </button>
+                <button type="button" id="btn-dl-ad" class="w-dl-opt">
+                    <i class="fas fa-play-circle"></i><strong>Unlock Free</strong><small>Watch 1 short video ad to start download</small>
+                </button>
+            </div>
+        </div>
+
+        <!-- SMART STREAM ASSISTANT & REPORT MODAL -->
+        <div id="reportModal" class="w-modal-bg" role="dialog" aria-modal="true" aria-label="Stream Assistant">
+            <div class="w-modal-card v-glass">
+                <button type="button" class="w-modal-x" data-close-modal="reportModal" aria-label="Close">&times;</button>
+                <h3 class="w-mtitle">Stream Assistant</h3>
+                <p class="w-msub">Switch TMDB/IMDb source, search the exact title, or flag an issue.</p>
+
+                <div class="w-tabs">
+                    <button type="button" class="w-tab active" id="tab-btn-mismatch">Fix Wrong Show</button>
+                    <button type="button" class="w-tab" id="tab-btn-report">Report Issue</button>
+                </div>
+
+                <div class="w-id-bar">
+                    <span>Active: <code id="modal-active-stream-id">...</code> · <strong id="modal-ep-badge">S1 · E1</strong></span>
+                    <button type="button" class="w-src-toggle" id="btn-flip-source" hidden>Switch ID Source</button>
+                </div>
+
+                <div id="panel-mismatch">
+                    <p class="w-mhint">Search the exact movie or show to auto-link its verified TMDB &amp; IMDb ID:</p>
+                    <div class="w-row">
+                        <input type="search" id="fixSearchInput" class="w-input" placeholder="Search exact title (e.g., Fight Club 1999)..." autocomplete="off">
+                    </div>
+                    <div class="w-fix-results" id="fixSearchResults"></div>
+
+                    <p class="w-mhint">Or paste an IMDb (<code>tt...</code>) / TMDB ID manually:</p>
+                    <div class="w-row">
+                        <input type="text" id="customStreamIdInput" class="w-input" placeholder="tt1234567 or 93427">
+                        <button type="button" id="btn-apply-custom-id" class="v-btn v-btn-primary w-sm-btn">Load</button>
+                    </div>
+                    <div class="w-links">
+                        <button type="button" id="btn-reset-custom-id" class="w-tlink muted" hidden>Reset default</button>
+                        <button type="button" id="btn-report-mismatch-cloud" class="w-tlink" style="margin-left:auto;">Send ID to Admin</button>
+                    </div>
+                </div>
+
+                <form id="reportForm" hidden>
+                    <input type="hidden" id="reportIssue" value="Wrong episode/drama">
+                    <div class="w-chips" id="issue-chips-container">
+                        <button type="button" class="w-chip selected" data-issue="Wrong episode/drama">Wrong Show / Ep</button>
+                        <button type="button" class="w-chip" data-issue="Video not playing">Not Playing</button>
+                        <button type="button" class="w-chip" data-issue="Subtitles missing or out of sync">Subtitles Issue</button>
+                        <button type="button" class="w-chip" data-issue="Audio missing">Audio Problem</button>
+                    </div>
+                    <input type="text" id="reportCorrectId" class="w-input w-mb8" placeholder="Optional: Correct IMDb / TMDB ID">
+                    <textarea id="reportDetails" class="w-input w-mb12" rows="2" placeholder="Extra details..."></textarea>
+                    <button type="submit" id="reportSubmitBtn" class="v-btn v-btn-primary w-full-btn">Submit Report</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- SHARE MODAL -->
+        <div id="shareCardOverlay" class="w-modal-bg" role="dialog" aria-modal="true" aria-label="Share">
+            <div class="w-modal-card v-glass">
+                <button type="button" class="w-modal-x" data-close-modal="shareCardOverlay" aria-label="Close">&times;</button>
+                <div class="w-share-card">
+                    <img id="share-card-poster" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="Poster">
+                    <div class="w-share-meta">
+                        <h4 id="share-card-title">Title</h4>
+                        <p id="share-card-ep">Episode 1</p>
+                        <span class="w-tag" id="share-card-year">HD</span>
+                    </div>
+                </div>
+                <div class="w-row">
+                    <input type="text" id="share-card-url" class="w-input" readonly>
+                    <button type="button" class="v-btn v-btn-primary w-sm-btn" id="share-copy-link">Copy</button>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script type="module" data-page-script="watch">
+        "use strict";
+
+        const DIRECT_VAST = "https://loyal-product.com/d/mLFSzid.GcNSvsZtGyUa/VePmK9tuqZsU_lMk/PbTSc/2/M/zeQw1tMgTFcitGN/zzY/zcN/DpUUynMSQk";
+        const HILLTOP_URLS = [
+            "//untimely-hello.com/b.XjV/sbdaG_lq0bYIWwcz/ueJmI9YuxZ/U/l/knPaTPcI2vNQDjAg5SMwTIcYtcNvzsYG0kMQD/kZy/M/QQ",
+            "//untimely-hello.com/b/X.VMsFd/GWlq0fYzW/c_/weYmJ9du/Z/Uolrk/PvTnc/2cNoD/Av4/O/TLMytCNMzUYG0nMkDpgS5NNiwI"
+        ];
+        const FALLBACK_SECS = 5;
+        const SKIP_AFTER = null;
+        const DEFAULT_AVATAR = "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%238c8986'><path d='M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 3a3 3 0 1 1 0 6 3 3 0 0 1 0-6zm0 14.2c-2.5 0-4.7-1.3-6-3.2 0-2 4-3.1 6-3.1s6 1.1 6 3.1c-1.3 1.9-3.5 3.2-6 3.2z'/></svg>";
+
+        let cleanups = [];
+
+        function unmount() {
+            document.body.classList.remove("w-lights-off", "w-land-fs");
+            if (document.fullscreenElement) document.exitFullscreen?.().catch(() => {});
+            cleanups.forEach((fn) => { try { fn(); } catch {} });
+            cleanups = [];
+        }
+
+        async function mount(root, Vybe) {
+            unmount();
+
+            const params = new URLSearchParams(location.search);
+            const dramaId = (params.get("id") || "").trim();
+            const typeHintRaw = (params.get("type") || params.get("t") || "").toLowerCase();
+            if (!dramaId) return Vybe.navigate("index.html");
+
+            const ac = new AbortController();
+            const { signal } = ac;
+            const $ = (id) => root.querySelector(`#${id}`);
+            const WORKER_REEL = `${Vybe.PROXY}/dk-reel`;
+
+            let currentUser = null, isVipUser = Vybe.isVip(), activeData = null, activeImdbId = null, activeTmdbId = null;
+            let activeTrailerKey = "", alternateMatch = null, preferSource = localStorage.getItem(`vybe_src_pref_${dramaId}`) || "tmdb";
+            let seasonsArr = [1], episodeRuntimes = {}, profileMyList = [], activeProfileIdx = 0;
+            let currentSeason = 1, currentEpisode = 1;
+            let cachedStream = { key: null, target: null, sourceId: null };
+            let reelPreloadPromise = null, preloadedReel = null, reelPlaying = false, reelLock = false, reelMode = "preroll";
+            let midRollId = null, midRollSecs = 0, midRollMarks = [], firedMarks = new Set();
+            let fallbackTimer = null, breakTimer = null, pillTimer = null, pendingDownload = false;
+            let loadEpisodeFn = null;
+
+            let authDone = false, authResolve;
+            const authReady = new Promise((r) => { authResolve = () => { if (!authDone) { authDone = true; r(); } }; });
+
+            cleanups.push(() => {
+                ac.abort();
+                clearInterval(midRollId);
+                clearInterval(fallbackTimer);
+                clearInterval(breakTimer);
+                clearTimeout(pillTimer);
+                const v = $("dk-reel-video");
+                if (v) { v.pause(); v.removeAttribute("src"); v.load(); }
+                const f = $("video-player-iframe");
+                if (f) f.src = "about:blank";
+            });
+
+            const unlockKey = (s, e) => `dk_ep_unlocked_${dramaId}_s${s}_e${e}`;
+            const isUnlocked = (s = currentSeason, e = currentEpisode) => isVipUser || sessionStorage.getItem(unlockKey(s, e)) === "true";
+
+            // Auto-Fullscreen on Mobile Landscape Rotation (Native API + Instant Viewport Fallback)
+            const playerBox = $("video-wrapper");
+            let manualLandExit = false;
+
+            const isPhoneDevice = () =>
+                window.matchMedia("(pointer: coarse)").matches ||
+                /Android|iPhone|iPod|Mobile/i.test(navigator.userAgent);
+
+            const isLandscapeNow = () => {
+                const so = screen.orientation?.type;
+                if (so) return so.startsWith("landscape");
+                return window.matchMedia("(orientation: landscape)").matches;
+            };
+
+            const syncAutoLandscapeFS = () => {
+                if (!playerBox || !isPhoneDevice()) return;
+                const inLandscape = isLandscapeNow();
+                const typing = Boolean(document.activeElement?.matches("input, textarea"));
+                const modalOpen = Boolean(root.querySelector(".w-modal-bg.open"));
+
+                if (inLandscape && !typing && !modalOpen) {
+                    if (manualLandExit) return;
+                    document.body.classList.add("w-land-fs");
+                    if (!document.fullscreenElement) {
+                        const req = playerBox.requestFullscreen || playerBox.webkitRequestFullscreen;
+                        if (req) Promise.resolve(req.call(playerBox)).catch(() => {});
+                    }
+                } else {
+                    if (!inLandscape) manualLandExit = false;
+                    document.body.classList.remove("w-land-fs");
+                    if (document.fullscreenElement) document.exitFullscreen?.().catch(() => {});
+                }
+            };
+
+            $("w-fs-exit-btn")?.addEventListener("click", () => {
+                manualLandExit = true;
+                document.body.classList.remove("w-land-fs");
+                if (document.fullscreenElement) document.exitFullscreen?.().catch(() => {});
+            }, { signal });
+
+            const landMq = window.matchMedia("(orientation: landscape)");
+            screen.orientation?.addEventListener?.("change", syncAutoLandscapeFS);
+            window.addEventListener("orientationchange", syncAutoLandscapeFS, { signal });
+            landMq.addEventListener?.("change", syncAutoLandscapeFS);
+            cleanups.push(() => {
+                screen.orientation?.removeEventListener?.("change", syncAutoLandscapeFS);
+                landMq.removeEventListener?.("change", syncAutoLandscapeFS);
+            });
+            syncAutoLandscapeFS();
+
+            // Lights Off Cinema Focus Mode & Theater Mode
+            const setLightsOff = (on) => {
+                document.body.classList.toggle("w-lights-off", on);
+                const b = $("btn-lights");
+                if (b) {
+                    b.classList.toggle("active", on);
+                    b.innerHTML = on
+                        ? '<i class="fas fa-sun"></i><span class="t-lbl">Lights</span>'
+                        : '<i class="fas fa-moon"></i><span class="t-lbl">Lights</span>';
+                }
+            };
+            $("btn-lights")?.addEventListener("click", () => setLightsOff(!document.body.classList.contains("w-lights-off")), { signal });
+            $("dimVeil")?.addEventListener("click", () => setLightsOff(false), { signal });
+
+            $("btn-theater")?.addEventListener("click", (e) => {
+                const on = $("watchBento").classList.toggle("theater");
+                e.currentTarget.classList.toggle("active", on);
+                e.currentTarget.innerHTML = on
+                    ? '<i class="fas fa-compress"></i><span class="t-lbl">Normal</span>'
+                    : '<i class="fas fa-expand"></i><span class="t-lbl">Wide</span>';
+            }, { signal });
+
+            $("ep-view-toggle")?.addEventListener("click", (e) => {
+                const isGrid = $("episodes-list-container").classList.toggle("grid-mode");
+                e.currentTarget.innerHTML = isGrid ? '<i class="fas fa-list"></i>' : '<i class="fas fa-grip"></i>';
+            }, { signal });
+
+            // Dynamic HilltopAds Injection (Non-VIP Only)
+            if (!Vybe.isVip()) {
+                root.querySelectorAll(".v-ad-band[data-hilltop-slot]").forEach((band, idx) => {
+                    const st = band.querySelector(".w-ad-stage");
+                    const src = HILLTOP_URLS[idx];
+                    if (!st || !src) return;
+                    const s = document.createElement("script");
+                    s.src = src;
+                    s.async = true;
+                    s.referrerPolicy = "no-referrer-when-downgrade";
+                    st.appendChild(s);
+
+                    const hasAd = () => [...st.querySelectorAll("iframe,ins,img,a,div")].some((n) => {
+                        const r = n.getBoundingClientRect();
+                        return r.width >= 50 && r.height >= 40;
+                    });
+                    const mo = new MutationObserver(() => { if (hasAd()) band.style.display = "flex"; });
+                    mo.observe(st, { childList: true, subtree: true });
+                    const t = setTimeout(() => { if (!hasAd()) band.style.display = "none"; }, 7500);
+                    cleanups.push(() => { mo.disconnect(); clearTimeout(t); });
+                });
+            }
+
+            // Post-Ad Autoplay Helper
+            function mountAndAutoPlay(iframe, url, msg) {
+                if (!iframe || !url) return;
+                let finalUrl = url;
+                try {
+                    const u = new URL(url, location.origin);
+                    u.searchParams.set("autoplay", "1");
+                    u.searchParams.set("autoPlay", "true");
+                    u.searchParams.set("play", "1");
+                    finalUrl = u.toString();
+                } catch {}
+                const sendPlay = () => {
+                    try { iframe.focus(); } catch {}
+                    ["play", { action: "play" }, { type: "play" }, { command: "play" }, { event: "command", func: "playVideo", args: "" }].forEach((m) => {
+                        try { iframe.contentWindow?.postMessage(m, "*"); } catch {}
+                    });
+                };
+                iframe.addEventListener("load", () => { sendPlay(); setTimeout(sendPlay, 350); }, { once: true, signal });
+                iframe.src = finalUrl;
+                try { iframe.focus(); } catch {}
+                if (msg) {
+                    $("dk-autoplay-pill-text").textContent = msg;
+                    $("dk-autoplay-pill").classList.add("visible");
+                    clearTimeout(pillTimer);
+                    pillTimer = setTimeout(() => $("dk-autoplay-pill")?.classList.remove("visible"), 2200);
+                }
+            }
+
+            // VAST Reel Engine
+            const detectAdBlock = () => {
+                const b = document.createElement("div");
+                b.className = "adsbox ad-banner pub_300x250";
+                b.style.cssText = "position:absolute;left:-9999px;width:1px;height:1px;";
+                document.body.appendChild(b);
+                const blocked = b.offsetHeight === 0 || getComputedStyle(b).display === "none";
+                b.remove();
+                return blocked;
+            };
+            const fireBeacons = (urls = []) => urls.forEach((u) => {
+                if (u) fetch(u.trim(), { mode: "no-cors", keepalive: true }).catch(() => { new Image().src = u.trim(); });
+            });
+
+            function parseVast(xmlText, col) {
+                const xml = new DOMParser().parseFromString(xmlText.replace(/^\uFEFF/, "").trim(), "text/xml");
+                const tags = (n) => [...xml.getElementsByTagName("*")].filter((x) => x.localName.toLowerCase() === n.toLowerCase());
+                tags("Impression").forEach((n) => n.textContent.trim() && col.impressions.push(n.textContent.trim()));
+                tags("Tracking").forEach((n) => {
+                    const ev = (n.getAttribute("event") || "").trim(), v = n.textContent.trim();
+                    if (ev && v) (col.tracking[ev] ||= []).push(v);
+                });
+                tags("ClickTracking").forEach((n) => n.textContent.trim() && col.clickTrackings.push(n.textContent.trim()));
+                const ct = tags("ClickThrough")[0]?.textContent.trim();
+                if (ct && !col.clickThrough) col.clickThrough = ct;
+                const wrap = tags("VASTAdTagURI")[0]?.textContent.trim();
+                if (wrap) return { wrap };
+                const files = tags("MediaFile")
+                    .map((n) => ({ t: (n.getAttribute("type") || "").toLowerCase(), url: n.textContent.trim() }))
+                    .filter((m) => m.url.startsWith("http"));
+                return { mediaUrl: (files.find((m) => m.t.includes("mp4")) || files.find((m) => m.t.includes("webm")) || files[0])?.url || null };
+            }
+
+            async function resolveDirectVast(url, depth = 0, col = { impressions: [], tracking: {}, clickTrackings: [], clickThrough: "" }) {
+                if (!url || depth > 4) return { status: "no_fill" };
+                let r;
+                try { r = await fetch(url, { mode: "cors", credentials: "omit", signal }); }
+                catch { return { status: detectAdBlock() ? "blocked" : "no_fill" }; }
+                if (!r.ok) return { status: "no_fill" };
+                const txt = await r.text();
+                if (!txt.includes("<")) return { status: "no_fill" };
+                const p = parseVast(txt, col);
+                if (p.wrap) return resolveDirectVast(p.wrap, depth + 1, col);
+                return p.mediaUrl ? { status: "ready", data: { mediaUrl: p.mediaUrl, ...col } } : { status: "no_fill" };
+            }
+
+            async function fetchReelAd() {
+                try {
+                    const c = new AbortController();
+                    const t = setTimeout(() => c.abort(), 4500);
+                    const r = await fetch(`${WORKER_REEL}?cb=${Date.now()}`, { signal: c.signal });
+                    clearTimeout(t);
+                    if (r.ok) {
+                        const j = await r.json();
+                        if (j?.ok && j.mediaUrl) return { status: "ready", data: j };
+                        if (j?.reason === "no_fill") return { status: "no_fill" };
+                    }
+                } catch {}
+                return resolveDirectVast(DIRECT_VAST);
+            }
+
+            function preloadReel(force = false) {
+                if (force) { reelPreloadPromise = null; preloadedReel = null; }
+                if (reelPreloadPromise) return reelPreloadPromise;
+                return (reelPreloadPromise = fetchReelAd().then((res) => {
+                    if (signal.aborted) return res;
+                    preloadedReel = res;
+                    if (res.status === "ready" && res.data?.mediaUrl) {
+                        const v = $("dk-reel-video");
+                        if (v) { v.src = res.data.mediaUrl; v.load(); }
+                    }
+                    return res;
+                }));
+            }
+
+            const authTimeout = setTimeout(() => {
+                if (!authDone && !signal.aborted) {
+                    $("video-loading-spinner").style.display = "none";
+                    if (!isUnlocked()) { $("dk-stream-gate").style.display = "flex"; preloadReel(); }
+                    authResolve();
+                }
+            }, 3200);
+            cleanups.push(() => clearTimeout(authTimeout));
+
+            // Shared Firebase Auth & Realtime Sync
+            const { auth, db, au, fs } = await Vybe.getFb();
+            if (signal.aborted) return;
+
+            function updateMyListBtn() {
+                const btn = $("add-to-list-btn");
+                if (!btn) return;
+                const inL = profileMyList.some((x) => String(x.id) === String(dramaId));
+                btn.classList.toggle("active", inL);
+                btn.innerHTML = inL
+                    ? '<i class="fas fa-check"></i><span>Saved</span>'
+                    : '<i class="fas fa-plus"></i><span>Save</span>';
+            }
+
+            let unsubUser = null, unsubHist = null;
+            const unsubAuth = au.onAuthStateChanged(auth, async (user) => {
+                if (signal.aborted) return;
+                currentUser = user;
+                unsubUser?.(); unsubHist?.();
+                const cAv = $("current-user-avatar");
+
+                if (user) {
+                    try {
+                        const sub = await import("./subscription.js");
+                        const st = await sub.getSubscriptionStatus(db, user.uid);
+                        sub.applySubscriptionPrivileges(st);
+                        const p = (st?.plan || "") + " " + (localStorage.getItem("dramakan_user_plan") || "");
+                        isVipUser = /Plus|Premium|Elite|Crown|VIP/.test(p);
+                    } catch {
+                        isVipUser = /Plus|Premium|Elite|Crown|VIP/.test(localStorage.getItem("dramakan_user_plan") || "");
+                    }
+
+                    $("video-loading-spinner").style.display = "none";
+                    if (isUnlocked()) $("dk-stream-gate").style.display = "none";
+                    else { $("dk-stream-gate").style.display = "flex"; preloadReel(); }
+                    authResolve();
+
+                    unsubUser = fs.onSnapshot(fs.doc(db, "users", user.uid), (snap) => {
+                        if (!snap.exists()) return;
+                        const d = snap.data();
+                        let prof = { avatar: d.avatarUrl || user.photoURL || DEFAULT_AVATAR };
+                        if (d.profiles?.length) {
+                            activeProfileIdx = Math.max(0, d.profiles.findIndex((p) => p.id === localStorage.getItem("dramakan_active_profile_id")));
+                            prof = d.profiles[activeProfileIdx];
+                            profileMyList = prof.myList || [];
+                        } else profileMyList = d.myList || [];
+                        profileMyList.forEach((i) => { i.id = String(i.id || i.tmdbId); });
+                        updateMyListBtn();
+                        const av = prof.avatar || DEFAULT_AVATAR;
+                        if (cAv && (av.includes("http") || av.includes("data:image"))) cAv.src = av;
+                    });
+
+                    unsubHist = fs.onSnapshot(fs.doc(db, "users", user.uid, "history", String(dramaId)), (h) => {
+                        if (!h.exists()) return;
+                        const s = +h.data().season, e = +h.data().episode;
+                        if (s && e && (s !== currentSeason || e !== currentEpisode)) loadEpisodeFn?.(s, e, true, false);
+                    }, () => {});
+                } else {
+                    isVipUser = false;
+                    if (cAv) cAv.src = DEFAULT_AVATAR;
+                    $("video-loading-spinner").style.display = "none";
+                    if (isUnlocked()) $("dk-stream-gate").style.display = "none";
+                    else { $("dk-stream-gate").style.display = "flex"; preloadReel(); }
+                    authResolve();
+                }
+            });
+            cleanups.push(() => { unsubAuth?.(); unsubUser?.(); unsubHist?.(); });
+
+            // =========================================================================
+            // SMART ZERO-MISMATCH TMDB / IMDB RESOLVER (FIXES OLD MOVIES & COLLISIONS)
+            // =========================================================================
+            function normalizeTmdbRecord(d, mt, fallbackId) {
+                const seasons = mt === "tv" && Array.isArray(d.seasons)
+                    ? d.seasons.filter((s) => s.season_number > 0).map((s) => s.episode_count || 1)
+                    : [1];
+                const vids = d.videos?.results || [];
+                const tr = vids.find((v) => v.site === "YouTube" && v.type === "Trailer") || vids.find((v) => v.site === "YouTube");
+                return {
+                    id: String(fallbackId || d.id),
+                    title: d.name || d.title || "Untitled",
+                    synopsis: d.overview || "No overview available.",
+                    img: d.poster_path ? `${Vybe.IMG}/w500${d.poster_path}` : "default-poster.jpg",
+                    backdrop_path: d.backdrop_path || "",
+                    imdbId: d.external_ids?.imdb_id || d.imdb_id || "",
+                    tmdbId: String(d.id),
+                    year: (d.first_air_date || d.release_date || "").slice(0, 4),
+                    seasons: seasons.length ? seasons : [1],
+                    totalEps: seasons.reduce((a, b) => a + b, 0) || 1,
+                    type: mt === "movie" ? "Movie" : "Show",
+                    runtime: mt === "movie" ? (d.runtime || 115) : (d.episode_run_time?.[0] || 45),
+                    vote_average: d.vote_average,
+                    vote_count: d.vote_count || 0,
+                    popularity: d.popularity || 0,
+                    genres: (d.genres || []).slice(0, 4).map((g) => g.name),
+                    trailerKey: tr?.key || "",
+                    actors: (d.credits?.cast || []).slice(0, 6).map((c) => c.name)
+                };
+            }
+
+            async function fetchTmdbDetail(mt, tmdbId) {
+                try {
+                    const r = await fetch(`${Vybe.API}/${mt}/${encodeURIComponent(tmdbId)}?api_key=${Vybe.KEY}&append_to_response=external_ids,credits,videos`, { signal });
+                    if (!r.ok) return null;
+                    const d = await r.json();
+                    return d?.id ? normalizeTmdbRecord(d, mt, dramaId) : null;
+                } catch {
+                    return null;
+                }
+            }
+
+            async function findByImdbId(imdbId) {
+                try {
+                    const r = await fetch(`${Vybe.API}/find/${encodeURIComponent(imdbId)}?api_key=${Vybe.KEY}&external_source=imdb_id`, { signal });
+                    if (!r.ok) return null;
+                    const d = await r.json();
+                    const mHit = d.movie_results?.[0];
+                    const tHit = d.tv_results?.[0];
+                    if (mHit && (!tHit || typeHintRaw.startsWith("m"))) return fetchTmdbDetail("movie", mHit.id);
+                    if (tHit) return fetchTmdbDetail("tv", tHit.id);
+                    if (mHit) return fetchTmdbDetail("movie", mHit.id);
+                } catch {}
+                return null;
+            }
+
+            function getLocalHint() {
+                try {
+                    const hist = (JSON.parse(localStorage.getItem("dramakan_history")) || {})[dramaId];
+                    const list = (JSON.parse(localStorage.getItem("dramakan_mylist")) || []).find((x) => String(x.id) === String(dramaId));
+                    return {
+                        title: (hist?.title || list?.title || "").toLowerCase().trim(),
+                        isMovie: hist?.isMovie ?? hist?.computedIsMovie ?? null
+                    };
+                } catch {
+                    return { title: "", isMovie: null };
+                }
+            }
+
+            async function resolveTitleRecord(id) {
+                // 1. Direct IMDb ID (tt...) — always resolve cleanly via /find
+                if (/^tt\d+$/i.test(id)) {
+                    const rec = await findByImdbId(id);
+                    if (rec) { rec.imdbId = id; return rec; }
+                }
+
+                // 2. Check Firestore custom catalog first (and auto-verify/link TMDB ID via IMDb ID if available)
+                const snap = await fs.getDoc(fs.doc(db, "dramas", id)).catch(() => null);
+                if (snap?.exists()) {
+                    const raw = { ...snap.data(), id };
+                    const storedImdb = raw.imdbId || raw.imdb_id || (String(raw.imdb || "").startsWith("tt") ? raw.imdb : "");
+                    if (storedImdb && /^tt\d+$/i.test(storedImdb)) {
+                        const verified = await findByImdbId(storedImdb);
+                        if (verified) {
+                            return {
+                                ...verified,
+                                ...raw,
+                                id,
+                                imdbId: storedImdb,
+                                tmdbId: verified.tmdbId,
+                                backdrop_path: raw.backdrop_path || verified.backdrop_path,
+                                trailerKey: verified.trailerKey || raw.trailerKey || "",
+                                genres: verified.genres?.length ? verified.genres : (raw.genres || []),
+                                actors: raw.actors?.length ? raw.actors : verified.actors
+                            };
+                        }
+                    }
+                    return raw;
+                }
+
+                // 3. Explicit URL Type Hint (?type=movie or ?type=tv)
+                if (typeHintRaw === "movie" || typeHintRaw === "m") {
+                    const m = await fetchTmdbDetail("movie", id);
+                    if (m) return m;
+                } else if (typeHintRaw === "tv" || typeHintRaw === "t" || typeHintRaw === "show") {
+                    const t = await fetchTmdbDetail("tv", id);
+                    if (t) return t;
+                }
+
+                // 4. Dual Fetch (Solves Classic Movie vs TV Numeric TMDB ID Collisions!)
+                const [tvRec, movRec] = await Promise.all([fetchTmdbDetail("tv", id), fetchTmdbDetail("movie", id)]);
+                if (movRec && !tvRec) return movRec;
+                if (tvRec && !movRec) return tvRec;
+                if (!movRec && !tvRec) throw new Error("Title unavailable on TMDB");
+
+                // Both Movie & TV exist for this exact ID — pick smartest match & expose 1-tap switcher
+                const hint = getLocalHint();
+                let pick = null;
+                if (hint.title) {
+                    if (movRec.title.toLowerCase() === hint.title) pick = movRec;
+                    else if (tvRec.title.toLowerCase() === hint.title) pick = tvRec;
+                }
+                if (!pick && hint.isMovie !== null) pick = hint.isMovie ? movRec : tvRec;
+                if (!pick) {
+                    const mScore = (movRec.vote_count * 2) + (movRec.popularity * 12) + (movRec.imdbId ? 40 : 0);
+                    const tScore = (tvRec.vote_count * 2) + (tvRec.popularity * 12) + (tvRec.imdbId ? 40 : 0);
+                    pick = mScore >= tScore ? movRec : tvRec;
+                }
+                alternateMatch = pick === movRec ? tvRec : movRec;
+                return pick;
+            }
+
+            // --- MAIN BOOT ---
+            try {
+                activeData = await resolveTitleRecord(dramaId);
+                if (signal.aborted) return;
+
+                activeTmdbId = activeData.tmdbId || (!/^tt/i.test(dramaId) ? dramaId : "");
+                const candImdb = activeData.imdbId || activeData.imdb_id || (String(activeData.imdb || "").startsWith("tt") ? activeData.imdb : "");
+                activeImdbId = candImdb && /^tt\d+$/i.test(String(candImdb).trim()) ? String(candImdb).trim() : null;
+                activeTrailerKey = activeData.trailerKey || "";
+
+                const isMovie = Boolean(activeData.type?.toLowerCase().includes("movie"));
+                const mt = isMovie ? "movie" : "tv";
+
+                // Fill any missing external_ids, runtime, genres, trailer, or similar titles
+                const tasks = [];
+                if (activeTmdbId && !/^tt/i.test(String(activeTmdbId))) {
+                    if (!activeImdbId) tasks.push(fetch(`${Vybe.API}/${mt}/${activeTmdbId}/external_ids?api_key=${Vybe.KEY}`, { signal }).then((r) => r.ok ? r.json() : null).then((d) => { if (d?.imdb_id) activeImdbId = activeData.imdbId = d.imdb_id; }).catch(() => {}));
+                    if (!activeTrailerKey || !activeData.genres?.length) {
+                        tasks.push(fetch(`${Vybe.API}/${mt}/${activeTmdbId}?api_key=${Vybe.KEY}&append_to_response=videos`, { signal }).then((r) => r.ok ? r.json() : null).then((d) => {
+                            if (!d) return;
+                            if (!activeData.genres?.length && d.genres) activeData.genres = d.genres.slice(0, 4).map((g) => g.name);
+                            if (isMovie && !activeData.runtime && d.runtime) activeData.runtime = d.runtime;
+                            const vs = d.videos?.results || [];
+                            const tr = vs.find((v) => v.site === "YouTube" && v.type === "Trailer") || vs.find((v) => v.site === "YouTube");
+                            if (tr?.key) activeTrailerKey = tr.key;
+                        }).catch(() => {}));
+                    }
+                    tasks.push(fetch(`${Vybe.API}/${mt}/${activeTmdbId}/similar?api_key=${Vybe.KEY}&page=1`, { signal }).then((r) => r.ok ? r.json() : null).then((d) => { activeData.similar = d?.results || []; }).catch(() => {}));
+                }
+                await Promise.all(tasks);
+                if (signal.aborted) return;
+
+                // Show 1-Tap Alternate Match Banner if Movie & TV Collided on Same ID
+                if (alternateMatch) {
+                    const altType = alternateMatch.type === "Movie" ? "movie" : "tv";
+                    $("altMatchText").textContent = `Looking for the ${alternateMatch.type} "${alternateMatch.title}"${alternateMatch.year ? ` (${alternateMatch.year})` : ""}?`;
+                    $("altMatchBtn").textContent = `Switch to ${alternateMatch.type}`;
+                    $("altMatchBtn").addEventListener("click", () => {
+                        Vybe.navigate(`vybewatch.html?id=${encodeURIComponent(alternateMatch.tmdbId)}&type=${altType}`, true);
+                    }, { signal });
+                    $("altMatchBanner").hidden = false;
+                }
+
+                // Hydrate Show Details
+                root.querySelectorAll(".w-skel").forEach((el) => el.classList.remove("w-skel"));
+                $("ui-title").textContent = activeData.title;
+                $("ui-synopsis").textContent = activeData.synopsis || "No overview available.";
+                $("ui-year").textContent = activeData.year || "New";
+                const totalEps = activeData.totalEps || (activeData.seasons || [1]).reduce((a, b) => a + b, 0);
+                $("ui-eps").textContent = isMovie ? "Movie" : `${totalEps} Eps`;
+                const ratingVal = parseFloat(activeData.vote_average || (!String(activeData.imdb || "").startsWith("tt") ? activeData.imdb : ""));
+                $("ui-tmdb-score").textContent = Number.isFinite(ratingVal) && ratingVal > 0 ? `${Math.round(ratingVal * 10)}% Match` : "New";
+                $("ui-rating").textContent = isMovie ? "PG-13" : "TV-MA";
+
+                if (activeTrailerKey) $("btn-trailer").hidden = false;
+                if (activeData.genres?.length) {
+                    const gEl = $("ui-genres");
+                    gEl.innerHTML = "";
+                    activeData.genres.forEach((g) => {
+                        const sp = document.createElement("span");
+                        sp.className = "w-genre-chip";
+                        sp.textContent = g;
+                        gEl.appendChild(sp);
+                    });
+                }
+                if (activeData.actors?.length) $("ui-cast-inline-names").textContent = activeData.actors.join(", ");
+                else $("hero-cast-inline").hidden = true;
+
+                const bgSrc = activeData.backdrop_path ? `${Vybe.IMG}/w300${activeData.backdrop_path}` : activeData.img;
+                const gateSrc = activeData.backdrop_path ? `${Vybe.IMG}/w780${activeData.backdrop_path}` : activeData.img;
+                if (bgSrc) { const ab = $("ambilight-bg"); ab.onload = () => ab.classList.add("loaded"); ab.src = bgSrc; }
+                if (gateSrc) $("dk-stream-gate").style.backgroundImage = `url('${gateSrc}')`;
+
+                // Trailer Lightbox
+                $("btn-trailer")?.addEventListener("click", () => {
+                    if (!activeTrailerKey) return;
+                    $("trailerBox").innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(activeTrailerKey)}?autoplay=1&rel=0" allow="autoplay; encrypted-media; fullscreen" allowfullscreen></iframe>`;
+                    $("trailerModal").classList.add("open");
+                }, { signal });
+
+                // More Like This Rail (Passes &type= so similar clicks NEVER collide!)
+                const recsEl = $("ui-recs");
+                const mySet = Vybe.savedIds();
+                const sims = (activeData.similar || []).filter((r) => r.poster_path).slice(0, 12);
+                recsEl.innerHTML = "";
+                if (sims.length) {
+                    const frag = document.createDocumentFragment();
+                    sims.forEach((r) => {
+                        const id = String(r.id);
+                        const title = r.name || r.title || "Untitled";
+                        const poster = `${Vybe.IMG}/w342${r.poster_path}`;
+                        const inL = mySet.has(id);
+                        const card = document.createElement("div");
+                        card.className = "v-card";
+                        card.dataset.id = id; card.dataset.title = title; card.dataset.img = poster;
+                        card.innerHTML = `<a href="vybewatch.html?id=${encodeURIComponent(id)}&type=${mt}"><div class="v-poster"><img src="${poster}" alt="" loading="lazy"></div><div class="v-title"></div><div class="v-sub"></div></a><button type="button" class="v-add ${inL ? "active" : ""}" data-rec-add="1" aria-label="Save"><i class="fas ${inL ? "fa-check" : "fa-plus"}"></i></button>`;
+                        card.querySelector("img").alt = title;
+                        card.querySelector(".v-title").textContent = title;
+                        card.querySelector(".v-sub").textContent = r.vote_average ? `★ ${r.vote_average.toFixed(1)}` : "HD";
+                        frag.appendChild(card);
+                    });
+                    recsEl.appendChild(frag);
+                } else {
+                    recsEl.innerHTML = '<p style="color:var(--muted);font-size:0.86rem;">No similar titles found.</p>';
+                }
+
+                recsEl.addEventListener("click", (e) => {
+                    const b = e.target.closest("[data-rec-add]");
+                    if (!b) return;
+                    e.preventDefault(); e.stopPropagation();
+                    const c = b.closest(".v-card");
+                    Vybe.toggleMyList(b, c.dataset.title, c.dataset.img, `vybewatch.html?id=${c.dataset.id}&type=${mt}`, c.dataset.id);
+                }, { signal });
+
+                // Main Save Button (Local + Firebase)
+                $("add-to-list-btn").addEventListener("click", async () => {
+                    const watchHref = `vybewatch.html?id=${dramaId}&type=${mt}`;
+                    if (!currentUser) {
+                        Vybe.toggleMyList($("add-to-list-btn"), activeData.title, activeData.img, watchHref, dramaId);
+                        return;
+                    }
+                    const idx = profileMyList.findIndex((i) => String(i.id) === String(dramaId));
+                    if (idx > -1) { profileMyList.splice(idx, 1); Vybe.toast("Removed from My List"); }
+                    else { profileMyList.push({ id: String(dramaId), title: activeData.title, img: activeData.img, link: watchHref, timestamp: Date.now() }); Vybe.toast("Saved to My List"); }
+                    updateMyListBtn();
+                    try {
+                        const ref = fs.doc(db, "users", currentUser.uid);
+                        const s = await fs.getDoc(ref);
+                        if (s.exists()) {
+                            const d = s.data();
+                            if (d.profiles?.length) { d.profiles[activeProfileIdx].myList = profileMyList; await fs.updateDoc(ref, { profiles: d.profiles }); }
+                            else await fs.updateDoc(ref, { myList: profileMyList });
+                        }
+                    } catch {}
+                }, { signal });
+
+                // Seasons & Episodes
+                seasonsArr = activeData.seasons || [activeData.totalEps || 1];
+                let initS = 1, initE = 1;
+                try {
+                    const h = (JSON.parse(localStorage.getItem("dramakan_history")) || {})[dramaId];
+                    if (h?.season && h?.episode) { initS = +h.season; initE = +h.episode; }
+                    else {
+                        const raw = localStorage.getItem(`dramakan_ep_${dramaId}`);
+                        if (raw && raw !== "0") [initS, initE] = raw.includes("-") ? raw.split("-").map(Number) : [1, +raw];
+                    }
+                } catch {}
+                currentSeason = initS; currentEpisode = initE;
+
+                const dd = $("custom-season-dropdown"), ddMenu = $("season-tray-menu"), ddLabel = $("season-tray-label");
+                const epListEl = $("episodes-list-container");
+                const epFilterWrap = $("epFilterWrap");
+                const epFilterInput = $("epFilterInput");
+
+                const syncSeasonUI = (s) => {
+                    ddLabel.textContent = `Season ${s}`;
+                    ddMenu.querySelectorAll(".w-season-opt").forEach((o) => o.classList.toggle("active", +o.dataset.v === +s));
+                };
+
+                epFilterInput?.addEventListener("input", () => {
+                    const q = epFilterInput.value.trim().toLowerCase();
+                    epListEl.querySelectorAll(".w-ep-row").forEach((r) => {
+                        const match = !q || r.dataset.e.includes(q) || (r.querySelector("h4")?.textContent || "").toLowerCase().includes(q);
+                        r.hidden = !match;
+                    });
+                }, { signal });
+
+                async function renderEpisodeGrid(sNum) {
+                    currentSeason = +sNum;
+                    syncSeasonUI(currentSeason);
+                    if (epFilterInput) epFilterInput.value = "";
+                    epListEl.innerHTML = '<div style="padding:18px;text-align:center;color:var(--muted);font-size:0.84rem;"><i class="fas fa-circle-notch fa-spin"></i> Loading...</div>';
+                    let count = seasonsArr[currentSeason - 1] || 1, epsData = null;
+                    if (!isMovie && activeTmdbId) {
+                        try {
+                            const r = await fetch(`${Vybe.API}/tv/${activeTmdbId}/season/${currentSeason}?api_key=${Vybe.KEY}`, { signal });
+                            if (r.ok) { const j = await r.json(); if (j.episodes?.length) { epsData = j.episodes; count = seasonsArr[currentSeason - 1] = epsData.length; } }
+                        } catch {}
+                    }
+                    if (signal.aborted) return;
+
+                    epFilterWrap.hidden = count <= 12;
+                    const frag = document.createDocumentFragment();
+                    for (let i = 1; i <= count; i++) {
+                        const info = epsData?.[i - 1];
+                        let title = isMovie ? "Full Movie" : `Episode ${i}`;
+                        if (info?.name && !new RegExp(`^Episode\\s*${i}$`, "i").test(info.name.trim())) title = isMovie ? info.name.trim() : `${i}. ${info.name.trim()}`;
+                        const mins = info?.runtime ? +info.runtime : (+activeData.runtime || (isMovie ? 115 : 45));
+                        episodeRuntimes[`${currentSeason}-${i}`] = mins;
+
+                        const btn = document.createElement("button");
+                        btn.type = "button"; btn.className = "w-ep-row";
+                        btn.dataset.s = currentSeason; btn.dataset.e = i;
+                        btn.innerHTML = `<div class="w-ep-num">${isMovie ? '<i class="fas fa-play"></i>' : i}</div><div class="w-ep-meta"><h4></h4><span>${mins} min</span></div>`;
+                        btn.querySelector("h4").textContent = title;
+                        frag.appendChild(btn);
+                    }
+                    epListEl.innerHTML = ""; epListEl.appendChild(frag);
+                    updateEpStates();
+                }
+
+                function updateEpStates() {
+                    epListEl.querySelectorAll(".w-ep-row").forEach((r) => {
+                        const act = +r.dataset.s === currentSeason && +r.dataset.e === currentEpisode;
+                        r.classList.toggle("active", act);
+                        const m = episodeRuntimes[`${r.dataset.s}-${r.dataset.e}`] || 45;
+                        r.querySelector(".w-ep-meta span").textContent = act ? `Playing · ${m} min` : `${m} min`;
+                    });
+                    const maxE = seasonsArr[currentSeason - 1] || 1;
+                    $("deck-ep-label").textContent = isMovie ? "Full Movie" : `S${currentSeason} · E${currentEpisode}`;
+                    $("btn-prev-ep").classList.toggle("disabled", isMovie || (currentEpisode <= 1 && currentSeason <= 1));
+                    $("btn-next-ep").classList.toggle("disabled", isMovie || (currentEpisode >= maxE && currentSeason >= seasonsArr.length));
+                }
+
+                if (seasonsArr.length > 1) {
+                    dd.hidden = false;
+                    ddMenu.innerHTML = seasonsArr.map((cnt, i) => `<div class="w-season-opt ${i + 1 === initS ? "active" : ""}" data-v="${i + 1}"><span>Season ${i + 1}</span><span>${cnt} Eps</span></div>`).join("");
+                    $("season-tray-trigger").addEventListener("click", (e) => { e.stopPropagation(); dd.classList.toggle("open"); }, { signal });
+                    ddMenu.addEventListener("click", (e) => {
+                        const opt = e.target.closest(".w-season-opt");
+                        if (!opt) return;
+                        dd.classList.remove("open");
+                        renderEpisodeGrid(+opt.dataset.v);
+                    }, { signal });
+                    document.addEventListener("click", (e) => { if (!dd.contains(e.target)) dd.classList.remove("open"); }, { signal });
+                }
+
+                epListEl.addEventListener("click", (e) => {
+                    const row = e.target.closest(".w-ep-row");
+                    if (!row) return;
+                    $("video-wrapper").scrollIntoView({ behavior: "smooth", block: "nearest" });
+                    loadEpisodeFn?.(+row.dataset.s, +row.dataset.e, false, true);
+                }, { signal });
+
+                // Gate, Reel & Mid-Roll Flow
+                const gate = $("dk-stream-gate"), gateStart = $("dk-gate-start"), gateActs = $("dk-gate-actions");
+                const waitBox = $("dk-wait-box"), shieldBox = $("dk-shield-box"), reelStage = $("dk-reel-stage"), reelVid = $("dk-reel-video"), vipDrawer = $("dk-vip-drawer");
+
+                const stopMidRoll = () => { clearInterval(midRollId); clearInterval(breakTimer); $("dk-break-notice").style.display = "none"; midRollSecs = 0; midRollMarks = []; firedMarks.clear(); };
+                const startMidRoll = (mins) => {
+                    stopMidRoll();
+                    if (isVipUser || !mins || mins <= 60) return;
+                    midRollMarks = mins <= 95 ? [1500, 3000] : [1500, 3300, 5100];
+                    midRollId = setInterval(() => {
+                        if (isVipUser || document.hidden || reelPlaying || reelLock || gate.style.display === "flex") return;
+                        midRollSecs++;
+                        for (const m of midRollMarks) {
+                            if (!firedMarks.has(m) && midRollSecs === m - 15) preloadReel(true);
+                            if (!firedMarks.has(m) && midRollSecs >= m) {
+                                firedMarks.add(m);
+                                let w = 5;
+                                $("dk-break-notice").style.display = "inline-flex";
+                                $("dk-break-notice-text").textContent = `Ad break in ${w}s`;
+                                clearInterval(breakTimer);
+                                breakTimer = setInterval(() => {
+                                    if (--w <= 0) { clearInterval(breakTimer); $("dk-break-notice").style.display = "none"; gate.style.display = "flex"; gateStart.style.display = "none"; launchReel("midroll"); }
+                                    else $("dk-break-notice-text").textContent = `Ad break in ${w}s`;
+                                }, 1000);
+                                break;
+                            }
+                        }
+                    }, 1000);
+                };
+
+                const runDownload = () => {
+                    const url = isMovie ? (activeImdbId ? `https://nxsha.space/dl/movie/${activeImdbId}` : (activeTmdbId ? `https://nxsha.space/dl/movie/${activeTmdbId}` : "")) : `https://nxsha.space/dl/tv/${activeTmdbId}/${currentSeason}/${currentEpisode}`;
+                    if (!url) return Vybe.toast("Download unavailable for this title yet");
+                    window.open(url, "_blank", "noopener,noreferrer");
+                };
+
+                // Ordered Stream Candidates (Prefers verified TMDB ID for nxsha, falls back cleanly to IMDb ID)
+                const idCandidates = () => {
+                    const custom = localStorage.getItem(`dramakan_custom_id_${dramaId}`)?.trim();
+                    const primary = preferSource === "imdb" ? [activeImdbId, activeTmdbId] : [activeTmdbId, activeImdbId];
+                    return [...new Set([custom, ...primary].filter(Boolean).map(String))];
+                };
+
+                async function resolveStream(sParam, eParam) {
+                    const cands = idCandidates(), key = `${cands.join(",")}_${sParam}_${eParam}`;
+                    if (cachedStream.key === key && cachedStream.target) return cachedStream;
+                    for (const cid of cands) {
+                        try {
+                            const r = await fetch(`${Vybe.PROXY}/stream-gateway/nxsha/${encodeURIComponent(cid)}/${sParam}/${eParam}`, { signal });
+                            if (r.ok) {
+                                const j = await r.json();
+                                if (j?.target) {
+                                    const badge = $("ui-source-badge");
+                                    if (badge) { badge.textContent = /^tt/i.test(cid) ? "IMDb Sync" : "TMDB Sync"; badge.hidden = false; }
+                                    return (cachedStream = { key, target: j.target, sourceId: cid });
+                                }
+                            }
+                        } catch {}
+                    }
+                    return null;
+                }
+
+                function resetGate(s, e) {
+                    clearInterval(fallbackTimer); clearInterval(breakTimer);
+                    reelPlaying = reelLock = false; reelMode = "preroll";
+                    reelVid.pause(); reelVid.removeAttribute("src"); reelVid.load();
+                    $("dk-reel-fill").style.width = "0%"; $("dk-reel-skip-btn").hidden = true;
+                    reelStage.style.display = vipDrawer.style.display = waitBox.style.display = shieldBox.style.display = "none";
+                    gateStart.style.display = gateActs.style.display = "flex";
+                    $("dk-gate-ep-label").textContent = isMovie ? "HD MOVIE" : `S${s} · EP ${e}`;
+                    gate.style.display = "flex";
+                }
+
+                async function finishReel() {
+                    reelPlaying = reelLock = false; clearInterval(fallbackTimer);
+                    reelVid.pause(); reelVid.removeAttribute("src"); reelVid.load();
+                    reelStage.style.display = vipDrawer.style.display = gate.style.display = "none";
+                    const iframe = $("video-player-iframe");
+
+                    if (reelMode === "preroll") {
+                        sessionStorage.setItem(unlockKey(currentSeason, currentEpisode), "true");
+                        const res = await resolveStream(isMovie ? "movie" : currentSeason, isMovie ? "1" : currentEpisode);
+                        if (res?.target) {
+                            mountAndAutoPlay(iframe, res.target, "Ad complete · Starting video...");
+                            startMidRoll(episodeRuntimes[`${currentSeason}-${currentEpisode}`] || +activeData.runtime || 45);
+                        } else loadEpisodeFn?.(currentSeason, currentEpisode, false, false);
+                        if (pendingDownload) { pendingDownload = false; Vybe.toast("Starting download..."); setTimeout(runDownload, 800); }
+                    } else {
+                        try { iframe.focus(); iframe.contentWindow?.postMessage("play", "*"); } catch {}
+                    }
+                }
+
+                function runFallbackCountdown(mode) {
+                    if (mode === "midroll") return finishReel();
+                    gateStart.style.display = "flex"; reelStage.style.display = gateActs.style.display = shieldBox.style.display = "none"; waitBox.style.display = "flex";
+                    let left = FALLBACK_SECS; $("dk-wait-timer").textContent = left; $("dk-wait-label").textContent = "STARTING HD STREAM...";
+                    clearInterval(fallbackTimer);
+                    fallbackTimer = setInterval(() => {
+                        $("dk-wait-timer").textContent = Math.max(--left, 0);
+                        if (left <= 0) { clearInterval(fallbackTimer); finishReel(); }
+                    }, 1000);
+                }
+
+                async function launchReel(mode = "preroll") {
+                    if (reelLock || reelPlaying) return;
+                    reelLock = true; reelMode = mode;
+                    let res = preloadedReel;
+                    if (!res) {
+                        if (mode === "preroll") { gateActs.style.display = shieldBox.style.display = "none"; waitBox.style.display = "flex"; $("dk-wait-timer").innerHTML = '<i class="fas fa-spinner fa-spin" style="font-size:1.1rem;"></i>'; $("dk-wait-label").textContent = "LOADING SPONSOR..."; }
+                        res = await preloadReel();
+                    }
+                    if (signal.aborted) return;
+                    if (res?.status !== "ready" || !res.data?.mediaUrl) {
+                        reelLock = false;
+                        if (res?.status === "blocked") { gateStart.style.display = "flex"; reelStage.style.display = waitBox.style.display = gateActs.style.display = "none"; shieldBox.style.display = "flex"; }
+                        else runFallbackCountdown(mode);
+                        return;
+                    }
+                    const ad = res.data; preloadedReel = reelPreloadPromise = null;
+                    gateStart.style.display = "none"; reelStage.style.display = "flex";
+                    $("dk-reel-tag").textContent = mode === "midroll" ? "MID-ROLL" : "AD";
+                    if (reelVid.getAttribute("src") !== ad.mediaUrl) reelVid.src = ad.mediaUrl;
+                    reelVid.muted = false; $("dk-reel-mute-btn").innerHTML = '<i class="fas fa-volume-high"></i>'; reelPlaying = true;
+
+                    const visitBtn = $("dk-reel-visit-btn");
+                    if (ad.clickThrough) {
+                        visitBtn.href = ad.clickThrough; visitBtn.hidden = false;
+                        const onClk = () => fireBeacons(ad.clickTrackings);
+                        visitBtn.onclick = onClk; reelVid.onclick = () => { onClk(); window.open(ad.clickThrough, "_blank", "noopener,noreferrer"); };
+                    } else { visitBtn.hidden = true; reelVid.onclick = null; }
+
+                    const f = { s: 0, q1: 0, q2: 0, q3: 0 };
+                    reelVid.ontimeupdate = () => {
+                        if (!reelVid.duration) return;
+                        const c = reelVid.currentTime, d = reelVid.duration, pct = (c / d) * 100;
+                        $("dk-reel-timer").textContent = `${mode === "midroll" ? "Resumes" : "Starts"} in ${Math.max(Math.ceil(d - c), 0)}s`;
+                        $("dk-reel-fill").style.width = `${Math.min(pct, 100)}%`;
+                        if (!f.s && c > 0.15) { f.s = 1; fireBeacons(ad.impressions); fireBeacons(ad.tracking?.start); }
+                        if (!f.q1 && pct >= 25) { f.q1 = 1; fireBeacons(ad.tracking?.firstQuartile); }
+                        if (!f.q2 && pct >= 50) { f.q2 = 1; fireBeacons(ad.tracking?.midpoint); }
+                        if (!f.q3 && pct >= 75) { f.q3 = 1; fireBeacons(ad.tracking?.thirdQuartile); }
+                        if (SKIP_AFTER !== null && c >= SKIP_AFTER) $("dk-reel-skip-btn").hidden = false;
+                    };
+                    reelVid.onended = () => { fireBeacons(ad.tracking?.complete); finishReel(); };
+                    reelVid.onerror = () => { reelPlaying = reelLock = false; runFallbackCountdown(mode); };
+                    try { await reelVid.play(); } catch {
+                        reelVid.muted = true; $("dk-reel-mute-btn").innerHTML = '<i class="fas fa-volume-xmark"></i>';
+                        reelVid.play().catch(() => { reelPlaying = reelLock = false; runFallbackCountdown(mode); });
+                    }
+                }
+
+                $("dk-play-orb-btn").addEventListener("click", () => launchReel("preroll"), { signal });
+                $("dk-play-pill-btn").addEventListener("click", () => launchReel("preroll"), { signal });
+                $("dk-reel-skip-btn").addEventListener("click", (e) => { e.stopPropagation(); finishReel(); }, { signal });
+                $("dk-reel-mute-btn").addEventListener("click", (e) => {
+                    e.stopPropagation();
+                    reelVid.muted = !reelVid.muted;
+                    e.currentTarget.innerHTML = reelVid.muted ? '<i class="fas fa-volume-xmark"></i>' : '<i class="fas fa-volume-high"></i>';
+                }, { signal });
+
+                const openVip = (e) => { e?.stopPropagation(); if (reelPlaying && !reelVid.paused) reelVid.pause(); vipDrawer.style.display = "flex"; };
+                [$("dk-open-plans-gate"), $("dk-open-plans-reel"), $("dk-shield-vip-btn")].forEach((b) => b?.addEventListener("click", openVip, { signal }));
+                $("dk-close-plans-btn").addEventListener("click", () => { vipDrawer.style.display = "none"; if (reelPlaying && reelVid.paused) reelVid.play().catch(() => {}); }, { signal });
+                $("dk-shield-retry-btn").addEventListener("click", () => { shieldBox.style.display = "none"; preloadedReel = reelPreloadPromise = null; launchReel(reelMode); }, { signal });
+
+                loadEpisodeFn = async (season, ep, fromCloud = false, userClick = false) => {
+                    const s = +season, e = +ep;
+                    if (seasonsArr.length > 1 && currentSeason !== s) await renderEpisodeGrid(s);
+                    currentSeason = s; currentEpisode = e;
+                    await authReady;
+                    if (signal.aborted) return;
+
+                    const iframe = $("video-player-iframe"), sP = isMovie ? "movie" : s, eP = isMovie ? "1" : e;
+                    if (!isUnlocked(s, e)) {
+                        stopMidRoll(); iframe.src = ""; resetGate(s, e);
+                        preloadReel(true); resolveStream(sP, eP);
+                        if (userClick) launchReel("preroll");
+                    } else {
+                        gate.style.display = "none";
+                        const res = await resolveStream(sP, eP);
+                        if (res?.target) {
+                            mountAndAutoPlay(iframe, res.target, userClick ? `Starting ${isMovie ? "Movie" : `Episode ${e}`}...` : "");
+                            startMidRoll(episodeRuntimes[`${s}-${e}`] || +activeData.runtime || 45);
+                        } else Vybe.toast("Stream unavailable — tap Fix ID to switch source");
+                    }
+
+                    updateEpStates();
+                    localStorage.setItem(`dramakan_ep_${dramaId}`, `${s}-${e}`);
+                    const watchHref = `vybewatch.html?id=${dramaId}&type=${mt}`;
+                    try {
+                        const h = JSON.parse(localStorage.getItem("dramakan_history")) || {};
+                        h[dramaId] = { id: dramaId, title: activeData.title, img: activeData.img, link: watchHref, timestamp: Date.now(), season: s, episode: e, backdrop_path: activeData.backdrop_path, isMovie, computedIsMovie: isMovie };
+                        localStorage.setItem("dramakan_history", JSON.stringify(h));
+                    } catch {}
+                    if (currentUser && !fromCloud) {
+                        fs.setDoc(fs.doc(db, "users", currentUser.uid, "history", String(dramaId)), { id: dramaId, dramaId, title: activeData.title, img: activeData.img, link: watchHref, season: s, episode: e, isMovie, timestamp: Date.now() }, { merge: true }).catch(() => {});
+                    }
+                    document.title = isMovie ? `Watch ${activeData.title} — VYBE` : `${activeData.title} · Ep ${e} — VYBE`;
+                };
+
+                await renderEpisodeGrid(initS);
+                loadEpisodeFn(initS, initE, false, false);
+
+                const goPrevEp = () => {
+                    if (isMovie) return;
+                    if (currentEpisode > 1) loadEpisodeFn(currentSeason, currentEpisode - 1, false, true);
+                    else if (currentSeason > 1) loadEpisodeFn(currentSeason - 1, seasonsArr[currentSeason - 2], false, true);
+                };
+                const goNextEp = () => {
+                    if (isMovie) return;
+                    if (currentEpisode < (seasonsArr[currentSeason - 1] || 1)) loadEpisodeFn(currentSeason, currentEpisode + 1, false, true);
+                    else if (currentSeason < seasonsArr.length) loadEpisodeFn(currentSeason + 1, 1, false, true);
+                };
+                $("btn-prev-ep").addEventListener("click", goPrevEp, { signal });
+                $("btn-next-ep").addEventListener("click", goNextEp, { signal });
+
+                // Desktop Power-User Keyboard Shortcuts
+                document.addEventListener("keydown", (e) => {
+                    if (e.metaKey || e.ctrlKey || e.altKey) return;
+                    if (document.activeElement?.matches("input, textarea")) return;
+                    const k = e.key.toLowerCase();
+                    if (k === "escape") {
+                        setLightsOff(false);
+                        $("trailerBox").innerHTML = "";
+                        root.querySelectorAll(".w-modal-bg.open").forEach((m) => m.classList.remove("open"));
+                    } else if (k === "l") setLightsOff(!document.body.classList.contains("w-lights-off"));
+                    else if (k === "t" && window.innerWidth > 1120) $("btn-theater")?.click();
+                    else if (k === "n") goNextEp();
+                    else if (k === "p") goPrevEp();
+                    else if (k === "f") $("add-to-list-btn")?.click();
+                }, { signal });
+
+                // Download & Share
+                $("btn-download-popup").addEventListener("click", () => isUnlocked() ? runDownload() : $("downloadModal").classList.add("open"), { signal });
+                $("btn-dl-premium").addEventListener("click", () => Vybe.navigate("subscription.html"), { signal });
+                $("btn-dl-ad").addEventListener("click", () => {
+                    $("downloadModal").classList.remove("open");
+                    pendingDownload = true;
+                    $("video-wrapper").scrollIntoView({ behavior: "smooth", block: "center" });
+                    launchReel("preroll");
+                }, { signal });
+
+                $("btn-share").addEventListener("click", async () => {
+                    if (navigator.share) { try { await navigator.share({ title: `${activeData.title} — VYBE`, url: location.href }); return; } catch {} }
+                    $("share-card-poster").src = activeData.img || "default-poster.jpg";
+                    $("share-card-title").textContent = activeData.title;
+                    $("share-card-ep").textContent = isMovie ? "Full Movie" : `Season ${currentSeason} · Episode ${currentEpisode}`;
+                    $("share-card-year").textContent = activeData.year || "HD";
+                    $("share-card-url").value = location.href;
+                    $("shareCardOverlay").classList.add("open");
+                }, { signal });
+                $("share-copy-link").addEventListener("click", () => navigator.clipboard.writeText(location.href).then(() => Vybe.toast("Link copied")), { signal });
+
+                // Comments
+                $("comment-form").addEventListener("submit", async (e) => {
+                    e.preventDefault();
+                    if (!currentUser) return Vybe.toast("Sign in to post a review");
+                    const txt = $("comment-text-input").value.trim();
+                    if (!txt) return;
+                    $("submit-comment-btn").disabled = true;
+                    try {
+                        await fs.addDoc(fs.collection(db, "dramas", dramaId, "comments"), {
+                            text: txt, userId: currentUser.uid, username: currentUser.displayName || "VYBE Viewer",
+                            userAvatar: currentUser.photoURL || DEFAULT_AVATAR, timestamp: fs.serverTimestamp()
+                        });
+                        $("comment-text-input").value = "";
+                    } catch { Vybe.toast("Failed to post review"); }
+                    $("submit-comment-btn").disabled = false;
+                }, { signal });
+
+                const unsubComments = fs.onSnapshot(fs.query(fs.collection(db, "dramas", dramaId, "comments"), fs.orderBy("timestamp", "desc")), (s) => {
+                    const list = $("comments-list");
+                    if (!list) return;
+                    list.innerHTML = "";
+                    if (s.empty) { list.innerHTML = '<p style="color:var(--muted);font-size:0.86rem;">No reviews yet. Be the first to comment.</p>'; return; }
+                    const frag = document.createDocumentFragment();
+                    s.forEach((docItem) => {
+                        const c = docItem.data();
+                        const row = document.createElement("div"); row.className = "w-citem";
+                        row.innerHTML = `<img class="w-cavatar" src="${c.userAvatar || DEFAULT_AVATAR}" alt="" loading="lazy"><div class="w-cbubble"><div class="w-ctop"><strong></strong><span></span></div><p class="w-cbody"></p></div>`;
+                        row.querySelector("img").addEventListener("error", (ev) => { ev.target.src = DEFAULT_AVATAR; }, { once: true });
+                        row.querySelector("strong").textContent = c.username || "VYBE Viewer";
+                        row.querySelector(".w-ctop span").textContent = c.timestamp ? c.timestamp.toDate().toLocaleDateString() : "Just now";
+                        row.querySelector(".w-cbody").textContent = c.text || "";
+                        frag.appendChild(row);
+                    });
+                    list.appendChild(frag);
+                });
+                cleanups.push(() => unsubComments?.());
+
+                // Smart Stream Assistant (Live Title Search + TMDB/IMDb Source Flip + Report)
+                const switchTab = (mode) => {
+                    const m = mode === "mismatch";
+                    $("tab-btn-mismatch").classList.toggle("active", m);
+                    $("tab-btn-report").classList.toggle("active", !m);
+                    $("panel-mismatch").hidden = !m;
+                    $("reportForm").hidden = m;
+                };
+
+                const openAssistant = (tab) => {
+                    const ov = localStorage.getItem(`dramakan_custom_id_${dramaId}`) || "";
+                    $("modal-active-stream-id").textContent = cachedStream.sourceId || ov || activeTmdbId || activeImdbId || dramaId;
+                    $("modal-ep-badge").textContent = isMovie ? "Movie" : `S${currentSeason} · E${currentEpisode}`;
+                    $("customStreamIdInput").value = ov;
+                    $("btn-reset-custom-id").hidden = !ov;
+
+                    const flipBtn = $("btn-flip-source");
+                    if (activeTmdbId && activeImdbId && !ov) {
+                        flipBtn.hidden = false;
+                        flipBtn.textContent = preferSource === "tmdb" ? `Try IMDb (${activeImdbId})` : `Try TMDB (${activeTmdbId})`;
+                    } else {
+                        flipBtn.hidden = true;
+                    }
+
+                    $("fixSearchInput").value = "";
+                    $("fixSearchResults").innerHTML = "";
+                    switchTab(tab);
+                    $("reportModal").classList.add("open");
+                };
+
+                $("btn-mismatch").addEventListener("click", () => openAssistant("mismatch"), { signal });
+                $("btn-report").addEventListener("click", () => openAssistant("report"), { signal });
+                $("tab-btn-mismatch").addEventListener("click", () => switchTab("mismatch"), { signal });
+                $("tab-btn-report").addEventListener("click", () => switchTab("report"), { signal });
+
+                $("btn-flip-source").addEventListener("click", () => {
+                    preferSource = preferSource === "tmdb" ? "imdb" : "tmdb";
+                    localStorage.setItem(`vybe_src_pref_${dramaId}`, preferSource);
+                    cachedStream = { key: null, target: null, sourceId: null };
+                    $("reportModal").classList.remove("open");
+                    Vybe.toast(`Switched source priority to ${preferSource.toUpperCase()}`);
+                    loadEpisodeFn?.(currentSeason, currentEpisode, false, true);
+                }, { signal });
+
+                // Live Title Search inside Fix Match Modal
+                let fixTimer = null, fixSeq = 0;
+                $("fixSearchInput").addEventListener("input", (e) => {
+                    clearTimeout(fixTimer);
+                    const q = e.target.value.trim();
+                    const resBox = $("fixSearchResults");
+                    if (q.length < 2) { resBox.innerHTML = ""; return; }
+                    fixTimer = setTimeout(async () => {
+                        const tok = ++fixSeq;
+                        try {
+                            const d = await fetch(`${Vybe.API}/search/multi?api_key=${Vybe.KEY}&query=${encodeURIComponent(q)}`, { signal }).then((r) => r.json());
+                            if (tok !== fixSeq || signal.aborted) return;
+                            const hits = (d.results || []).filter((x) => x.media_type === "movie" || x.media_type === "tv").slice(0, 6);
+                            resBox.innerHTML = "";
+                            hits.forEach((h) => {
+                                const btn = document.createElement("button");
+                                btn.type = "button";
+                                btn.className = "w-fix-item";
+                                btn.dataset.fixId = String(h.id);
+                                btn.dataset.fixType = h.media_type;
+                                const yr = (h.release_date || h.first_air_date || "").slice(0, 4);
+                                btn.innerHTML = `<img src="${h.poster_path ? Vybe.IMG + "/w92" + h.poster_path : "default-poster.jpg"}" alt=""><div class="w-fix-meta"><strong></strong><span>${h.media_type === "movie" ? "FILM" : "SERIES"}${yr ? ` · ${yr}` : ""} · TMDB #${h.id}</span></div>`;
+                                btn.querySelector("strong").textContent = h.title || h.name || "Untitled";
+                                resBox.appendChild(btn);
+                            });
+                        } catch {}
+                    }, 240);
+                }, { signal });
+
+                $("fixSearchResults").addEventListener("click", (e) => {
+                    const row = e.target.closest(".w-fix-item");
+                    if (!row) return;
+                    $("reportModal").classList.remove("open");
+                    Vybe.toast("Loading exact match...");
+                    Vybe.navigate(`vybewatch.html?id=${encodeURIComponent(row.dataset.fixId)}&type=${encodeURIComponent(row.dataset.fixType)}`, true);
+                }, { signal });
+
+                $("issue-chips-container").addEventListener("click", (e) => {
+                    const chip = e.target.closest(".w-chip");
+                    if (!chip) return;
+                    root.querySelectorAll(".w-chip").forEach((c) => c.classList.toggle("selected", c === chip));
+                    $("reportIssue").value = chip.dataset.issue;
+                }, { signal });
+
+                $("btn-apply-custom-id").addEventListener("click", () => {
+                    const v = $("customStreamIdInput").value.trim();
+                    if (!v) return Vybe.toast("Enter an IMDb or TMDB ID");
+                    localStorage.setItem(`dramakan_custom_id_${dramaId}`, v);
+                    cachedStream = { key: null, target: null, sourceId: null };
+                    $("reportModal").classList.remove("open");
+                    Vybe.toast(`Switched to ID: ${v}`);
+                    loadEpisodeFn?.(currentSeason, currentEpisode, false, true);
+                }, { signal });
+
+                $("btn-reset-custom-id").addEventListener("click", () => {
+                    localStorage.removeItem(`dramakan_custom_id_${dramaId}`);
+                    localStorage.removeItem(`vybe_src_pref_${dramaId}`);
+                    preferSource = "tmdb";
+                    cachedStream = { key: null, target: null, sourceId: null };
+                    $("reportModal").classList.remove("open");
+                    Vybe.toast("Restored default ID");
+                    loadEpisodeFn?.(currentSeason, currentEpisode, false, true);
+                }, { signal });
+
+                $("btn-report-mismatch-cloud").addEventListener("click", () => {
+                    $("reportCorrectId").value = $("customStreamIdInput").value.trim();
+                    switchTab("report");
+                }, { signal });
+
+                $("reportForm").addEventListener("submit", async (e) => {
+                    e.preventDefault();
+                    if (!currentUser) return Vybe.toast("Sign in to submit a report");
+                    const btn = $("reportSubmitBtn"); btn.disabled = true; btn.textContent = "Sending...";
+                    try {
+                        await fs.addDoc(fs.collection(db, "reports"), {
+                            userId: currentUser.uid, dramaId, dramaName: activeData?.title || "Unknown",
+                            activeImdbId: activeImdbId || "", activeTmdbId: activeTmdbId || "",
+                            suggestedId: $("reportCorrectId").value.trim(),
+                            season: currentSeason, episode: currentEpisode,
+                            issue: $("reportIssue").value, details: $("reportDetails").value.trim(),
+                            server: "nxsha", timestamp: fs.serverTimestamp(), status: "Pending"
+                        });
+                        Vybe.toast("Report sent! Thank you.");
+                        $("reportModal").classList.remove("open");
+                        $("reportForm").reset();
+                    } catch { Vybe.toast("Failed to send report"); }
+                    btn.disabled = false; btn.textContent = "Submit Report";
+                }, { signal });
+
+                // Modal Close
+                root.addEventListener("click", (e) => {
+                    const x = e.target.closest("[data-close-modal]");
+                    if (x) {
+                        const target = $(x.dataset.closeModal);
+                        target?.classList.remove("open");
+                        if (x.dataset.closeModal === "trailerModal") $("trailerBox").innerHTML = "";
+                    }
+                    if (e.target.classList.contains("w-modal-bg")) {
+                        e.target.classList.remove("open");
+                        if (e.target.id === "trailerModal") $("trailerBox").innerHTML = "";
+                    }
+                }, { signal });
+            } catch (err) {
+                if (signal.aborted) return;
+                $("main-content").innerHTML = `<div class="w-err"><div class="w-err-box v-glass"><h2 class="w-mtitle">Unable to Load Title</h2><p class="w-msub">${err.message || "Check your connection and try again."}</p><div class="w-err-acts"><button type="button" class="v-btn v-btn-primary w-sm-btn" id="wRetryBtn">Retry</button><a href="index.html" class="v-btn v-btn-glass w-sm-btn">Home</a></div></div></div>`;
+                $("wRetryBtn")?.addEventListener("click", () => Vybe.navigate(location.href, false), { signal });
+            }
+        }
+
+        (window.__VYBE_Q__ ||= []).push(["watch", { mount, unmount }]);
+        window.Vybe?.boot?.("watch");
+    </script>
+</body>
+</html>

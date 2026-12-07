@@ -3,10 +3,11 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <title>My Profile — Dramakan</title>
-    <meta name="theme-color" content="#000000">
+    <title>Profile — VYBE</title>
+    <meta name="theme-color" content="#090805">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="VYBE">
 
     <link rel="icon" href="/favicon.ico" sizes="any">
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon.png">
@@ -15,111 +16,159 @@
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
 
-    <script src="feedback-popup.js" defer></script>
-    <script src="admin_easter_egg.js" defer></script>
-    <script type="module" src="anykan-notifier.js"></script>
+    <link rel="stylesheet" href="vybe.css">
 
-    <style>
-        :root {
-            --bg: #000000;
-            --surface: #121216;
-            --surface-2: #1c1c22;
-            --accent: #a855f7;
-            --accent-bright: #c084fc;
-            --text: #f5f5f7;
-            --muted: #8e8e93;
-            --gold: #fbbf24;
-            --ok: #34d399;
-            --err: #ef4444;
-            --glass: rgba(28, 28, 34, 0.64);
-            --glass-border: rgba(255, 255, 255, 0.14);
-            --glass-shine: inset 0 1px 0 rgba(255, 255, 255, 0.22);
-            --ease: cubic-bezier(0.22, 1, 0.36, 1);
-            --pad: clamp(16px, 3.6vw, 48px);
-        }
-
-        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-        html, body {
-            background: var(--bg);
-            color: var(--text);
-            font-family: -apple-system, BlinkMacSystemFont, 'Plus Jakarta Sans', sans-serif;
+    <style data-page-style="profile">
+        #vybe-view[data-page="profile"] {
+            width: 100%;
+            max-width: 100%;
             overflow-x: clip;
-            min-height: 100dvh;
-            -webkit-font-smoothing: antialiased;
         }
-        a { color: inherit; text-decoration: none; }
-        button { font: inherit; color: inherit; background: none; border: none; cursor: pointer; }
-        img { display: block; }
 
-        .ambient-tint {
-            position: fixed;
-            inset: 0 0 auto 0;
-            height: 46vh;
+        /* --- FULL-WIDTH PC BENTO + ZERO-OVERFLOW MOBILE FLOW --- */
+        .p-shell {
+            width: 100%;
+            max-width: 1680px;
+            min-width: 0;
+            margin: 0;
+            padding: 10px var(--pad) 48px;
+            display: grid;
+            grid-template-columns: 350px minmax(0, 1fr);
+            grid-template-areas:
+                "passport hero"
+                "tabs tabs"
+                "content content";
+            gap: 20px;
+            align-items: stretch;
+            overflow-x: clip;
+        }
+
+        .p-passport { grid-area: passport; min-width: 0; max-width: 100%; }
+        .p-hero-slot { grid-area: hero; min-width: 0; max-width: 100%; display: flex; }
+        .p-tabs-wrap { grid-area: tabs; min-width: 0; max-width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; }
+        .p-content { grid-area: content; min-width: 0; max-width: 100%; display: flex; flex-direction: column; gap: 16px; animation: pIn 0.24s var(--ease); }
+
+        @keyframes pIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* --- MEMBER PASSPORT CARD --- */
+        .p-passport {
+            position: relative;
+            border-radius: 28px;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 18px;
+            overflow: visible;
+            isolation: isolate;
+        }
+        .p-pass-bg {
+            position: absolute;
+            inset: 0;
+            border-radius: inherit;
+            overflow: hidden;
             z-index: -1;
             pointer-events: none;
-            background:
-                radial-gradient(ellipse 65% 80% at 18% 0%, rgba(168, 85, 247, 0.16), transparent 70%),
-                radial-gradient(ellipse 55% 70% at 85% 0%, rgba(251, 191, 36, 0.08), transparent 70%);
+        }
+        .p-pass-bg img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            opacity: 0;
+            filter: blur(42px) saturate(140%);
+            transform: scale(1.2);
+            transition: opacity 0.6s ease;
+        }
+        .p-pass-bg img.ready { opacity: 0.22; }
+        .p-pass-bg::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(180deg, rgba(255, 212, 59, 0.08) 0%, rgba(12, 10, 6, 0.92) 66%);
         }
 
-        /* --- APPLE TV TOP BAR --- */
-        .tv-header {
-            position: sticky;
-            top: 0;
-            z-index: 1000;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 16px;
-            padding: 12px var(--pad);
-            background: rgba(10, 10, 14, 0.74);
-            backdrop-filter: blur(24px) saturate(180%);
-            -webkit-backdrop-filter: blur(24px) saturate(180%);
-            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-        }
-        .brand { font-size: 1.36rem; font-weight: 800; letter-spacing: -0.04em; white-space: nowrap; }
-        .brand span { color: var(--accent-bright); }
+        .p-pass-head { width: 100%; min-width: 0; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+        .p-user { display: flex; align-items: center; gap: 14px; min-width: 0; flex: 1 1 0; }
 
-        .tv-nav-pill {
-            display: flex;
-            align-items: center;
-            gap: 2px;
-            padding: 4px;
-            border-radius: 999px;
-            background: var(--glass);
-            border: 1px solid var(--glass-border);
-            box-shadow: var(--glass-shine);
+        .p-av-wrap { position: relative; flex-shrink: 0; }
+        .p-av {
+            width: 64px;
+            height: 64px;
+            border-radius: 20px;
+            overflow: hidden;
+            background: var(--s2);
+            border: 2px solid var(--border-hi);
+            display: grid;
+            place-items: center;
+            font-size: 1.75rem;
+            box-shadow: 0 12px 24px rgba(0, 0, 0, 0.55);
         }
-        .tv-nav-pill a {
-            padding: 6px 14px;
+        .p-av img { width: 100%; height: 100%; object-fit: cover; }
+        .p-av-btn {
+            position: absolute;
+            right: -4px;
+            bottom: -4px;
+            width: 24px;
+            height: 24px;
+            border-radius: 8px;
+            background: var(--vybe-grad);
+            color: var(--ink);
+            font-size: 0.62rem;
+            display: grid;
+            place-items: center;
+            box-shadow: 0 4px 12px rgba(255, 196, 12, 0.45);
+            transition: transform 0.2s var(--spring);
+        }
+        .p-av-btn:hover { transform: scale(1.1); }
+
+        .p-id-text { min-width: 0; flex: 1 1 0; display: flex; flex-direction: column; gap: 5px; }
+        .p-name {
+            font-size: 1.34rem;
+            font-weight: 800;
+            letter-spacing: -0.03em;
+            line-height: 1.05;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .p-vip-row { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; min-width: 0; }
+        .p-vip-tag {
+            height: 24px;
+            padding: 0 9px;
             border-radius: 999px;
-            font-size: 0.83rem;
-            font-weight: 600;
-            color: rgba(245, 245, 247, 0.72);
-            transition: background 0.2s ease, color 0.2s ease;
+            background: rgba(255, 212, 59, 0.14);
+            border: 1px solid var(--border-hi);
+            color: var(--yellow);
+            font-size: 0.68rem;
+            font-weight: 800;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
             white-space: nowrap;
         }
-        .tv-nav-pill a:hover { color: #fff; background: rgba(255, 255, 255, 0.09); }
+        .p-vip-tag.gold { background: var(--vybe-grad); color: var(--ink); border-color: transparent; }
+        .p-vip-tag.plus { background: rgba(52, 211, 153, 0.16); color: #34d399; border-color: rgba(52, 211, 153, 0.4); }
+        .p-exp { font-size: 0.72rem; font-weight: 700; color: #34d399; white-space: nowrap; }
+        .p-exp.warn { color: #ef4444; }
 
-        .header-actions { display: flex; align-items: center; gap: 10px; position: relative; }
-        .icon-orb {
+        .p-actions { display: flex; align-items: center; gap: 7px; position: relative; flex-shrink: 0; }
+        .p-orb {
             position: relative;
             width: 38px;
             height: 38px;
             border-radius: 50%;
-            background: var(--glass);
-            border: 1px solid var(--glass-border);
-            box-shadow: var(--glass-shine);
+            background: rgba(255, 212, 59, 0.08);
+            border: 1px solid var(--border);
+            color: var(--text);
+            font-size: 0.86rem;
             display: grid;
             place-items: center;
-            font-size: 0.94rem;
-            color: #fff;
-            transition: background 0.2s ease, transform 0.2s ease;
+            transition: transform 0.2s var(--spring), border-color 0.2s ease, color 0.2s ease;
         }
-        .icon-orb:hover { background: rgba(255, 255, 255, 0.16); transform: scale(1.05); }
+        .p-orb:hover { border-color: var(--border-hi); color: var(--yellow); transform: scale(1.06); }
         .notif-badge-dot {
             position: absolute;
             top: -3px;
@@ -128,998 +177,1377 @@
             height: 17px;
             padding: 0 4px;
             border-radius: 999px;
-            background: var(--err);
-            border: 2px solid #000;
+            background: #ef4444;
+            border: 2px solid var(--bg);
             color: #fff;
-            font-size: 0.62rem;
+            font-size: 0.6rem;
             font-weight: 800;
             display: none;
             align-items: center;
             justify-content: center;
         }
 
-        /* Notifications Dropdown (compatible with anykan-notifier.js) */
+        /* Notifications Popover (anykan-notifier.js compatible) */
         .notif-dropdown {
             position: absolute;
-            top: 48px;
+            top: 46px;
             right: 0;
-            width: min(360px, calc(100vw - 24px));
-            max-height: 430px;
-            border-radius: 18px;
-            background: rgba(18, 18, 24, 0.96);
+            width: min(340px, calc(100vw - 32px));
+            max-height: 380px;
+            border-radius: 22px;
+            background: rgba(18, 16, 10, 0.96);
             backdrop-filter: blur(26px) saturate(180%);
             -webkit-backdrop-filter: blur(26px) saturate(180%);
-            border: 1px solid var(--glass-border);
-            box-shadow: 0 24px 54px rgba(0, 0, 0, 0.8), var(--glass-shine);
+            border: 1px solid var(--border-hi);
+            box-shadow: 0 24px 54px rgba(0, 0, 0, 0.86), var(--shine);
             display: none;
             flex-direction: column;
             overflow: hidden;
-            z-index: 1500;
+            z-index: 1600;
         }
         .notif-dropdown.active { display: flex; }
-        .notif-dropdown-header {
-            padding: 14px 16px;
-            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-        .notif-dropdown-header h3 { font-size: 0.95rem; font-weight: 700; }
-        .notif-dropdown-header button { font-size: 0.78rem; color: var(--muted); font-weight: 600; }
-        .notif-dropdown-header button:hover { color: var(--err); }
+        .notif-dropdown-header { padding: 13px 16px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
+        .notif-dropdown-header h3 { font-size: 0.9rem; font-weight: 800; }
+        .notif-dropdown-header button { font-size: 0.74rem; color: var(--muted); font-weight: 700; }
+        .notif-dropdown-header button:hover { color: #ef4444; }
         .notif-dropdown-list { padding: 10px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; }
-        .global-notif-item { display: flex; gap: 12px; padding: 12px; border-radius: 12px; background: rgba(255, 255, 255, 0.04); position: relative; }
-        .global-notif-icon { width: 34px; height: 34px; border-radius: 50%; background: rgba(168, 85, 247, 0.18); color: var(--accent-bright); display: grid; place-items: center; flex-shrink: 0; }
+        .global-notif-item { display: flex; gap: 11px; padding: 11px; border-radius: 14px; background: rgba(255, 255, 255, 0.04); position: relative; }
+        .global-notif-icon { width: 32px; height: 32px; border-radius: 10px; background: rgba(255, 212, 59, 0.16); color: var(--yellow); display: grid; place-items: center; flex-shrink: 0; }
         .global-notif-content { flex: 1; min-width: 0; }
-        .global-notif-title { font-size: 0.86rem; font-weight: 700; margin-bottom: 3px; }
-        .global-notif-body { font-size: 0.8rem; color: rgba(245, 245, 247, 0.78); line-height: 1.45; }
-        .global-notif-time { font-size: 0.7rem; color: var(--muted); margin-top: 5px; }
-        .global-notif-delete { position: absolute; top: 10px; right: 10px; width: 26px; height: 26px; border-radius: 50%; background: rgba(239, 68, 68, 0.16); color: var(--err); display: grid; place-items: center; font-size: 0.74rem; }
+        .global-notif-title { font-size: 0.82rem; font-weight: 700; margin-bottom: 2px; }
+        .global-notif-body { font-size: 0.76rem; color: rgba(250, 246, 235, 0.76); line-height: 1.45; }
+        .global-notif-time { font-size: 0.66rem; color: var(--muted); margin-top: 4px; }
+        .global-notif-delete { position: absolute; top: 9px; right: 9px; width: 24px; height: 24px; border-radius: 50%; background: rgba(239, 68, 68, 0.16); color: #ef4444; display: grid; place-items: center; font-size: 0.68rem; }
 
-        /* --- APPLE TV ACCOUNT HERO --- */
-        .page-shell { max-width: 1440px; margin: 0 auto; padding: 28px var(--pad) 48px; }
-        .profile-hero {
-            display: flex;
-            flex-wrap: wrap;
-            align-items: center;
-            justify-content: space-between;
-            gap: 28px;
-            padding: 28px clamp(20px, 3.2vw, 36px);
-            border-radius: 24px;
-            background: linear-gradient(155deg, rgba(255, 255, 255, 0.07) 0%, rgba(18, 18, 24, 0.76) 100%);
-            border: 1px solid rgba(255, 255, 255, 0.11);
-            box-shadow: var(--glass-shine), 0 24px 54px rgba(0, 0, 0, 0.52);
-            margin-bottom: 32px;
+        /* 3-Cell Metrics */
+        .p-metrics { width: 100%; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+        .p-metric {
+            min-width: 0;
+            overflow: hidden;
+            padding: 11px 6px;
+            border-radius: 16px;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 214, 74, 0.1);
+            text-align: center;
         }
-        .hero-left { display: flex; align-items: center; gap: 24px; flex: 1; min-width: 260px; }
-        .avatar-wrap { position: relative; flex-shrink: 0; }
-        .hero-avatar {
-            width: 96px;
-            height: 96px;
+        .p-metric strong { display: block; font-family: 'Bricolage Grotesque', sans-serif; font-size: 1.28rem; font-weight: 800; color: var(--yellow); line-height: 1.1; }
+        .p-metric span { display: block; font-size: 0.68rem; font-weight: 600; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+        /* Aligned Profile Bubbles */
+        .p-profiles-block { width: 100%; min-width: 0; display: flex; flex-direction: column; gap: 10px; }
+        .p-sub-lbl { font-size: 0.68rem; font-weight: 800; letter-spacing: 0.09em; text-transform: uppercase; color: var(--muted); }
+        .p-bubbles { width: 100%; display: flex; align-items: flex-start; gap: 14px; overflow-x: auto; scrollbar-width: none; padding: 2px 0; }
+        .p-bubbles::-webkit-scrollbar { display: none; }
+        .p-bubble {
+            flex-shrink: 0;
+            width: 56px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+            transition: transform 0.2s var(--spring);
+        }
+        .p-bubble:active { transform: scale(0.92); }
+        .p-bubble-ring {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            padding: 2px;
+            border: 2px solid transparent;
+            display: grid;
+            place-items: center;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+        .p-bubble.active .p-bubble-ring { border-color: var(--yellow); box-shadow: 0 0 18px rgba(255, 212, 59, 0.34); }
+        .p-bubble-av {
+            width: 100%;
+            height: 100%;
             border-radius: 50%;
             object-fit: cover;
-            background: var(--surface-2);
-            border: 2.5px solid rgba(255, 255, 255, 0.22);
-            box-shadow: 0 12px 28px rgba(0, 0, 0, 0.6);
+            background: var(--s2);
+            display: grid;
+            place-items: center;
+            font-size: 1.05rem;
+            overflow: hidden;
         }
-        .avatar-edit {
+        .p-bubble-ring.add-ring { border: 1.5px dashed var(--border-hi); background: rgba(255, 212, 59, 0.08); color: var(--yellow); font-size: 0.88rem; }
+        .p-bubble:hover .p-bubble-ring.add-ring { background: var(--vybe-grad); color: var(--ink); border-style: solid; }
+        .p-bubble span { font-size: 0.7rem; font-weight: 700; color: var(--muted); max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .p-bubble.active span { color: var(--text); }
+
+        /* --- RESUME NOW HERO CARD --- */
+        .p-resume-hero {
+            position: relative;
+            width: 100%;
+            max-width: 100%;
+            min-width: 0;
+            min-height: 278px;
+            border-radius: 28px;
+            overflow: hidden;
+            background: var(--s1);
+            border: 1px solid var(--border-hi);
+            box-shadow: var(--shine), 0 24px 48px -18px rgba(0, 0, 0, 0.85);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 20px 24px 22px;
+            cursor: pointer;
+            isolation: isolate;
+        }
+        .p-resume-bg {
             position: absolute;
-            right: -2px;
-            bottom: -2px;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: center 22%;
+            z-index: -2;
+            transition: transform 0.6s var(--ease);
+        }
+        .p-resume-hero:hover .p-resume-bg { transform: scale(1.03); }
+        .p-resume-hero::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            z-index: -1;
+            background:
+                linear-gradient(90deg, rgba(9, 8, 5, 0.92) 0%, rgba(9, 8, 5, 0.54) 54%, rgba(9, 8, 5, 0.16) 100%),
+                linear-gradient(0deg, rgba(9, 8, 5, 0.92) 0%, transparent 56%);
+        }
+        .p-resume-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-width: 0; }
+        .p-live-tag {
+            padding: 5px 11px;
+            border-radius: 999px;
+            background: rgba(17, 14, 5, 0.72);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid var(--border-hi);
+            color: var(--yellow);
+            font-size: 0.68rem;
+            font-weight: 800;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            max-width: calc(100% - 42px);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .p-live-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--yellow); flex-shrink: 0; }
+        .p-x-orb {
             width: 32px;
             height: 32px;
             border-radius: 50%;
-            background: #fff;
-            color: #000;
+            background: rgba(17, 14, 5, 0.68);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid var(--border);
+            color: rgba(250, 246, 235, 0.8);
             font-size: 0.76rem;
             display: grid;
             place-items: center;
-            box-shadow: 0 6px 14px rgba(0, 0, 0, 0.5);
-            transition: transform 0.2s ease;
+            flex-shrink: 0;
+            transition: background 0.18s ease, color 0.18s ease;
         }
-        .avatar-edit:hover { transform: scale(1.08); }
+        .p-x-orb:hover { background: #ef4444; border-color: #ef4444; color: #fff; }
+        .p-resume-foot { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-top: auto; padding-top: 32px; min-width: 0; }
+        .p-resume-info { flex: 1 1 200px; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+        .p-resume-title {
+            font-size: clamp(1.45rem, 2.5vw, 2.1rem);
+            font-weight: 800;
+            letter-spacing: -0.03em;
+            line-height: 1.08;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+            overflow-wrap: break-word;
+        }
+        .p-resume-sub { font-size: 0.84rem; font-weight: 600; color: rgba(250, 246, 235, 0.74); }
+        .p-resume-bar { width: min(320px, 100%); height: 4px; border-radius: 99px; background: rgba(255, 255, 255, 0.2); overflow: hidden; margin-top: 6px; }
+        .p-resume-bar i { display: block; height: 100%; background: var(--vybe-grad); border-radius: 99px; }
 
-        .hero-meta { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
-        .hero-greeting { font-size: 0.84rem; color: var(--muted); font-weight: 600; }
-        .hero-name { font-size: clamp(1.6rem, 3vw, 2.35rem); font-weight: 800; letter-spacing: -0.03em; line-height: 1.05; }
-        .hero-pills { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 4px; }
+        .p-hero-empty {
+            width: 100%;
+            min-width: 0;
+            border-radius: 28px;
+            padding: 28px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: flex-start;
+            gap: 10px;
+        }
+        .p-hero-empty h2 { font-size: 1.45rem; font-weight: 800; }
+        .p-hero-empty p { font-size: 0.86rem; color: var(--muted); max-width: 420px; line-height: 1.5; }
+        .p-hero-cta { height: 40px; padding: 0 20px; font-size: 0.84rem; margin-top: 4px; }
 
-        .pill-btn {
-            height: 36px;
-            padding: 0 16px;
+        /* --- GLIDING TAB BAR --- */
+        .p-tabbar {
+            position: relative;
+            display: inline-grid;
+            grid-template-columns: repeat(4, auto);
+            max-width: 100%;
+            padding: 4px;
             border-radius: 999px;
-            font-size: 0.82rem;
+            isolation: isolate;
+        }
+        .p-tab-glider {
+            position: absolute;
+            top: 4px;
+            left: 0;
+            height: calc(100% - 8px);
+            border-radius: 999px;
+            background: var(--vybe-grad);
+            box-shadow: 0 6px 18px -4px rgba(255, 196, 12, 0.48);
+            z-index: 0;
+            pointer-events: none;
+            opacity: 0;
+            transition: transform 0.34s var(--spring), width 0.34s var(--spring), opacity 0.2s ease;
+            will-change: transform, width;
+        }
+        .p-tab-glider.ready { opacity: 1; }
+        .p-tab {
+            position: relative;
+            z-index: 1;
+            min-width: 0;
+            height: 38px;
+            padding: 0 18px;
+            border-radius: 999px;
+            font-size: 0.83rem;
             font-weight: 700;
+            color: rgba(250, 246, 235, 0.62);
             display: inline-flex;
             align-items: center;
-            gap: 7px;
-            background: rgba(255, 255, 255, 0.09);
-            border: 1px solid rgba(255, 255, 255, 0.14);
-            transition: background 0.18s ease, transform 0.18s ease;
+            justify-content: center;
+            gap: 6px;
             white-space: nowrap;
+            overflow: hidden;
+            -webkit-tap-highlight-color: transparent;
+            transition: color 0.2s ease;
         }
-        .pill-btn:hover { background: rgba(255, 255, 255, 0.18); transform: translateY(-1px); }
-        .pill-btn.vip-gold { background: linear-gradient(135deg, #fde047, #f59e0b); color: #000; border-color: transparent; }
-        .pill-btn.vip-plus { background: rgba(52, 211, 153, 0.16); color: var(--ok); border-color: rgba(52, 211, 153, 0.42); }
-        .expiry-note { font-size: 0.74rem; font-weight: 700; color: var(--ok); display: none; }
+        .p-tab:hover { color: var(--text); }
+        .p-tab.active { color: var(--ink); }
+        .p-cnt { font-size: 0.68rem; font-weight: 800; opacity: 0.72; }
 
-        .hero-stats {
+        /* --- UP NEXT QUEUE (STRICT ZERO-OVERFLOW GRID) --- */
+        .p-q-head {
+            width: 100%;
+            min-width: 0;
             display: flex;
             align-items: center;
-            gap: 28px;
-            padding-left: 28px;
-            border-left: 1px solid rgba(255, 255, 255, 0.1);
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
         }
-        .stat { display: flex; flex-direction: column; gap: 3px; }
-        .stat strong { font-size: 1.55rem; font-weight: 800; letter-spacing: -0.02em; }
-        .stat span { font-size: 0.72rem; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
-
-        /* --- BORDERLESS APPLE TV SHELVES --- */
-        .shelf { margin-bottom: 32px; }
-        .shelf-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; gap: 12px; }
-        .shelf-title { font-size: clamp(1.1rem, 1.7vw, 1.32rem); font-weight: 700; letter-spacing: -0.02em; }
-        .see-all-pill {
-            padding: 6px 12px;
+        .p-q-top-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+        .p-q-title { font-size: 1.05rem; font-weight: 800; letter-spacing: -0.02em; }
+        .p-q-tools { display: flex; align-items: center; gap: 10px; min-width: 0; }
+        .p-q-chips { display: inline-flex; gap: 6px; flex-wrap: nowrap; }
+        .p-q-chip {
+            height: 30px;
+            padding: 0 12px;
             border-radius: 999px;
-            background: rgba(255, 255, 255, 0.08);
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            font-size: 0.76rem;
-            font-weight: 600;
-            color: rgba(245, 245, 247, 0.85);
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid var(--border);
+            font-size: 0.74rem;
+            font-weight: 700;
+            color: var(--muted);
+            white-space: nowrap;
+            transition: background 0.16s ease, color 0.16s ease, border-color 0.16s ease;
+        }
+        .p-q-chip.active { background: rgba(255, 212, 59, 0.16); border-color: var(--border-hi); color: var(--yellow); }
+        .p-q-clear {
+            height: 30px;
+            padding: 0 11px;
+            border-radius: 999px;
+            font-size: 0.74rem;
+            font-weight: 700;
+            color: var(--muted);
             display: inline-flex;
             align-items: center;
-            gap: 5px;
+            gap: 6px;
+            white-space: nowrap;
+            flex-shrink: 0;
+            transition: color 0.16s ease, background 0.16s ease;
         }
-        .see-all-pill:hover { background: rgba(255, 255, 255, 0.16); color: #fff; }
+        .p-q-clear:hover { color: #fca5a5; background: rgba(239, 68, 68, 0.12); }
 
-        .rail { display: flex; gap: 14px; overflow-x: auto; padding: 4px 0 10px; scrollbar-width: none; scroll-behavior: smooth; }
-        .rail::-webkit-scrollbar { display: none; }
+        .p-queue {
+            width: 100%;
+            min-width: 0;
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr));
+            gap: 12px;
+        }
+        .p-q-row {
+            width: 100%;
+            max-width: 100%;
+            min-width: 0;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px 12px 10px 10px;
+            border-radius: 20px;
+            background: linear-gradient(155deg, rgba(255, 214, 70, 0.06) 0%, rgba(20, 18, 12, 0.74) 100%);
+            border: 1px solid rgba(255, 214, 74, 0.1);
+            cursor: pointer;
+            transition: transform 0.22s var(--spring), border-color 0.18s ease, background 0.18s ease;
+        }
+        .p-q-row:hover {
+            transform: translateY(-2px);
+            border-color: var(--border-hi);
+            background: linear-gradient(155deg, rgba(255, 214, 70, 0.12) 0%, rgba(24, 21, 13, 0.86) 100%);
+        }
+        .p-q-row:active { transform: scale(0.985); }
 
-        /* 16:9 Up Next Cards */
-        .cw-card { flex: 0 0 264px; width: 264px; position: relative; cursor: pointer; }
-        .cw-thumb { position: relative; aspect-ratio: 16 / 9; border-radius: 12px; overflow: hidden; background: var(--surface); transition: transform 0.25s var(--ease); }
-        .cw-card:hover .cw-thumb { transform: scale(1.03); }
-        .cw-thumb img { width: 100%; height: 100%; object-fit: cover; }
-        .cw-bar { position: absolute; left: 10px; right: 10px; bottom: 10px; height: 4px; border-radius: 4px; background: rgba(255, 255, 255, 0.28); overflow: hidden; }
-        .cw-bar i { display: block; height: 100%; background: #fff; border-radius: 4px; }
+        .p-q-thumb { position: relative; width: 108px; aspect-ratio: 16 / 9; border-radius: 13px; overflow: hidden; background: var(--s2); flex-shrink: 0; }
+        .p-q-thumb img { width: 100%; height: 100%; object-fit: cover; }
+        .p-q-bar { position: absolute; left: 6px; right: 6px; bottom: 6px; height: 3px; border-radius: 99px; background: rgba(255, 255, 255, 0.25); overflow: hidden; }
+        .p-q-bar i { display: block; height: 100%; background: var(--vybe-grad); }
 
-        /* 2:3 Poster Cards */
-        .poster-card { flex: 0 0 164px; width: 164px; position: relative; }
-        .poster-wrap { position: relative; aspect-ratio: 2 / 3; border-radius: 12px; overflow: hidden; background: var(--surface); transition: transform 0.25s var(--ease); }
-        .poster-card:hover .poster-wrap { transform: scale(1.035); }
-        .poster-wrap img { width: 100%; height: 100%; object-fit: cover; }
+        .p-q-info { flex: 1 1 0; min-width: 0; overflow: hidden; display: flex; flex-direction: column; gap: 4px; }
+        .p-q-name { display: block; width: 100%; font-size: 0.89rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .p-q-meta { display: flex; align-items: center; gap: 6px; min-width: 0; font-size: 0.72rem; color: var(--muted); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .p-ep-badge { padding: 1px 6px; border-radius: 6px; background: rgba(255, 212, 59, 0.13); color: var(--yellow); font-size: 0.67rem; font-weight: 800; flex-shrink: 0; }
 
-        .card-del {
+        .p-q-acts { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+        .p-q-play {
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            background: rgba(255, 212, 59, 0.14);
+            color: var(--yellow);
+            font-size: 0.72rem;
+            display: grid;
+            place-items: center;
+            transition: background 0.18s ease, color 0.18s ease, transform 0.2s var(--spring);
+        }
+        .p-q-row:hover .p-q-play { background: var(--vybe-grad); color: var(--ink); transform: scale(1.06); }
+        .p-q-del {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            color: var(--muted);
+            font-size: 0.76rem;
+            display: grid;
+            place-items: center;
+            opacity: 0.65;
+            transition: opacity 0.16s ease, background 0.16s ease, color 0.16s ease;
+        }
+        .p-q-row:hover .p-q-del { opacity: 1; }
+        .p-q-del:hover { background: rgba(239, 68, 68, 0.16); color: #ef4444; }
+        .p-filter-empty { color: var(--muted); font-size: 0.84rem; padding: 8px 2px; }
+
+        /* --- FULL-BLEED ART TILES (SAVED & FAVS) --- */
+        .p-art-grid { width: 100%; display: grid; grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)); gap: 14px; }
+        .p-art-card {
+            min-width: 0;
+            position: relative;
+            aspect-ratio: 2 / 3;
+            border-radius: 20px;
+            overflow: hidden;
+            background: var(--s1);
+            border: 1px solid rgba(255, 224, 130, 0.08);
+            box-shadow: 0 12px 24px rgba(0, 0, 0, 0.45);
+            transition: transform 0.28s var(--spring), border-color 0.2s ease;
+        }
+        .p-art-card:hover { transform: translateY(-5px) scale(1.015); border-color: var(--border-hi); }
+        .p-art-link { display: block; width: 100%; height: 100%; }
+        .p-art-card img { width: 100%; height: 100%; object-fit: cover; }
+        .p-art-grad { position: absolute; inset: auto 0 0 0; padding: 36px 12px 12px; background: linear-gradient(0deg, rgba(9, 8, 5, 0.96) 0%, rgba(9, 8, 5, 0.65) 55%, transparent 100%); }
+        .p-art-title { font-size: 0.84rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .p-art-sub { font-size: 0.69rem; color: var(--muted); margin-top: 2px; }
+        .p-art-del {
             position: absolute;
             top: 8px;
             right: 8px;
             width: 28px;
             height: 28px;
             border-radius: 50%;
-            background: rgba(0, 0, 0, 0.72);
-            border: 1px solid rgba(255, 255, 255, 0.2);
-            color: #fff;
-            font-size: 0.72rem;
+            background: rgba(17, 14, 5, 0.72);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            border: 1px solid var(--border);
+            color: var(--text);
+            font-size: 0.7rem;
             display: grid;
             place-items: center;
             opacity: 0;
             transition: opacity 0.18s ease, background 0.18s ease;
-            z-index: 4;
         }
-        .cw-card:hover .card-del, .poster-card:hover .card-del { opacity: 1; }
-        .card-del:hover { background: var(--err); border-color: var(--err); }
+        .p-art-card:hover .p-art-del { opacity: 1; }
+        .p-art-del:hover { background: #ef4444; border-color: #ef4444; }
 
-        .c-title { margin-top: 8px; font-size: 0.85rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-        .c-sub { margin-top: 2px; font-size: 0.74rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        /* --- REQUESTS TIMELINE --- */
+        .p-req-list { width: 100%; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr)); gap: 12px; }
+        .p-req-row { min-width: 0; max-width: 100%; padding: 15px 16px; border-radius: 20px; display: flex; align-items: center; gap: 13px; }
+        .p-req-dot { width: 10px; height: 10px; border-radius: 50%; background: #34d399; box-shadow: 0 0 12px rgba(52, 211, 153, 0.6); flex-shrink: 0; }
+        .p-req-dot.pending { background: var(--yellow); box-shadow: 0 0 12px rgba(255, 212, 59, 0.6); }
+        .p-req-info { flex: 1 1 0; min-width: 0; }
+        .p-req-name { font-size: 0.9rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .p-req-date { font-size: 0.73rem; color: var(--muted); margin-top: 2px; }
+        .p-req-pill { font-size: 0.65rem; font-weight: 800; padding: 3px 9px; border-radius: 999px; background: rgba(52, 211, 153, 0.14); color: #34d399; flex-shrink: 0; }
+        .p-req-pill.pending { background: rgba(255, 212, 59, 0.14); color: var(--yellow); }
 
-        /* Requested Cards */
-        .req-card {
-            flex: 0 0 276px;
-            padding: 15px;
-            border-radius: 16px;
-            background: var(--surface);
-            border: 1px solid rgba(255, 255, 255, 0.08);
-            display: flex;
-            align-items: center;
-            gap: 13px;
-        }
-        .req-ico { width: 40px; height: 40px; border-radius: 12px; background: rgba(168, 85, 247, 0.16); color: var(--accent-bright); display: grid; place-items: center; flex-shrink: 0; }
-        .req-badge { font-size: 0.64rem; font-weight: 800; padding: 3px 8px; border-radius: 999px; background: rgba(52, 211, 153, 0.16); color: var(--ok); flex-shrink: 0; }
-        .req-badge.pending { background: rgba(251, 191, 36, 0.16); color: var(--gold); }
+        .p-empty { padding: 48px 20px; border-radius: 26px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 10px; }
+        .p-empty i { font-size: 1.85rem; color: var(--yellow); opacity: 0.82; }
+        .p-empty h3 { font-size: 1.08rem; font-weight: 800; }
+        .p-empty p { font-size: 0.84rem; color: var(--muted); max-width: 320px; line-height: 1.5; }
+        .p-empty-btn { height: 40px; padding: 0 20px; font-size: 0.84rem; margin-top: 6px; }
 
-        .empty-msg { width: 100%; padding: 24px; border-radius: 14px; background: var(--surface); border: 1px dashed rgba(255, 255, 255, 0.1); color: var(--muted); font-size: 0.86rem; text-align: center; }
-
-        /* --- MODALS --- */
-        .modal-bg {
+        /* --- MODALS / NATIVE BOTTOM SHEETS --- */
+        .p-modal-bg {
             position: fixed;
             inset: 0;
-            z-index: 2500;
-            background: rgba(0, 0, 0, 0.78);
+            z-index: 100020;
+            background: rgba(9, 8, 5, 0.78);
             backdrop-filter: blur(18px);
             -webkit-backdrop-filter: blur(18px);
-            display: none;
+            display: flex;
             align-items: center;
             justify-content: center;
             padding: 16px;
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+            transition: opacity 0.22s ease, visibility 0.22s ease;
         }
-        .modal-bg.active { display: flex; }
-        .modal-card {
-            width: min(540px, 100%);
-            max-height: 86dvh;
-            border-radius: 24px;
-            background: #14141a;
-            border: 1px solid var(--glass-border);
-            box-shadow: 0 30px 70px rgba(0, 0, 0, 0.85), var(--glass-shine);
+        .p-modal-bg.open { opacity: 1; visibility: visible; pointer-events: auto; }
+        .p-modal-card {
+            width: min(430px, 100%);
+            max-height: 88dvh;
+            border-radius: 28px;
             display: flex;
             flex-direction: column;
             overflow: hidden;
+            transform: translateY(14px) scale(0.97);
+            transition: transform 0.28s var(--ease);
         }
-        .modal-head { display: flex; align-items: center; justify-content: space-between; padding: 18px 22px; border-bottom: 1px solid rgba(255, 255, 255, 0.08); }
-        .modal-head h2 { font-size: 1.15rem; font-weight: 800; }
-        .modal-x { width: 34px; height: 34px; border-radius: 50%; background: rgba(255, 255, 255, 0.08); font-size: 1.15rem; display: grid; place-items: center; color: var(--muted); }
-        .modal-x:hover { color: #fff; background: rgba(255, 255, 255, 0.16); }
-        .modal-body { padding: 20px 22px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; }
+        .p-modal-bg.open .p-modal-card { transform: translateY(0) scale(1); }
+        .p-grab { display: none; }
+        .p-mhead { display: flex; align-items: center; justify-content: space-between; padding: 18px 20px; border-bottom: 1px solid var(--border); }
+        .p-mhead h2 { font-size: 1.12rem; font-weight: 800; }
+        .p-mx { width: 32px; height: 32px; border-radius: 50%; background: rgba(255, 212, 59, 0.12); color: var(--text); font-size: 1.1rem; display: grid; place-items: center; }
+        .p-mx:hover { background: var(--vybe-grad); color: var(--ink); }
+        .p-mbody { padding: 18px 20px 24px; overflow-y: auto; display: flex; flex-direction: column; gap: 16px; }
 
-        .m-row { display: flex; align-items: center; gap: 14px; padding: 10px; border-radius: 14px; background: rgba(255, 255, 255, 0.03); }
-        .m-row:hover { background: rgba(255, 255, 255, 0.07); }
-        .m-row img.land { width: 108px; aspect-ratio: 16 / 9; border-radius: 8px; object-fit: cover; flex-shrink: 0; }
-        .m-row img.port { width: 52px; aspect-ratio: 2 / 3; border-radius: 8px; object-fit: cover; flex-shrink: 0; }
-        .m-row-info { flex: 1; min-width: 0; }
-        .m-row-acts { display: flex; gap: 8px; flex-shrink: 0; }
-        .m-act { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; font-size: 0.82rem; }
-        .m-act.play { background: #fff; color: #000; }
-        .m-act.del { background: rgba(239, 68, 68, 0.16); color: var(--err); }
+        .p-seg { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; border-radius: 999px; background: rgba(9, 8, 5, 0.58); border: 1px solid var(--border); }
+        .p-seg-btn { height: 36px; border-radius: 999px; font-size: 0.82rem; font-weight: 700; color: var(--muted); }
+        .p-seg-btn.active { background: var(--vybe-grad); color: var(--ink); }
+        .p-pane { display: none; flex-direction: column; gap: 16px; }
+        .p-pane.active { display: flex; }
 
-        /* Profiles & Settings Form Controls */
-        .profiles-grid { display: flex; flex-wrap: wrap; justify-content: center; gap: 22px; padding: 8px 0; }
-        .prof-tile { display: flex; flex-direction: column; align-items: center; gap: 8px; cursor: pointer; transition: transform 0.2s ease; }
-        .prof-tile:hover { transform: translateY(-4px); }
-        .prof-tile img { width: 78px; height: 78px; border-radius: 50%; object-fit: cover; border: 3px solid transparent; background: var(--surface-2); }
-        .prof-tile.active img { border-color: var(--accent-bright); }
-        .prof-tile span { font-size: 0.86rem; font-weight: 600; color: var(--muted); }
-        .prof-tile.active span { color: #fff; }
+        .p-av-prev { width: 80px; height: 80px; border-radius: 24px; object-fit: cover; margin: 0 auto; border: 2px solid var(--yellow); background: var(--s2); }
+        .p-av-row { display: grid; grid-template-columns: repeat(5, 48px); justify-content: center; gap: 10px; }
+        .p-av-opt { width: 48px; height: 48px; border-radius: 15px; object-fit: cover; background: var(--s2); border: 2px solid transparent; cursor: pointer; transition: transform 0.2s var(--spring), border-color 0.2s ease; }
+        .p-av-opt:hover { transform: scale(1.07); }
+        .p-av-opt.selected { border-color: var(--yellow); transform: scale(1.08); }
 
-        .seg-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; border-radius: 999px; background: rgba(255, 255, 255, 0.06); }
-        .seg-btn { padding: 8px; border-radius: 999px; font-size: 0.82rem; font-weight: 700; color: var(--muted); }
-        .seg-btn.active { background: #fff; color: #000; }
-        .tab-pane { display: none; flex-direction: column; gap: 14px; }
-        .tab-pane.active { display: flex; }
+        .p-field label.p-lbl { display: block; font-size: 0.75rem; font-weight: 700; color: var(--muted); margin-bottom: 7px; }
+        .p-inp { width: 100%; height: 44px; padding: 0 14px; border-radius: 14px; background: rgba(9, 8, 5, 0.62); border: 1px solid var(--border); color: var(--text); font: inherit; font-size: 0.9rem; outline: none; }
+        .p-inp:focus { border-color: var(--border-hi); }
 
-        .avatar-row { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
-        .av-opt { width: 56px; height: 56px; border-radius: 50%; object-fit: cover; border: 2.5px solid transparent; cursor: pointer; transition: transform 0.18s ease, border-color 0.18s ease; }
-        .av-opt:hover { transform: scale(1.08); }
-        .av-opt.selected { border-color: var(--accent-bright); transform: scale(1.1); }
-
-        .field label { display: block; font-size: 0.78rem; font-weight: 600; color: var(--muted); margin-bottom: 6px; }
-        .inp {
+        /* Clean Custom Glass File Uploader */
+        .p-sr-file { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+        .p-file-btn {
             width: 100%;
             height: 44px;
             padding: 0 14px;
-            border-radius: 12px;
-            background: rgba(255, 255, 255, 0.06);
-            border: 1px solid rgba(255, 255, 255, 0.12);
-            color: #fff;
-            font: inherit;
-            font-size: 0.9rem;
-            outline: none;
-        }
-        .inp:focus { border-color: rgba(255, 255, 255, 0.34); }
-        input[type="file"].inp { padding: 9px 12px; color: var(--muted); font-size: 0.82rem; }
-
-        .btn-solid { width: 100%; height: 44px; border-radius: 999px; background: #fff; color: #000; font-size: 0.9rem; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
-        .btn-solid.gold { background: linear-gradient(135deg, #fde047, #f59e0b); }
-        .btn-danger { width: 100%; height: 44px; border-radius: 999px; background: rgba(239, 68, 68, 0.14); border: 1px solid rgba(239, 68, 68, 0.35); color: #fca5a5; font-size: 0.9rem; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
-        .btn-danger:hover { background: var(--err); color: #fff; border-color: var(--err); }
-
-        .toast {
-            position: fixed;
-            top: 74px;
-            right: var(--pad);
-            z-index: 3500;
-            padding: 10px 18px;
-            border-radius: 999px;
-            background: rgba(28, 28, 34, 0.94);
-            backdrop-filter: blur(18px);
-            -webkit-backdrop-filter: blur(18px);
-            border: 1px solid var(--glass-border);
+            border-radius: 14px;
+            background: rgba(255, 212, 59, 0.06);
+            border: 1px dashed var(--border-hi);
+            color: var(--text);
             font-size: 0.82rem;
             font-weight: 600;
-            opacity: 0;
-            transform: translateY(-10px);
-            pointer-events: none;
-            transition: opacity 0.2s ease, transform 0.2s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            cursor: pointer;
+            transition: background 0.18s ease, border-color 0.18s ease;
         }
-        .toast.show { opacity: 1; transform: translateY(0); }
+        .p-file-btn:hover { background: rgba(255, 212, 59, 0.12); border-color: var(--yellow); }
+        .p-file-btn i { color: var(--yellow); }
+        .p-file-btn span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 240px; }
 
-        .bottom-nav, .global-bottom-fade { display: none; }
+        .p-full { width: 100%; }
+        .p-danger { width: 100%; height: 44px; border-radius: 999px; background: rgba(239, 68, 68, 0.14); border: 1px solid rgba(239, 68, 68, 0.36); color: #fca5a5; font-size: 0.88rem; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+        .p-danger:hover { background: #ef4444; color: #fff; border-color: #ef4444; }
+        .p-div { height: 1px; background: var(--border); }
+
+        /* --- RESPONSIVE: TABLET & PIXEL-EXACT MOBILE --- */
+        @media (max-width: 1080px) {
+            .p-shell {
+                grid-template-columns: minmax(0, 1fr);
+                grid-template-areas:
+                    "passport"
+                    "tabs"
+                    "hero"
+                    "content";
+                gap: 18px;
+            }
+            .p-hero-slot.mob-hide { display: none; }
+        }
 
         @media (max-width: 960px) {
-            body { padding-bottom: 92px; }
-            .tv-nav-pill { display: none; }
-            .tv-header { padding: 11px 16px; }
-            .page-shell { padding: 18px 16px 32px; }
-            .profile-hero { flex-direction: column; align-items: center; text-align: center; gap: 20px; padding: 24px 18px; }
-            .hero-left { flex-direction: column; gap: 14px; }
-            .hero-pills { justify-content: center; }
-            .hero-stats { width: 100%; justify-content: space-around; border-left: none; padding-left: 0; padding-top: 18px; border-top: 1px solid rgba(255, 255, 255, 0.1); }
-            .cw-card { flex: 0 0 212px; width: 212px; }
-            .poster-card { flex: 0 0 124px; width: 124px; }
-            .card-del { opacity: 1; }
-            .inp { font-size: 16px; }
+            .p-shell { padding: 6px 16px 32px; gap: 16px; }
 
-            .bottom-nav {
-                display: flex;
-                position: fixed;
-                bottom: 14px;
-                left: 50%;
-                transform: translateX(-50%);
-                width: min(92%, 420px);
-                height: 58px;
-                padding: 0 8px;
-                border-radius: 999px;
-                background: rgba(24, 24, 30, 0.78);
-                backdrop-filter: blur(26px) saturate(190%);
-                -webkit-backdrop-filter: blur(26px) saturate(190%);
-                border: 1px solid rgba(255, 255, 255, 0.16);
-                box-shadow: var(--glass-shine), 0 18px 40px rgba(0, 0, 0, 0.68);
-                z-index: 999;
+            /* Airy Mobile Passport Snapped to 16px Axis */
+            .p-passport {
+                background: none;
+                border: none;
+                box-shadow: none;
+                backdrop-filter: none;
+                -webkit-backdrop-filter: none;
+                padding: 0;
+                gap: 14px;
             }
-            .bottom-nav-item { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; color: rgba(255, 255, 255, 0.56); font-size: 1.08rem; }
-            .bottom-nav-item span { font-size: 0.62rem; font-weight: 600; }
-            .bottom-nav-item.active { color: #fff; }
-            .bottom-nav-item.active i { color: var(--accent-bright); }
-            .global-bottom-fade { display: block; position: fixed; inset-inline: 0; bottom: 0; height: 84px; background: linear-gradient(0deg, rgba(0, 0, 0, 0.94), transparent); pointer-events: none; z-index: 990; }
+            .p-pass-bg, .p-sub-lbl { display: none; }
+            .p-av { width: 56px; height: 56px; border-radius: 18px; font-size: 1.55rem; }
+            .p-name { font-size: 1.28rem; }
+            .p-orb { width: 36px; height: 36px; font-size: 0.84rem; }
+            .p-metric { padding: 10px 6px; background: rgba(255, 212, 59, 0.05); }
+            .p-metric strong { font-size: 1.14rem; }
+
+            /* Pixel-Exact 4-Slot Gliding Tab Bar */
+            .p-tabbar {
+                display: grid;
+                grid-template-columns: repeat(4, minmax(0, 1fr));
+                width: 100%;
+                padding: 4px;
+            }
+            .p-tab { width: 100%; padding: 0 4px; font-size: 0.76rem; height: 38px; }
+            .p-cnt { display: none; }
+
+            /* Mobile Resume Hero */
+            .p-resume-hero { min-height: 210px; border-radius: 24px; padding: 16px; }
+            .p-resume-foot { padding-top: 34px; gap: 12px; }
+            .p-resume-info { flex: 1 1 100%; }
+            .p-resume-title { font-size: 1.32rem; }
+            .p-resume-foot .v-btn { height: 40px; padding: 0 18px; font-size: 0.82rem; width: 100%; }
+
+            /* Zero-Overflow Mobile Queue */
+            .p-q-head { flex-direction: column; align-items: stretch; gap: 10px; }
+            .p-q-top-row { width: 100%; }
+            .p-q-tools { justify-content: space-between; width: 100%; }
+            .p-queue { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+            .p-q-row { padding: 9px 10px 9px 9px; gap: 10px; border-radius: 18px; }
+            .p-q-thumb { width: 90px; border-radius: 12px; }
+            .p-q-name { font-size: 0.85rem; }
+            .p-q-acts { gap: 4px; }
+            .p-q-play { width: 30px; height: 30px; font-size: 0.68rem; }
+            .p-q-del { opacity: 0.82; width: 26px; height: 26px; }
+
+            .p-art-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+            .p-art-card { border-radius: 16px; }
+            .p-art-del { opacity: 1; width: 25px; height: 25px; }
+            .p-inp { font-size: 16px; }
+
+            /* Native Slide-Up Bottom Sheets */
+            .p-modal-bg { align-items: flex-end; padding: 0; }
+            .p-modal-card {
+                width: 100%;
+                max-height: 88dvh;
+                border-radius: 28px 28px 0 0;
+                border-bottom: none;
+                border-inline: none;
+                transform: translateY(36px);
+            }
+            .p-grab { display: block; width: 40px; height: 4px; border-radius: 99px; background: rgba(255, 224, 130, 0.34); margin: 10px auto 0; }
+            .p-mbody { padding: 16px 20px calc(28px + env(safe-area-inset-bottom, 0px)); }
+        }
+
+        @media (max-width: 420px) {
+            .p-art-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .p-q-thumb { width: 82px; }
+            .p-av-row { grid-template-columns: repeat(5, 44px); gap: 8px; }
+            .p-av-opt { width: 44px; height: 44px; }
         }
     </style>
+
+    <script>
+        (function () {
+            const p = localStorage.getItem("dramakan_user_plan") || "";
+            if (p.includes("Premium") || p.includes("Crown")) {
+                document.documentElement.classList.add("premium-ad-free-mode");
+            }
+        })();
+    </script>
+
+    <script src="feedback-popup.js" defer></script>
+    <script src="admin_easter_egg.js" defer></script>
+    <script type="module" src="anykan-notifier.js"></script>
+    <script type="module" src="vybe.js"></script>
 </head>
 <body>
-
-    <div class="ambient-tint" aria-hidden="true"></div>
-
-    <header class="tv-header">
-        <a href="index.html" class="brand">Drama<span>Kan</span></a>
-
-        <nav class="tv-nav-pill" aria-label="Main Navigation">
-            <a href="index.html">Home</a>
-            <a href="category.html?c=binge-worthy-series">TV Shows</a>
-            <a href="category.html?c=blockbuster-movies">Movies</a>
-            <a href="category.html?c=hit-anime">Anime</a>
-            <a href="category.html?c=best-of-asian-dramas">Asian</a>
-            <a href="mylist.html">My List</a>
-        </nav>
-
-        <div class="header-actions">
-            <button type="button" class="icon-orb" id="settingsBtn" title="Settings" aria-label="Account Settings">
-                <i class="fas fa-gear"></i>
-            </button>
-            <button type="button" class="icon-orb" id="globalNotifBtn" title="Notifications" aria-label="Notifications">
-                <i class="fas fa-bell"></i>
-                <span class="notif-badge-dot" id="globalNotifBadge">0</span>
-            </button>
-
-            <div id="globalNotifDropdown" class="notif-dropdown" role="region" aria-label="Notifications">
-                <div class="notif-dropdown-header">
-                    <h3>Notifications</h3>
-                    <button type="button" id="clearNotifsBtn"><i class="fas fa-trash-alt"></i> Clear All</button>
+    <main id="vybe-view" data-page="profile">
+        <div class="p-shell">
+            <!-- MEMBER PASSPORT (TOP-LEFT ON PC, AIRY HEADER ON MOBILE) -->
+            <aside class="p-passport v-glass" aria-label="Account Overview">
+                <div class="p-pass-bg" aria-hidden="true">
+                    <img id="passBackdrop" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="">
                 </div>
-                <div id="globalNotifList" class="notif-dropdown-list"></div>
+
+                <div class="p-pass-head">
+                    <div class="p-user">
+                        <div class="p-av-wrap">
+                            <div class="p-av" id="headerAvatarBox">
+                                <img src="https://api.dicebear.com/7.x/shapes/svg?seed=VybeGold&backgroundColor=1c1911" id="headerAvatar" alt="Profile avatar">
+                            </div>
+                            <button type="button" class="p-av-btn" id="heroEditBtn" aria-label="Edit Profile"><i class="fas fa-pen"></i></button>
+                        </div>
+
+                        <div class="p-id-text">
+                            <h1 class="p-name" id="headerName">Loading...</h1>
+                            <div class="p-vip-row">
+                                <a href="subscription.html" class="p-vip-tag" id="heroVipBtn"><i class="fas fa-crown"></i> Basic</a>
+                                <span class="p-exp" id="vipExpiryText" hidden></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="p-actions">
+                        <button type="button" class="p-orb" id="globalNotifBtn" title="Notifications" aria-label="Notifications">
+                            <i class="fas fa-bell"></i>
+                            <span class="notif-badge-dot" id="globalNotifBadge">0</span>
+                        </button>
+                        <button type="button" class="p-orb" id="settingsBtn" title="Settings" aria-label="Account Settings">
+                            <i class="fas fa-gear"></i>
+                        </button>
+
+                        <div id="globalNotifDropdown" class="notif-dropdown" role="region" aria-label="Notifications">
+                            <div class="notif-dropdown-header">
+                                <h3>Notifications</h3>
+                                <button type="button" id="clearNotifsBtn"><i class="fas fa-trash-alt"></i> Clear All</button>
+                            </div>
+                            <div id="globalNotifList" class="notif-dropdown-list"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="p-metrics" aria-label="Viewing Stats">
+                    <div class="p-metric"><strong id="stat-watching">0</strong><span>Watching</span></div>
+                    <div class="p-metric"><strong id="stat-completed">0</strong><span>Saved</span></div>
+                    <div class="p-metric"><strong id="stat-hours">0h</strong><span>Streamed</span></div>
+                </div>
+
+                <div class="p-profiles-block" id="profileSwitcherRow">
+                    <span class="p-sub-lbl">Switch Profile</span>
+                    <div class="p-bubbles" id="profilesRail" aria-label="Switch Profile"></div>
+                </div>
+            </aside>
+
+            <!-- RESUME NOW HERO SLOT (TOP-RIGHT ON PC, BELOW TABS ON MOBILE) -->
+            <div class="p-hero-slot" id="heroSlot" aria-label="Resume Watching"></div>
+
+            <!-- GLIDING MAIN TAB BAR -->
+            <div class="p-tabs-wrap">
+                <div class="p-tabbar v-glass" id="libraryTabs" role="tablist" aria-label="Library Sections">
+                    <div class="p-tab-glider" id="tabIndicator" aria-hidden="true"></div>
+                    <button type="button" class="p-tab active" role="tab" aria-selected="true" data-lib="history">
+                        <span>Up Next</span><span class="p-cnt" id="cnt-history">0</span>
+                    </button>
+                    <button type="button" class="p-tab" role="tab" aria-selected="false" data-lib="mylist">
+                        <span>Saved</span><span class="p-cnt" id="cnt-mylist">0</span>
+                    </button>
+                    <button type="button" class="p-tab" role="tab" aria-selected="false" data-lib="favorites">
+                        <span>Favs</span><span class="p-cnt" id="cnt-favorites">0</span>
+                    </button>
+                    <button type="button" class="p-tab" role="tab" aria-selected="false" data-lib="requests">
+                        <span>Requests</span><span class="p-cnt" id="cnt-requests">0</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- FULL-WIDTH LIBRARY CONTENT -->
+            <section id="libraryStage" class="p-content" aria-live="polite"></section>
+        </div>
+
+        <!-- ADD VIP SUB-PROFILE SHEET -->
+        <div class="p-modal-bg" id="addProfileModal" role="dialog" aria-modal="true" aria-label="Create VIP Profile">
+            <div class="p-modal-card v-glass">
+                <span class="p-grab" aria-hidden="true"></span>
+                <div class="p-mhead">
+                    <h2>New VIP Profile</h2>
+                    <button type="button" class="p-mx" data-close="addProfileModal" aria-label="Close">&times;</button>
+                </div>
+                <div class="p-mbody">
+                    <div class="p-field">
+                        <label class="p-lbl" for="new-profile-name">Profile Name</label>
+                        <input type="text" id="new-profile-name" class="p-inp" placeholder="e.g., Family, Anime, Guest">
+                    </div>
+                    <div class="p-av-row" id="new-profile-avatar-row">
+                        <img src="https://api.dicebear.com/7.x/shapes/svg?seed=VybeGold&backgroundColor=1c1911" class="p-av-opt selected" alt="Preset 1">
+                        <img src="https://api.dicebear.com/7.x/bottts/svg?seed=Karash" class="p-av-opt" alt="Preset 2">
+                        <img src="https://api.dicebear.com/7.x/pixel-art/svg?seed=Dramakan" class="p-av-opt" alt="Preset 3">
+                        <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Ashish" class="p-av-opt" alt="Preset 4">
+                        <img src="https://api.dicebear.com/7.x/adventurer/svg?seed=Cloud" class="p-av-opt" alt="Preset 5">
+                    </div>
+                    <div class="p-field">
+                        <label class="p-lbl" for="create-custom-avatar-file">Custom Avatar</label>
+                        <label class="p-file-btn" for="create-custom-avatar-file">
+                            <i class="fas fa-cloud-arrow-up"></i>
+                            <span id="create-file-label">Upload custom image</span>
+                        </label>
+                        <input type="file" id="create-custom-avatar-file" class="p-sr-file" accept="image/*">
+                    </div>
+                    <button type="button" class="v-btn v-btn-primary p-full" id="btn-add-new-profile"><i class="fas fa-user-plus"></i> Create Profile</button>
+                </div>
             </div>
         </div>
-    </header>
 
-    <div id="toast" class="toast" role="status" aria-live="polite"></div>
-
-    <main class="page-shell">
-        <!-- ACCOUNT HERO -->
-        <section class="profile-hero" aria-label="Profile Summary">
-            <div class="hero-left">
-                <div class="avatar-wrap">
-                    <img src="https://upload.wikimedia.org/wikipedia/commons/0/0b/Netflix-avatar.png" class="hero-avatar" id="headerAvatar" alt="Profile avatar">
-                    <button type="button" class="avatar-edit" id="heroEditBtn" aria-label="Edit Profile"><i class="fas fa-pen"></i></button>
+        <!-- ACCOUNT SETTINGS SHEET -->
+        <div class="p-modal-bg" id="settingsModal" role="dialog" aria-modal="true" aria-label="Account Settings">
+            <div class="p-modal-card v-glass">
+                <span class="p-grab" aria-hidden="true"></span>
+                <div class="p-mhead">
+                    <h2>Account Settings</h2>
+                    <button type="button" class="p-mx" data-close="settingsModal" aria-label="Close">&times;</button>
                 </div>
-
-                <div class="hero-meta">
-                    <span class="hero-greeting">Welcome back</span>
-                    <h1 class="hero-name" id="headerName">Loading...</h1>
-                    <div class="hero-pills">
-                        <a href="subscription.html" class="pill-btn" id="heroVipBtn"><i class="fas fa-user"></i> Basic Plan</a>
-                        <button type="button" class="pill-btn" id="switchProfileBtn"><i class="fas fa-users"></i> Switch Profile</button>
+                <div class="p-mbody">
+                    <div class="p-seg" id="settingsTabs">
+                        <button type="button" class="p-seg-btn active" data-tab="profile-tab">Profile</button>
+                        <button type="button" class="p-seg-btn" data-tab="security-tab">Security</button>
                     </div>
-                    <span id="vipExpiryText" class="expiry-note"></span>
+
+                    <div id="profile-tab" class="p-pane active">
+                        <img src="https://api.dicebear.com/7.x/shapes/svg?seed=VybeGold&backgroundColor=1c1911" id="edit-avatar-preview" class="p-av-prev" alt="Avatar Preview">
+                        <div class="p-av-row" id="edit-profile-avatar-row">
+                            <img src="https://api.dicebear.com/7.x/shapes/svg?seed=VybeGold&backgroundColor=1c1911" class="p-av-opt" alt="Preset 1">
+                            <img src="https://api.dicebear.com/7.x/bottts/svg?seed=Karash" class="p-av-opt" alt="Preset 2">
+                            <img src="https://api.dicebear.com/7.x/pixel-art/svg?seed=Dramakan" class="p-av-opt" alt="Preset 3">
+                            <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Ashish" class="p-av-opt" alt="Preset 4">
+                            <img src="https://api.dicebear.com/7.x/adventurer/svg?seed=Cloud" class="p-av-opt" alt="Preset 5">
+                        </div>
+                        <div class="p-field">
+                            <label class="p-lbl" for="edit-custom-avatar-file">Custom Avatar</label>
+                            <label class="p-file-btn" for="edit-custom-avatar-file">
+                                <i class="fas fa-cloud-arrow-up"></i>
+                                <span id="edit-file-label">Upload custom image</span>
+                            </label>
+                            <input type="file" id="edit-custom-avatar-file" class="p-sr-file" accept="image/*">
+                        </div>
+                        <div class="p-field">
+                            <label class="p-lbl" for="edit-username">Profile Name</label>
+                            <input type="text" id="edit-username" class="p-inp" placeholder="Display name">
+                        </div>
+                        <button type="button" class="v-btn v-btn-primary p-full" id="btn-save-profile"><i class="fas fa-check"></i> Save Changes</button>
+                    </div>
+
+                    <div id="security-tab" class="p-pane">
+                        <div class="p-field">
+                            <label class="p-lbl" for="edit-password">New Account Password</label>
+                            <input type="password" id="edit-password" class="p-inp" placeholder="Minimum 6 characters">
+                        </div>
+                        <button type="button" class="v-btn v-btn-primary p-full" id="btn-update-password"><i class="fas fa-key"></i> Update Password</button>
+                        <div class="p-div"></div>
+                        <button type="button" class="p-danger" id="logout-btn"><i class="fas fa-arrow-right-from-bracket"></i> Sign Out</button>
+                    </div>
                 </div>
             </div>
-
-            <div class="hero-stats">
-                <div class="stat"><strong id="stat-watching">0</strong><span>Watching</span></div>
-                <div class="stat"><strong id="stat-completed">0</strong><span>My List</span></div>
-                <div class="stat"><strong id="stat-hours">0</strong><span>Hours</span></div>
-            </div>
-        </section>
-
-        <!-- UP NEXT / CONTINUE WATCHING -->
-        <section class="shelf" id="continue-watching-section" aria-label="Continue Watching">
-            <div class="shelf-head">
-                <h2 class="shelf-title">Up Next</h2>
-                <button type="button" class="see-all-pill" data-open-collection="history">See All <i class="fas fa-chevron-right"></i></button>
-            </div>
-            <div class="rail" id="history-container"><div class="empty-msg">Your watch history is empty.</div></div>
-        </section>
-
-        <!-- MY LIST -->
-        <section class="shelf" aria-label="My List">
-            <div class="shelf-head">
-                <h2 class="shelf-title">My List</h2>
-                <button type="button" class="see-all-pill" data-open-collection="mylist">See All <i class="fas fa-chevron-right"></i></button>
-            </div>
-            <div class="rail" id="mylist-container"><div class="empty-msg">Your list is empty.</div></div>
-        </section>
-
-        <!-- FAVORITES -->
-        <section class="shelf" aria-label="Favorites">
-            <div class="shelf-head">
-                <h2 class="shelf-title">Favorites</h2>
-                <button type="button" class="see-all-pill" data-open-collection="favorites">See All <i class="fas fa-chevron-right"></i></button>
-            </div>
-            <div class="rail" id="favorites-container"><div class="empty-msg">No favorites added yet.</div></div>
-        </section>
-
-        <!-- REQUESTED CONTENT -->
-        <section class="shelf" aria-label="Requested Content">
-            <div class="shelf-head">
-                <h2 class="shelf-title">Requested Content</h2>
-                <button type="button" class="see-all-pill" data-open-collection="requests">See All <i class="fas fa-chevron-right"></i></button>
-            </div>
-            <div class="rail" id="requests-container"><div class="empty-msg">You haven't requested any titles yet.</div></div>
-        </section>
+        </div>
     </main>
 
-    <!-- UNIFIED COLLECTION MODAL (HISTORY / MY LIST / FAVORITES / REQUESTS) -->
-    <div class="modal-bg" id="collectionModal" role="dialog" aria-modal="true" aria-labelledby="collectionModalTitle">
-        <div class="modal-card">
-            <div class="modal-head">
-                <h2 id="collectionModalTitle">Collection</h2>
-                <div style="display:flex;align-items:center;gap:10px;">
-                    <button type="button" id="clear-history-btn" style="display:none;font-size:0.78rem;font-weight:700;color:var(--err);">Clear All</button>
-                    <button type="button" class="modal-x" data-close="collectionModal" aria-label="Close">&times;</button>
-                </div>
-            </div>
-            <div class="modal-body" id="collectionModalBody"></div>
-        </div>
-    </div>
-
-    <!-- PROFILES SWITCHER & VIP CREATOR MODAL -->
-    <div class="modal-bg" id="profilesModal" role="dialog" aria-modal="true" aria-label="Switch Profile">
-        <div class="modal-card">
-            <div class="modal-head">
-                <h2>Who's Watching?</h2>
-                <button type="button" class="modal-x" data-close="profilesModal" aria-label="Close">&times;</button>
-            </div>
-            <div class="modal-body">
-                <div class="profiles-grid" id="profilesGrid"></div>
-
-                <div id="vip-profile-creation-zone" style="display:none;margin-top:12px;padding-top:18px;border-top:1px solid rgba(255,255,255,0.08);">
-                    <h3 style="font-size:0.95rem;color:var(--gold);margin-bottom:12px;text-align:center;"><i class="fas fa-crown"></i> Add VIP Sub-Profile</h3>
-                    <div class="field" style="margin-bottom:12px;">
-                        <input type="text" id="new-profile-name" class="inp" placeholder="Profile name">
-                    </div>
-                    <div class="avatar-row" id="new-profile-avatar-row" style="margin-bottom:12px;">
-                        <img src="https://upload.wikimedia.org/wikipedia/commons/0/0b/Netflix-avatar.png" class="av-opt selected" alt="Avatar 1">
-                        <img src="https://api.dicebear.com/7.x/bottts/svg?seed=Karash" class="av-opt" alt="Avatar 2">
-                        <img src="https://api.dicebear.com/7.x/pixel-art/svg?seed=Dramakan" class="av-opt" alt="Avatar 3">
-                        <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Ashish" class="av-opt" alt="Avatar 4">
-                        <img src="https://api.dicebear.com/7.x/adventurer/svg?seed=Cloud" class="av-opt" alt="Avatar 5">
-                    </div>
-                    <div class="field" style="margin-bottom:14px;">
-                        <label for="create-custom-avatar-file">Or upload custom image</label>
-                        <input type="file" id="create-custom-avatar-file" class="inp" accept="image/*">
-                    </div>
-                    <button type="button" class="btn-solid" id="btn-add-new-profile"><i class="fas fa-user-plus"></i> Create Profile</button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- ACCOUNT SETTINGS MODAL -->
-    <div class="modal-bg" id="settingsModal" role="dialog" aria-modal="true" aria-label="Account Settings">
-        <div class="modal-card">
-            <div class="modal-head">
-                <h2>Account Settings</h2>
-                <button type="button" class="modal-x" data-close="settingsModal" aria-label="Close">&times;</button>
-            </div>
-            <div class="modal-body">
-                <div class="seg-tabs" id="settingsTabs">
-                    <button type="button" class="seg-btn active" data-tab="profile-tab">Profile</button>
-                    <button type="button" class="seg-btn" data-tab="security-tab">Security</button>
-                </div>
-
-                <div id="profile-tab" class="tab-pane active">
-                    <img src="https://upload.wikimedia.org/wikipedia/commons/0/0b/Netflix-avatar.png" id="edit-avatar-preview" alt="Preview" style="width:92px;height:92px;border-radius:50%;object-fit:cover;margin:4px auto;border:2px solid var(--accent-bright);">
-                    <div class="avatar-row" id="edit-profile-avatar-row">
-                        <img src="https://upload.wikimedia.org/wikipedia/commons/0/0b/Netflix-avatar.png" class="av-opt" alt="Avatar 1">
-                        <img src="https://api.dicebear.com/7.x/bottts/svg?seed=Karash" class="av-opt" alt="Avatar 2">
-                        <img src="https://api.dicebear.com/7.x/pixel-art/svg?seed=Dramakan" class="av-opt" alt="Avatar 3">
-                        <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Ashish" class="av-opt" alt="Avatar 4">
-                        <img src="https://api.dicebear.com/7.x/adventurer/svg?seed=Cloud" class="av-opt" alt="Avatar 5">
-                    </div>
-                    <div class="field">
-                        <label for="edit-custom-avatar-file">Or upload custom image</label>
-                        <input type="file" id="edit-custom-avatar-file" class="inp" accept="image/*">
-                    </div>
-                    <div class="field">
-                        <label for="edit-username">Profile Name</label>
-                        <input type="text" id="edit-username" class="inp" placeholder="Display name">
-                    </div>
-                    <button type="button" class="btn-solid" id="btn-save-profile"><i class="fas fa-check"></i> Save Changes</button>
-                </div>
-
-                <div id="security-tab" class="tab-pane">
-                    <div class="field">
-                        <label for="edit-password">New Account Password</label>
-                        <input type="password" id="edit-password" class="inp" placeholder="Minimum 6 characters">
-                    </div>
-                    <button type="button" class="btn-solid gold" id="btn-update-password"><i class="fas fa-key"></i> Update Password</button>
-                    <div style="margin-top:12px;padding-top:16px;border-top:1px solid rgba(255,255,255,0.08);">
-                        <button type="button" class="btn-danger" id="logout-btn"><i class="fas fa-arrow-right-from-bracket"></i> Sign Out</button>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- SINGLE CONSISTENT MOBILE BOTTOM BAR -->
-    <nav class="bottom-nav" aria-label="Mobile Navigation">
-        <a href="index.html" class="bottom-nav-item"><i class="fa-solid fa-house"></i><span>Home</span></a>
-        <a href="category.html" class="bottom-nav-item"><i class="fa-solid fa-compass"></i><span>Browse</span></a>
-        <a href="updates.html" class="bottom-nav-item"><i class="fa-solid fa-bell"></i><span>Updates</span></a>
-        <a href="mylist.html" class="bottom-nav-item"><i class="fa-solid fa-bookmark"></i><span>My List</span></a>
-        <a href="profile.html" class="bottom-nav-item active" id="bottomAuthBtn"><i class="fa-solid fa-user"></i><span>Profile</span></a>
-    </nav>
-    <div class="global-bottom-fade" aria-hidden="true"></div>
-
-    <script type="module">
+    <script type="module" data-page-script="profile">
         "use strict";
 
-        import { initializeApp, getApps, getApp } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-app.js";
-        import { getAuth, onAuthStateChanged, signOut, updateProfile, updatePassword } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-auth.js";
-        import { getFirestore, doc, updateDoc, collection, query, where, getDocs, onSnapshot, deleteDoc } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
+        const FALLBACK_AVATAR = "https://api.dicebear.com/7.x/shapes/svg?seed=VybeGold&backgroundColor=1c1911";
+        let cleanups = [];
 
-        const app = getApps().length ? getApp() : initializeApp({
-            apiKey: "AIzaSyB7i67_T7fs87BHIY2Pxs6KRAknhXrowIA",
-            authDomain: "dramakan007.firebaseapp.com",
-            projectId: "dramakan007"
-        });
-        const auth = getAuth(app);
-        const db = getFirestore(app);
-        const PROXY = "https://dramakan-tmdb-proxy.zabaazcreations.workers.dev";
-        const FALLBACK_AVATAR = "https://upload.wikimedia.org/wikipedia/commons/0/0b/Netflix-avatar.png";
+        function unmount() {
+            cleanups.forEach((fn) => { try { fn(); } catch {} });
+            cleanups = [];
+        }
 
-        let userDocRef = null, profiles = [], activeIdx = 0, unsubUser = null, unsubHist = null, unsubReq = null;
-        let state = { history: [], mylist: [], favorites: [], requests: [] };
-        let openCollection = null, editAvatar = FALLBACK_AVATAR, createAvatar = FALLBACK_AVATAR, toastT = null;
+        async function mount(root, Vybe) {
+            unmount();
 
-        const $ = (id) => document.getElementById(id);
-        const toast = (m) => { const el = $("toast"); el.textContent = m; el.classList.add("show"); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove("show"), 2300); };
-        const openModal = (id) => $(id)?.classList.add("active");
-        const closeModal = (id) => { $(id)?.classList.remove("active"); if (id === "collectionModal") openCollection = null; };
-        window.openModal = openModal;
-        window.closeModal = closeModal;
+            const ac = new AbortController();
+            const { signal } = ac;
+            const $ = (id) => root.querySelector(`#${id}`);
+            cleanups.push(() => ac.abort());
 
-        // Compress custom uploaded avatar to 240x240 JPEG Base64 (safe for Firestore)
-        function compressAvatar(file, onDone) {
-            if (!file) return;
-            const r = new FileReader();
-            r.onload = (ev) => {
-                const img = new Image();
-                img.onload = () => {
-                    const max = 240, scale = Math.min(max / img.width, max / img.height, 1);
-                    const c = document.createElement("canvas");
-                    c.width = Math.round(img.width * scale); c.height = Math.round(img.height * scale);
-                    c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
-                    onDone(c.toDataURL("image/jpeg", 0.8));
-                };
-                img.src = ev.target.result;
+            // Exact Gliding Tab Indicator (synced with fonts, transitions & resizes)
+            const tabsEl = $("libraryTabs");
+            const glider = $("tabIndicator");
+            const moveGlider = () => {
+                const act = tabsEl?.querySelector(".p-tab.active");
+                if (!act || !glider) return;
+                glider.style.width = `${act.offsetWidth}px`;
+                glider.style.transform = `translate3d(${act.offsetLeft}px, 0, 0)`;
+                glider.classList.add("ready");
             };
-            r.readAsDataURL(file);
-        }
+            const ro = new ResizeObserver(moveGlider);
+            if (tabsEl) ro.observe(tabsEl);
+            window.addEventListener("resize", moveGlider, { signal });
+            document.fonts?.ready?.then(() => { if (!signal.aborted) moveGlider(); });
+            const glideSyncTimer = setTimeout(() => { if (!signal.aborted) moveGlider(); }, 150);
+            cleanups.push(() => { ro.disconnect(); clearTimeout(glideSyncTimer); });
+            requestAnimationFrame(moveGlider);
 
-        // Render Active Profile UI & Switcher Grid
-        function syncActiveProfileUI() {
-            const prof = profiles[activeIdx] || { name: "User", avatar: FALLBACK_AVATAR, myList: [], favorites: [] };
-            const av = prof.avatar || FALLBACK_AVATAR;
-            $("headerAvatar").src = av;
-            $("headerName").textContent = prof.name || "User";
-            $("edit-username").value = prof.name || "";
-            $("edit-avatar-preview").src = av;
-            editAvatar = av;
+            const { auth, db, au, fs } = await Vybe.getFb();
+            if (signal.aborted) return;
 
-            $("edit-profile-avatar-row").querySelectorAll(".av-opt").forEach((img) => img.classList.toggle("selected", img.src === av));
-            $("edit-custom-avatar-file").value = "";
+            let userDocRef = null, profiles = [], activeIdx = 0, canAddProfiles = false;
+            let state = { history: [], mylist: [], favorites: [], requests: [] };
+            let activeLib = "history", queueFilter = "all", editAvatar = FALLBACK_AVATAR, createAvatar = FALLBACK_AVATAR;
 
-            const grid = $("profilesGrid");
-            const frag = document.createDocumentFragment();
-            profiles.forEach((p, idx) => {
-                const tile = document.createElement("button");
-                tile.type = "button";
-                tile.className = idx === activeIdx ? "prof-tile active" : "prof-tile";
-                tile.dataset.switchIdx = String(idx);
-                tile.innerHTML = `<img src="${p.avatar || FALLBACK_AVATAR}" alt=""><span></span>`;
-                tile.querySelector("span").textContent = p.name || "User";
-                frag.appendChild(tile);
-            });
-            grid.innerHTML = "";
-            grid.appendChild(frag);
+            const isEmoji = (av) => Boolean(av && av.length <= 10 && !av.includes("http") && !av.includes("data:image"));
+            const toWatchUrl = (link, id) => (link ? link.replace(/^watch\.html/i, "vybewatch.html") : `vybewatch.html?id=${encodeURIComponent(id)}`);
+            const openModal = (id) => $(id)?.classList.add("open");
+            const closeModal = (id) => $(id)?.classList.remove("open");
 
-            // Sync lists to localStorage so index/category/watch match active profile
-            state.mylist = prof.myList || [];
-            state.favorites = prof.favorites || [];
-            localStorage.setItem("dramakan_mylist", JSON.stringify(state.mylist));
-            localStorage.setItem("dramakan_mylist_cache", JSON.stringify(state.mylist));
-            localStorage.setItem("dramakan_favorites_cache", JSON.stringify(state.favorites));
+            const relTime = (ts) => {
+                if (!ts) return "Recently";
+                const m = Math.floor((Date.now() - ts) / 60000);
+                if (m < 2) return "Just now";
+                if (m < 60) return `${m}m ago`;
+                const h = Math.floor(m / 60);
+                if (h < 24) return `${h}h ago`;
+                const d = Math.floor(h / 24);
+                return d < 7 ? `${d}d ago` : new Date(ts).toLocaleDateString("en-GB", { day: "numeric", month: "short" });
+            };
 
-            $("stat-completed").textContent = String(state.mylist.length);
-            renderPosterRail("mylist-container", state.mylist, "mylist");
-            renderPosterRail("favorites-container", state.favorites, "favorites");
-            if (openCollection === "mylist" || openCollection === "favorites") renderCollectionModal(openCollection);
-        }
-
-        // Continue Watching (repairs missing TMDB backdrops/flags only when needed)
-        async function renderHistoryRail(arr) {
-            state.history = arr;
-            $("stat-watching").textContent = String(arr.length);
-            $("stat-hours").textContent = String(arr.length ? arr.length * 3 : 0);
-
-            const rail = $("history-container");
-            if (!arr.length) {
-                rail.innerHTML = '<div class="empty-msg">Your watch history is empty.</div>';
-                if (openCollection === "history") renderCollectionModal("history");
-                return;
+            function compressAvatar(file, onDone) {
+                if (!file) return;
+                const r = new FileReader();
+                r.onload = (ev) => {
+                    const img = new Image();
+                    img.onload = () => {
+                        const max = 240, scale = Math.min(max / img.width, max / img.height, 1);
+                        const c = document.createElement("canvas");
+                        c.width = Math.round(img.width * scale);
+                        c.height = Math.round(img.height * scale);
+                        c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+                        onDone(c.toDataURL("image/jpeg", 0.8));
+                    };
+                    img.src = ev.target.result;
+                };
+                r.readAsDataURL(file);
             }
 
-            const topItems = await Promise.all(arr.slice(0, 8).map(async (item) => {
-                if (!item.backdrop_path && item.id) {
-                    try {
-                        const r = await fetch(`${PROXY}/3/search/multi?query=${encodeURIComponent(item.title)}`);
-                        if (r.ok) {
-                            const hit = (await r.json()).results?.[0];
-                            if (hit) {
-                                item.isMovie = hit.media_type === "movie";
-                                if (hit.backdrop_path) item.backdrop_path = hit.backdrop_path;
-                            }
-                        }
-                    } catch {}
-                }
-                return item;
-            }));
-
-            const frag = document.createDocumentFragment();
-            topItems.forEach((it) => {
-                const thumb = it.backdrop_path ? `${PROXY}/image/t/p/w500${it.backdrop_path}` : (it.backdrop || it.img || "default-poster.jpg");
-                const pct = Math.min(Math.max(it.progress || 42, 10), 96);
-                const card = document.createElement("div");
-                card.className = "cw-card";
-                card.dataset.href = it.link || `watch.html?id=${it.id}`;
-                card.innerHTML = `
-                    <div class="cw-thumb">
-                        <img src="${thumb}" alt="" loading="lazy">
-                        <button type="button" class="card-del" data-del-type="history" data-del-id="${it.id || ""}" aria-label="Remove"><i class="fas fa-xmark"></i></button>
-                        <div class="cw-bar"><i style="width:${pct}%"></i></div>
-                    </div>
-                    <div class="c-title"></div>
-                    <div class="c-sub"></div>`;
-                card.querySelector("img").addEventListener("error", (e) => { e.target.src = it.img || "default-poster.jpg"; }, { once: true });
-                card.querySelector(".c-title").textContent = it.title || "Untitled";
-                card.querySelector(".c-sub").textContent = it.isMovie ? "Continue Movie" : `S${it.season || 1} · E${it.episode || 1}`;
-                frag.appendChild(card);
-            });
-            rail.innerHTML = "";
-            rail.appendChild(frag);
-            if (openCollection === "history") renderCollectionModal("history");
-        }
-
-        function renderPosterRail(containerId, items, type) {
-            const rail = $(containerId);
-            if (!items.length) {
-                rail.innerHTML = `<div class="empty-msg">${type === "favorites" ? "No favorites added yet." : "Your list is empty."}</div>`;
-                return;
+            function setPassportBackdrop(item) {
+                const bg = $("passBackdrop");
+                if (!bg || !item) return;
+                const src = item.backdrop_path ? `${Vybe.IMG}/w780${item.backdrop_path}` : item.img;
+                if (!src || bg.dataset.src === src) return;
+                bg.dataset.src = src;
+                bg.onload = () => bg.classList.add("ready");
+                bg.src = src;
             }
-            const frag = document.createDocumentFragment();
-            items.slice(0, 14).forEach((it) => {
-                const card = document.createElement("div");
-                card.className = "poster-card";
-                const d = new Date(it.timestamp || Date.now()).toLocaleDateString("en-GB", { day: "numeric", month: "short" });
-                card.innerHTML = `
-                    <a href="${it.link || `watch.html?id=${it.id}`}">
-                        <div class="poster-wrap"><img src="${it.img || "default-poster.jpg"}" alt="" loading="lazy"></div>
-                        <div class="c-title"></div>
-                        <div class="c-sub">Added ${d}</div>
-                    </a>
-                    <button type="button" class="card-del" data-del-type="${type}" data-del-id="${it.id || it.link}" aria-label="Remove"><i class="fas fa-xmark"></i></button>`;
-                card.querySelector(".c-title").textContent = it.title || "Untitled";
-                card.querySelector("img").addEventListener("error", (e) => { e.target.src = "default-poster.jpg"; }, { once: true });
-                frag.appendChild(card);
-            });
-            rail.innerHTML = "";
-            rail.appendChild(frag);
-        }
 
-        function renderRequestsRail(items) {
-            state.requests = items;
-            const rail = $("requests-container");
-            if (!items.length) {
-                rail.innerHTML = '<div class="empty-msg">You haven\'t requested any titles yet.</div>';
-                return;
-            }
-            const frag = document.createDocumentFragment();
-            items.slice(0, 12).forEach((it) => {
-                const ready = it.status === "Uploaded";
-                const card = document.createElement("div");
-                card.className = "req-card";
-                card.innerHTML = `
-                    <div class="req-ico"><i class="fas fa-cloud-arrow-up"></i></div>
-                    <div style="flex:1;min-width:0;">
-                        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
-                            <div class="c-title" style="margin:0;"></div>
-                            <span class="req-badge ${ready ? "" : "pending"}">${ready ? "UPLOADED" : "PENDING"}</span>
-                        </div>
-                        <div class="c-sub">Requested ${new Date(it.createdAt || Date.now()).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}</div>
-                    </div>`;
-                card.querySelector(".c-title").textContent = it.dramaName || it.animeName || "Requested Title";
-                frag.appendChild(card);
-            });
-            rail.innerHTML = "";
-            rail.appendChild(frag);
-            if (openCollection === "requests") renderCollectionModal("requests");
-        }
+            function renderHeroSlot() {
+                const slot = $("heroSlot");
+                if (!slot) return;
+                slot.classList.toggle("mob-hide", activeLib !== "history");
 
-        // Reusable Collection Modal
-        const COLLECTION_META = {
-            history: { title: "Watch History", empty: "Your watch history is empty." },
-            mylist: { title: "My List", empty: "Your list is empty." },
-            favorites: { title: "Favorites", empty: "No favorites added yet." },
-            requests: { title: "Requested Content", empty: "No requests found." }
-        };
-
-        function renderCollectionModal(kind) {
-            openCollection = kind;
-            const meta = COLLECTION_META[kind];
-            const items = state[kind] || [];
-            $("collectionModalTitle").textContent = meta.title;
-            $("clear-history-btn").style.display = kind === "history" && items.length ? "inline" : "none";
-
-            const body = $("collectionModalBody");
-            if (!items.length) { body.innerHTML = `<div class="empty-msg">${meta.empty}</div>`; return; }
-
-            const frag = document.createDocumentFragment();
-            items.forEach((it) => {
-                const row = document.createElement("div");
-                row.className = "m-row";
-                if (kind === "requests") {
-                    const ready = it.status === "Uploaded";
-                    row.innerHTML = `
-                        <div class="req-ico"><i class="fas fa-cloud-arrow-up"></i></div>
-                        <div class="m-row-info"><div class="c-title" style="margin:0;"></div><div class="c-sub">${new Date(it.createdAt || Date.now()).toLocaleDateString()}</div></div>
-                        <span class="req-badge ${ready ? "" : "pending"}">${ready ? "UPLOADED" : "PENDING"}</span>`;
-                    row.querySelector(".c-title").textContent = it.dramaName || it.animeName || "Title";
-                } else {
-                    const isH = kind === "history";
-                    const src = isH ? (it.backdrop_path ? `${PROXY}/image/t/p/w500${it.backdrop_path}` : (it.img || "default-poster.jpg")) : (it.img || "default-poster.jpg");
-                    row.innerHTML = `
-                        <img class="${isH ? "land" : "port"}" src="${src}" alt="" loading="lazy">
-                        <div class="m-row-info"><div class="c-title" style="margin:0;"></div><div class="c-sub"></div></div>
-                        <div class="m-row-acts">
-                            <button type="button" class="m-act del" data-del-type="${kind}" data-del-id="${it.id || it.link}" aria-label="Remove"><i class="fas fa-trash"></i></button>
-                            <a href="${it.link || `watch.html?id=${it.id}`}" class="m-act play" aria-label="Play"><i class="fas fa-play"></i></a>
+                const heroItem = state.history[0];
+                if (!heroItem) {
+                    slot.innerHTML = `
+                        <div class="p-hero-empty v-glass">
+                            <span class="p-live-tag"><span class="p-live-dot"></span>Ready to Stream</span>
+                            <h2>Pick up right where you left off</h2>
+                            <p>Start watching any film, series, or anime on VYBE and your live resume card will appear right here.</p>
+                            <a href="index.html" class="v-btn v-btn-primary p-hero-cta"><i class="fas fa-compass"></i> Explore VYBE</a>
                         </div>`;
-                    row.querySelector(".c-title").textContent = it.title || "Untitled";
-                    row.querySelector(".c-sub").textContent = isH ? (it.isMovie ? "Movie" : `S${it.season || 1} · E${it.episode || 1}`) : (kind === "favorites" ? "Favorited" : "In My List");
+                    return;
                 }
-                frag.appendChild(row);
-            });
-            body.innerHTML = "";
-            body.appendChild(frag);
-        }
 
-        // Global Removal Handler
-        async function removeCard(type, id) {
-            if (!auth.currentUser || !id) return;
-            if (type === "history") {
-                await deleteDoc(doc(db, "users", auth.currentUser.uid, "history", String(id)));
-                toast("Removed from history");
-            } else if (type === "mylist" || type === "favorites") {
-                const key = type === "mylist" ? "myList" : "favorites";
-                profiles[activeIdx][key] = (profiles[activeIdx][key] || []).filter((i) => String(i.id) !== String(id) && i.link !== id);
-                if (userDocRef) await updateDoc(userDocRef, { profiles });
-                toast(type === "mylist" ? "Removed from My List" : "Removed from Favorites");
+                const hThumb = heroItem.backdrop_path ? `${Vybe.IMG}/w1280${heroItem.backdrop_path}` : (heroItem.backdrop || heroItem.img || "default-poster.jpg");
+                const hPct = Math.min(Math.max(heroItem.progress || 42, 10), 96);
+                const hLabel = heroItem.isMovie ? "Continue Movie" : `Season ${heroItem.season || 1} · Episode ${heroItem.episode || 1}`;
+
+                const hero = document.createElement("article");
+                hero.className = "p-resume-hero";
+                hero.dataset.href = toWatchUrl(heroItem.link, heroItem.id);
+                hero.innerHTML = `
+                    <img class="p-resume-bg" src="${hThumb}" alt="">
+                    <div class="p-resume-top">
+                        <span class="p-live-tag"><span class="p-live-dot"></span>Jump Back In · ${relTime(heroItem.timestamp)}</span>
+                        <button type="button" class="p-x-orb" data-del-type="history" data-del-id="${heroItem.id}" aria-label="Remove"><i class="fas fa-xmark"></i></button>
+                    </div>
+                    <div class="p-resume-foot">
+                        <div class="p-resume-info">
+                            <h2 class="p-resume-title"></h2>
+                            <span class="p-resume-sub">${hLabel}</span>
+                            <div class="p-resume-bar"><i style="width:${hPct}%"></i></div>
+                        </div>
+                        <span class="v-btn v-btn-primary"><i class="fas fa-play"></i> Resume</span>
+                    </div>`;
+                hero.querySelector("img").addEventListener("error", (e) => { e.target.src = heroItem.img || "default-poster.jpg"; }, { once: true });
+                hero.querySelector(".p-resume-title").textContent = heroItem.title || "Untitled";
+
+                slot.innerHTML = "";
+                slot.appendChild(hero);
             }
-        }
-        window.removeCard = removeCard;
 
-        // Real-Time Auth & Firestore Sync
-        onAuthStateChanged(auth, (user) => {
-            if (!user) return window.location.replace("login.html");
-            userDocRef = doc(db, "users", user.uid);
+            function renderEmpty(stage, icon, title, desc) {
+                stage.innerHTML = `<div class="p-empty v-glass"><i class="fas ${icon}"></i><h3>${title}</h3><p>${desc}</p><a href="index.html" class="v-btn v-btn-primary p-empty-btn">Explore VYBE</a></div>`;
+            }
 
-            unsubUser?.();
-            unsubUser = onSnapshot(userDocRef, (snap) => {
-                if (!snap.exists()) return;
-                const d = snap.data(), now = Date.now(), isPrem = d.isPremium && d.premiumExpiry > now;
-                const vipBtn = $("heroVipBtn"), expEl = $("vipExpiryText"), vipZone = $("vip-profile-creation-zone");
+            function renderStage() {
+                renderHeroSlot();
+                const stage = $("libraryStage");
+                stage.innerHTML = "";
 
-                vipBtn.className = "pill-btn";
-                if (isPrem) {
-                    const days = Math.ceil((d.premiumExpiry - now) / 86400000);
-                    expEl.style.display = "block";
-                    expEl.style.color = days <= 7 ? "var(--err)" : "var(--ok)";
-                    expEl.textContent = days <= 7 ? `Expires in ${days} days` : `Active · ${days} days left`;
+                // 1. UP NEXT QUEUE
+                if (activeLib === "history") {
+                    const all = state.history;
+                    if (!all.length) return;
 
-                    if (/Premium|Crown/.test(d.premiumPlan || "")) {
-                        vipBtn.classList.add("vip-gold");
-                        vipBtn.innerHTML = '<i class="fas fa-crown"></i> Premium VIP';
-                        vipZone.style.display = "block";
-                    } else {
-                        vipBtn.classList.add("vip-plus");
-                        vipBtn.innerHTML = '<i class="fas fa-gem"></i> Plus VIP';
-                        vipZone.style.display = "none";
+                    const heroId = all[0].id;
+                    const rest = all.filter((it) => it.id !== heroId && (queueFilter === "all" ? true : queueFilter === "movie" ? it.isMovie : !it.isMovie));
+
+                    const head = document.createElement("div");
+                    head.className = "p-q-head";
+                    head.innerHTML = `
+                        <div class="p-q-top-row">
+                            <h3 class="p-q-title">Up Next Queue</h3>
+                        </div>
+                        <div class="p-q-tools">
+                            <div class="p-q-chips">
+                                <button type="button" class="p-q-chip ${queueFilter === "all" ? "active" : ""}" data-qf="all">All</button>
+                                <button type="button" class="p-q-chip ${queueFilter === "tv" ? "active" : ""}" data-qf="tv">Series</button>
+                                <button type="button" class="p-q-chip ${queueFilter === "movie" ? "active" : ""}" data-qf="movie">Movies</button>
+                            </div>
+                            <button type="button" class="p-q-clear" id="clearHistoryBtn"><i class="fas fa-trash-can"></i> Clear</button>
+                        </div>`;
+                    stage.appendChild(head);
+
+                    if (rest.length) {
+                        const qGrid = document.createElement("div");
+                        qGrid.className = "p-queue";
+                        rest.forEach((it) => {
+                            const thumb = it.backdrop_path ? `${Vybe.IMG}/w500${it.backdrop_path}` : (it.backdrop || it.img || "default-poster.jpg");
+                            const pct = Math.min(Math.max(it.progress || 38, 10), 96);
+                            const row = document.createElement("div");
+                            row.className = "p-q-row";
+                            row.dataset.href = toWatchUrl(it.link, it.id);
+                            row.innerHTML = `
+                                <div class="p-q-thumb">
+                                    <img src="${thumb}" alt="" loading="lazy">
+                                    <div class="p-q-bar"><i style="width:${pct}%"></i></div>
+                                </div>
+                                <div class="p-q-info">
+                                    <div class="p-q-name"></div>
+                                    <div class="p-q-meta">
+                                        <span class="p-ep-badge">${it.isMovie ? "Movie" : `S${it.season || 1} · E${it.episode || 1}`}</span>
+                                        <span>${relTime(it.timestamp)}</span>
+                                    </div>
+                                </div>
+                                <div class="p-q-acts">
+                                    <span class="p-q-play" aria-hidden="true"><i class="fas fa-play"></i></span>
+                                    <button type="button" class="p-q-del" data-del-type="history" data-del-id="${it.id}" aria-label="Remove"><i class="fas fa-xmark"></i></button>
+                                </div>`;
+                            row.querySelector("img").addEventListener("error", (e) => { e.target.src = it.img || "default-poster.jpg"; }, { once: true });
+                            row.querySelector(".p-q-name").textContent = it.title || "Untitled";
+                            qGrid.appendChild(row);
+                        });
+                        stage.appendChild(qGrid);
+                    } else if (all.length > 1) {
+                        stage.insertAdjacentHTML("beforeend", '<p class="p-filter-empty">No titles match this filter.</p>');
                     }
-                } else {
-                    vipBtn.innerHTML = '<i class="fas fa-crown" style="color:var(--gold);"></i> Upgrade to VIP';
-                    expEl.style.display = "none";
-                    vipZone.style.display = "none";
+                    return;
                 }
 
-                profiles = d.profiles?.length ? d.profiles : [{
-                    id: "prof_default",
-                    name: user.displayName || d.username || "User",
-                    avatar: d.avatarUrl || FALLBACK_AVATAR,
-                    myList: d.myList || [],
-                    favorites: d.favorites || []
-                }];
+                // 2. REQUESTS TIMELINE
+                if (activeLib === "requests") {
+                    const items = state.requests;
+                    if (!items.length) return renderEmpty(stage, "fa-cloud-arrow-up", "No requests yet", "Titles you request will appear here with live upload status.");
+                    const list = document.createElement("div");
+                    list.className = "p-req-list";
+                    items.forEach((it) => {
+                        const ready = it.status === "Uploaded";
+                        const row = document.createElement("div");
+                        row.className = "p-req-row v-glass";
+                        row.innerHTML = `
+                            <span class="p-req-dot ${ready ? "" : "pending"}"></span>
+                            <div class="p-req-info">
+                                <div class="p-req-name"></div>
+                                <div class="p-req-date">${new Date(it.createdAt || Date.now()).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}</div>
+                            </div>
+                            <span class="p-req-pill ${ready ? "" : "pending"}">${ready ? "Uploaded" : "Pending"}</span>`;
+                        row.querySelector(".p-req-name").textContent = it.dramaName || it.animeName || "Requested Title";
+                        list.appendChild(row);
+                    });
+                    stage.appendChild(list);
+                    return;
+                }
 
-                const savedId = localStorage.getItem("dramakan_active_profile_id");
-                const idx = profiles.findIndex((p) => p.id === savedId);
-                activeIdx = idx > -1 ? idx : 0;
-                syncActiveProfileUI();
-            });
+                // 3. SAVED & FAVORITES FULL-BLEED ART TILES
+                const items = state[activeLib] || [];
+                if (!items.length) {
+                    return activeLib === "favorites"
+                        ? renderEmpty(stage, "fa-heart", "No Favorites yet", "Keep your all-time favorites one tap away.")
+                        : renderEmpty(stage, "fa-bookmark", "Your Saved list is empty", "Tap + on any movie, drama, or anime to bookmark it here.");
+                }
 
-            unsubHist?.();
-            unsubHist = onSnapshot(collection(db, "users", user.uid, "history"), (snap) => {
-                const map = {};
-                snap.forEach((docItem) => { const h = docItem.data(); if (h?.dramaId) map[String(h.dramaId)] = { ...h, id: String(h.dramaId) }; });
-                localStorage.setItem("dramakan_history", JSON.stringify(map));
-                renderHistoryRail(Object.values(map).filter((x) => x.title).sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0)));
-            });
-
-            unsubReq?.();
-            unsubReq = onSnapshot(query(collection(db, "requests"), where("userId", "==", user.uid)), (snap) => {
-                const arr = [];
-                snap.forEach((r) => arr.push(r.data()));
-                arr.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-                localStorage.setItem("dramakan_requests_cache", JSON.stringify(arr));
-                renderRequestsRail(arr);
-            });
-        });
-
-        // Delegated UI Events
-        $("settingsBtn").addEventListener("click", () => openModal("settingsModal"));
-        $("heroEditBtn").addEventListener("click", () => openModal("settingsModal"));
-        $("switchProfileBtn").addEventListener("click", () => openModal("profilesModal"));
-
-        document.addEventListener("click", (e) => {
-            const openCol = e.target.closest("[data-open-collection]");
-            if (openCol) { renderCollectionModal(openCol.dataset.openCollection); openModal("collectionModal"); return; }
-
-            const del = e.target.closest("[data-del-type]");
-            if (del) { e.preventDefault(); e.stopPropagation(); removeCard(del.dataset.delType, del.dataset.delId); return; }
-
-            const cw = e.target.closest(".cw-card");
-            if (cw?.dataset.href) { window.location.href = cw.dataset.href; return; }
-
-            const sw = e.target.closest("[data-switch-idx]");
-            if (sw) {
-                activeIdx = +sw.dataset.switchIdx;
-                localStorage.setItem("dramakan_active_profile_id", profiles[activeIdx].id);
-                syncActiveProfileUI();
-                closeModal("profilesModal");
-                toast(`Switched to ${profiles[activeIdx].name}`);
-                return;
+                const grid = document.createElement("div");
+                grid.className = "p-art-grid";
+                items.forEach((it) => {
+                    const card = document.createElement("div");
+                    card.className = "p-art-card";
+                    const added = new Date(it.timestamp || Date.now()).toLocaleDateString("en-GB", { day: "numeric", month: "short" });
+                    card.innerHTML = `
+                        <a class="p-art-link" href="${toWatchUrl(it.link, it.id)}">
+                            <img src="${it.img || "default-poster.jpg"}" alt="" loading="lazy">
+                            <div class="p-art-grad">
+                                <div class="p-art-title"></div>
+                                <div class="p-art-sub">Saved ${added}</div>
+                            </div>
+                        </a>
+                        <button type="button" class="p-art-del" data-del-type="${activeLib}" data-del-id="${it.id || it.link}" aria-label="Remove"><i class="fas fa-xmark"></i></button>`;
+                    card.querySelector(".p-art-title").textContent = it.title || "Untitled";
+                    card.querySelector("img").addEventListener("error", (e) => { e.target.src = "default-poster.jpg"; }, { once: true });
+                    grid.appendChild(card);
+                });
+                stage.appendChild(grid);
             }
 
-            const cl = e.target.closest("[data-close]");
-            if (cl) { closeModal(cl.dataset.close); return; }
-            if (e.target.classList.contains("modal-bg")) closeModal(e.target.id);
-        });
+            function syncShellAvatar(av) {
+                const topBtn = document.getElementById("vybeTopAuth");
+                const dockBtn = document.getElementById("vybeDockAuth");
+                const em = isEmoji(av);
+                if (topBtn) {
+                    topBtn.href = "profile.html";
+                    topBtn.classList.add("avatar-only");
+                    topBtn.innerHTML = em ? `<span class="v-av-emoji">${av}</span>` : `<img class="v-av-img" src="${av}" alt="Profile">`;
+                }
+                if (dockBtn) {
+                    dockBtn.href = "profile.html";
+                    dockBtn.innerHTML = em ? `<span class="dock-av">${av}</span><span>You</span>` : `<img class="dock-av" src="${av}" alt="Profile"><span>You</span>`;
+                }
+            }
 
-        document.addEventListener("keydown", (e) => {
-            if (e.key !== "Escape") return;
-            document.querySelectorAll(".modal-bg.active").forEach((m) => closeModal(m.id));
-            $("globalNotifDropdown")?.classList.remove("active");
-        });
+            function syncProfileUI() {
+                const prof = profiles[activeIdx] || { name: "User", avatar: FALLBACK_AVATAR, myList: [], favorites: [] };
+                const av = prof.avatar || FALLBACK_AVATAR;
 
-        // Settings Tabs
-        $("settingsTabs").addEventListener("click", (e) => {
-            const btn = e.target.closest(".seg-btn");
-            if (!btn) return;
-            document.querySelectorAll("#settingsTabs .seg-btn").forEach((b) => b.classList.toggle("active", b === btn));
-            document.querySelectorAll("#settingsModal .tab-pane").forEach((p) => p.classList.toggle("active", p.id === btn.dataset.tab));
-        });
+                $("headerAvatarBox").innerHTML = isEmoji(av) ? av : `<img src="${av}" id="headerAvatar" alt="Profile avatar">`;
+                $("headerName").textContent = prof.name || "User";
+                $("edit-username").value = prof.name || "";
+                $("edit-avatar-preview").src = isEmoji(av) ? FALLBACK_AVATAR : av;
+                editAvatar = av;
 
-        // Avatar Pickers & Uploads
-        $("edit-profile-avatar-row").addEventListener("click", (e) => {
-            const img = e.target.closest(".av-opt");
-            if (!img) return;
-            $("edit-profile-avatar-row").querySelectorAll(".av-opt").forEach((o) => o.classList.toggle("selected", o === img));
-            editAvatar = img.src; $("edit-avatar-preview").src = img.src; $("edit-custom-avatar-file").value = "";
-        });
-        $("new-profile-avatar-row").addEventListener("click", (e) => {
-            const img = e.target.closest(".av-opt");
-            if (!img) return;
-            $("new-profile-avatar-row").querySelectorAll(".av-opt").forEach((o) => o.classList.toggle("selected", o === img));
-            createAvatar = img.src; $("create-custom-avatar-file").value = "";
-        });
-        $("edit-custom-avatar-file").addEventListener("change", (e) => compressAvatar(e.target.files?.[0], (url) => {
-            editAvatar = url; $("edit-avatar-preview").src = url;
-            $("edit-profile-avatar-row").querySelectorAll(".av-opt").forEach((o) => o.classList.remove("selected"));
-        }));
-        $("create-custom-avatar-file").addEventListener("change", (e) => compressAvatar(e.target.files?.[0], (url) => {
-            createAvatar = url;
-            $("new-profile-avatar-row").querySelectorAll(".av-opt").forEach((o) => o.classList.remove("selected"));
-        }));
+                $("edit-profile-avatar-row").querySelectorAll(".p-av-opt").forEach((img) => img.classList.toggle("selected", img.src === av));
+                $("edit-custom-avatar-file").value = "";
+                $("edit-file-label").textContent = "Upload custom image";
+                syncShellAvatar(av);
 
-        // Clear All History
-        $("clear-history-btn").addEventListener("click", async () => {
-            if (!auth.currentUser || !confirm("Clear your entire watch history?")) return;
-            const snap = await getDocs(collection(db, "users", auth.currentUser.uid, "history"));
-            await Promise.all(snap.docs.map((d) => deleteDoc(doc(db, "users", auth.currentUser.uid, "history", d.id))));
-            toast("Watch history cleared");
-        });
+                const showSwitcher = profiles.length > 1 || canAddProfiles;
+                $("profileSwitcherRow").hidden = !showSwitcher;
 
-        // Save Profile
-        $("btn-save-profile").addEventListener("click", async (e) => {
-            const name = $("edit-username").value.trim();
-            if (!name) return toast("Enter a profile name");
-            const btn = e.currentTarget; btn.disabled = true; btn.textContent = "Saving...";
-            try {
-                profiles[activeIdx].name = name;
-                profiles[activeIdx].avatar = editAvatar;
-                if (userDocRef) await updateDoc(userDocRef, { profiles, username: profiles[0].name, avatarUrl: profiles[0].avatar });
-                if (activeIdx === 0) await updateProfile(auth.currentUser, { displayName: name, photoURL: editAvatar });
-                closeModal("settingsModal");
-                toast("Profile updated");
-            } catch (err) { toast(err.message || "Update failed"); }
-            finally { btn.disabled = false; btn.innerHTML = '<i class="fas fa-check"></i> Save Changes'; }
-        });
+                if (showSwitcher) {
+                    const rail = $("profilesRail");
+                    const frag = document.createDocumentFragment();
+                    profiles.forEach((p, idx) => {
+                        const b = document.createElement("button");
+                        b.type = "button";
+                        b.className = idx === activeIdx ? "p-bubble active" : "p-bubble";
+                        b.dataset.switchIdx = String(idx);
+                        const pAv = p.avatar || FALLBACK_AVATAR;
+                        b.innerHTML = `<div class="p-bubble-ring">${isEmoji(pAv) ? `<div class="p-bubble-av">${pAv}</div>` : `<img class="p-bubble-av" src="${pAv}" alt="">`}</div><span></span>`;
+                        b.querySelector("span").textContent = p.name || "User";
+                        frag.appendChild(b);
+                    });
+                    if (canAddProfiles) {
+                        const add = document.createElement("button");
+                        add.type = "button";
+                        add.className = "p-bubble";
+                        add.id = "openAddProfileBtn";
+                        add.innerHTML = '<div class="p-bubble-ring add-ring"><i class="fas fa-plus"></i></div><span>Add</span>';
+                        frag.appendChild(add);
+                    }
+                    rail.innerHTML = "";
+                    rail.appendChild(frag);
+                }
 
-        // Update Password
-        $("btn-update-password").addEventListener("click", async (e) => {
-            const pw = $("edit-password").value.trim();
-            if (pw.length < 6) return toast("Password must be at least 6 characters");
-            const btn = e.currentTarget; btn.disabled = true; btn.textContent = "Updating...";
-            try {
-                await updatePassword(auth.currentUser, pw);
-                $("edit-password").value = "";
-                closeModal("settingsModal");
-                toast("Password updated securely");
-            } catch (err) {
-                toast(err.code === "auth/requires-recent-login" ? "Please sign out and sign in again to change password" : (err.message || "Failed to update password"));
-            } finally { btn.disabled = false; btn.innerHTML = '<i class="fas fa-key"></i> Update Password'; }
-        });
+                state.mylist = prof.myList || [];
+                state.favorites = prof.favorites || [];
+                localStorage.setItem("dramakan_mylist", JSON.stringify(state.mylist));
+                localStorage.setItem("dramakan_mylist_cache", JSON.stringify(state.mylist));
+                localStorage.setItem("dramakan_favorites_cache", JSON.stringify(state.favorites));
 
-        // Create VIP Sub-Profile
-        $("btn-add-new-profile").addEventListener("click", async (e) => {
-            const name = $("new-profile-name").value.trim();
-            if (!name) return toast("Enter a name for the new profile");
-            const btn = e.currentTarget; btn.disabled = true; btn.textContent = "Creating...";
-            try {
-                profiles.push({ id: `prof_${Date.now()}`, name, avatar: createAvatar, myList: [], favorites: [] });
-                if (userDocRef) await updateDoc(userDocRef, { profiles });
-                $("new-profile-name").value = ""; $("create-custom-avatar-file").value = "";
-                toast(`Profile "${name}" created`);
-            } catch (err) { toast(err.message || "Could not create profile"); }
-            finally { btn.disabled = false; btn.innerHTML = '<i class="fas fa-user-plus"></i> Create Profile'; }
-        });
+                $("stat-completed").textContent = String(state.mylist.length);
+                $("cnt-mylist").textContent = String(state.mylist.length);
+                $("cnt-favorites").textContent = String(state.favorites.length);
+                if (!state.history.length && state.mylist[0]) setPassportBackdrop(state.mylist[0]);
+                if (activeLib === "mylist" || activeLib === "favorites") renderStage();
+                requestAnimationFrame(moveGlider);
+            }
 
-        // Sign Out
-        $("logout-btn").addEventListener("click", () => signOut(auth).then(() => window.location.replace("login.html")));
+            async function syncHistory(arr) {
+                $("stat-watching").textContent = String(arr.length);
+                $("stat-hours").textContent = `${arr.length ? arr.length * 3 : 0}h`;
+                $("cnt-history").textContent = String(arr.length);
+
+                const repaired = await Promise.all(arr.slice(0, 12).map(async (item) => {
+                    if (!item.backdrop_path && item.id) {
+                        try {
+                            const r = await fetch(`${Vybe.API}/search/multi?query=${encodeURIComponent(item.title)}`, { signal });
+                            if (r.ok) {
+                                const hit = (await r.json()).results?.[0];
+                                if (hit) {
+                                    item.isMovie = hit.media_type === "movie";
+                                    if (hit.backdrop_path) item.backdrop_path = hit.backdrop_path;
+                                }
+                            }
+                        } catch {}
+                    }
+                    return item;
+                }));
+                if (signal.aborted) return;
+
+                state.history = [...repaired, ...arr.slice(12)];
+                if (state.history[0]) setPassportBackdrop(state.history[0]);
+                renderStage();
+                requestAnimationFrame(moveGlider);
+            }
+
+            async function removeItem(type, id) {
+                if (!auth.currentUser || !id) return;
+                if (type === "history") {
+                    await fs.deleteDoc(fs.doc(db, "users", auth.currentUser.uid, "history", String(id)));
+                    Vybe.toast("Removed from Up Next");
+                } else if (type === "mylist" || type === "favorites") {
+                    const key = type === "mylist" ? "myList" : "favorites";
+                    profiles[activeIdx][key] = (profiles[activeIdx][key] || []).filter((i) => String(i.id) !== String(id) && i.link !== id);
+                    if (userDocRef) await fs.updateDoc(userDocRef, { profiles });
+                    Vybe.toast(type === "mylist" ? "Removed from Saved" : "Removed from Favorites");
+                }
+            }
+
+            // Real-Time Auth & Firestore Listeners
+            let unsubUser = null, unsubHist = null, unsubReq = null;
+            const unsubAuth = au.onAuthStateChanged(auth, (user) => {
+                if (signal.aborted) return;
+                if (!user) return Vybe.navigate("login.html");
+                userDocRef = fs.doc(db, "users", user.uid);
+
+                unsubUser?.();
+                unsubUser = fs.onSnapshot(userDocRef, (snap) => {
+                    if (!snap.exists()) return;
+                    const d = snap.data(), now = Date.now(), isPrem = d.isPremium && d.premiumExpiry > now;
+                    const vipBtn = $("heroVipBtn"), expEl = $("vipExpiryText");
+
+                    vipBtn.className = "p-vip-tag";
+                    if (isPrem) {
+                        const days = Math.ceil((d.premiumExpiry - now) / 86400000);
+                        expEl.hidden = false;
+                        expEl.classList.toggle("warn", days <= 7);
+                        expEl.textContent = `${days}d left`;
+
+                        if (/Premium|Crown/.test(d.premiumPlan || "")) {
+                            vipBtn.classList.add("gold");
+                            vipBtn.innerHTML = '<i class="fas fa-crown"></i> Premium VIP';
+                            canAddProfiles = true;
+                        } else {
+                            vipBtn.classList.add("plus");
+                            vipBtn.innerHTML = '<i class="fas fa-gem"></i> Plus VIP';
+                            canAddProfiles = false;
+                        }
+                    } else {
+                        vipBtn.innerHTML = '<i class="fas fa-crown"></i> Upgrade VIP';
+                        expEl.hidden = true;
+                        canAddProfiles = false;
+                    }
+
+                    profiles = d.profiles?.length ? d.profiles : [{
+                        id: "prof_default",
+                        name: user.displayName || d.username || "User",
+                        avatar: d.avatarUrl || FALLBACK_AVATAR,
+                        myList: d.myList || [],
+                        favorites: d.favorites || []
+                    }];
+
+                    const savedId = localStorage.getItem("dramakan_active_profile_id");
+                    const idx = profiles.findIndex((p) => p.id === savedId);
+                    activeIdx = idx > -1 ? idx : 0;
+                    syncProfileUI();
+                });
+
+                unsubHist?.();
+                unsubHist = fs.onSnapshot(fs.collection(db, "users", user.uid, "history"), (snap) => {
+                    const map = {};
+                    snap.forEach((docItem) => { const h = docItem.data(); if (h?.dramaId) map[String(h.dramaId)] = { ...h, id: String(h.dramaId) }; });
+                    localStorage.setItem("dramakan_history", JSON.stringify(map));
+                    syncHistory(Object.values(map).filter((x) => x.title).sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0)));
+                });
+
+                unsubReq?.();
+                unsubReq = fs.onSnapshot(fs.query(fs.collection(db, "requests"), fs.where("userId", "==", user.uid)), (snap) => {
+                    const arr = [];
+                    snap.forEach((r) => arr.push(r.data()));
+                    arr.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+                    localStorage.setItem("dramakan_requests_cache", JSON.stringify(arr));
+                    state.requests = arr;
+                    $("cnt-requests").textContent = String(arr.length);
+                    if (activeLib === "requests") renderStage();
+                    requestAnimationFrame(moveGlider);
+                });
+            });
+            cleanups.push(() => { unsubAuth?.(); unsubUser?.(); unsubHist?.(); unsubReq?.(); });
+
+            // Delegated Events
+            $("settingsBtn").addEventListener("click", () => openModal("settingsModal"), { signal });
+            $("heroEditBtn").addEventListener("click", () => openModal("settingsModal"), { signal });
+
+            tabsEl.addEventListener("click", (e) => {
+                const btn = e.target.closest(".p-tab");
+                if (!btn || btn.dataset.lib === activeLib) return;
+                activeLib = btn.dataset.lib;
+                tabsEl.querySelectorAll(".p-tab").forEach((b) => {
+                    const on = b === btn;
+                    b.classList.toggle("active", on);
+                    b.setAttribute("aria-selected", String(on));
+                });
+                moveGlider();
+                renderStage();
+            }, { signal });
+
+            root.addEventListener("click", async (e) => {
+                if (e.target.closest("#openAddProfileBtn")) { openModal("addProfileModal"); return; }
+
+                const qf = e.target.closest("[data-qf]");
+                if (qf) { queueFilter = qf.dataset.qf; renderStage(); return; }
+
+                if (e.target.closest("#clearHistoryBtn")) {
+                    if (!auth.currentUser || !confirm("Clear your entire watch history?")) return;
+                    const snap = await fs.getDocs(fs.collection(db, "users", auth.currentUser.uid, "history"));
+                    await Promise.all(snap.docs.map((d) => fs.deleteDoc(fs.doc(db, "users", auth.currentUser.uid, "history", d.id))));
+                    Vybe.toast("Watch history cleared");
+                    return;
+                }
+
+                const sw = e.target.closest("[data-switch-idx]");
+                if (sw) {
+                    activeIdx = +sw.dataset.switchIdx;
+                    localStorage.setItem("dramakan_active_profile_id", profiles[activeIdx].id);
+                    syncProfileUI();
+                    Vybe.toast(`Switched to ${profiles[activeIdx].name}`);
+                    return;
+                }
+
+                const del = e.target.closest("[data-del-type]");
+                if (del) { e.preventDefault(); e.stopPropagation(); removeItem(del.dataset.delType, del.dataset.delId); return; }
+
+                const go = e.target.closest("[data-href]");
+                if (go?.dataset.href) { Vybe.navigate(go.dataset.href); return; }
+
+                const cl = e.target.closest("[data-close]");
+                if (cl) { closeModal(cl.dataset.close); return; }
+                if (e.target.classList.contains("p-modal-bg")) closeModal(e.target.id);
+            }, { signal });
+
+            document.addEventListener("keydown", (e) => {
+                if (e.key !== "Escape") return;
+                root.querySelectorAll(".p-modal-bg.open").forEach((m) => closeModal(m.id));
+                $("globalNotifDropdown")?.classList.remove("active");
+            }, { signal });
+
+            // Settings Tabs & Avatar Pickers
+            $("settingsTabs").addEventListener("click", (e) => {
+                const btn = e.target.closest(".p-seg-btn");
+                if (!btn) return;
+                root.querySelectorAll("#settingsTabs .p-seg-btn").forEach((b) => b.classList.toggle("active", b === btn));
+                root.querySelectorAll("#settingsModal .p-pane").forEach((p) => p.classList.toggle("active", p.id === btn.dataset.tab));
+            }, { signal });
+
+            $("edit-profile-avatar-row").addEventListener("click", (e) => {
+                const img = e.target.closest(".p-av-opt");
+                if (!img) return;
+                root.querySelectorAll("#edit-profile-avatar-row .p-av-opt").forEach((o) => o.classList.toggle("selected", o === img));
+                editAvatar = img.src;
+                $("edit-avatar-preview").src = img.src;
+                $("edit-custom-avatar-file").value = "";
+                $("edit-file-label").textContent = "Upload custom image";
+            }, { signal });
+
+            $("new-profile-avatar-row").addEventListener("click", (e) => {
+                const img = e.target.closest(".p-av-opt");
+                if (!img) return;
+                root.querySelectorAll("#new-profile-avatar-row .p-av-opt").forEach((o) => o.classList.toggle("selected", o === img));
+                createAvatar = img.src;
+                $("create-custom-avatar-file").value = "";
+                $("create-file-label").textContent = "Upload custom image";
+            }, { signal });
+
+            $("edit-custom-avatar-file").addEventListener("change", (e) => {
+                const f = e.target.files?.[0];
+                if (!f) return;
+                $("edit-file-label").textContent = f.name;
+                compressAvatar(f, (url) => {
+                    editAvatar = url;
+                    $("edit-avatar-preview").src = url;
+                    root.querySelectorAll("#edit-profile-avatar-row .p-av-opt").forEach((o) => o.classList.remove("selected"));
+                });
+            }, { signal });
+
+            $("create-custom-avatar-file").addEventListener("change", (e) => {
+                const f = e.target.files?.[0];
+                if (!f) return;
+                $("create-file-label").textContent = f.name;
+                compressAvatar(f, (url) => {
+                    createAvatar = url;
+                    root.querySelectorAll("#new-profile-avatar-row .p-av-opt").forEach((o) => o.classList.remove("selected"));
+                });
+            }, { signal });
+
+            // Account Saves
+            $("btn-save-profile").addEventListener("click", async (e) => {
+                const name = $("edit-username").value.trim();
+                if (!name) return Vybe.toast("Enter a profile name");
+                const btn = e.currentTarget; btn.disabled = true; btn.textContent = "Saving...";
+                try {
+                    profiles[activeIdx].name = name;
+                    profiles[activeIdx].avatar = editAvatar;
+                    if (userDocRef) await fs.updateDoc(userDocRef, { profiles, username: profiles[0].name, avatarUrl: profiles[0].avatar });
+                    if (activeIdx === 0) await au.updateProfile(auth.currentUser, { displayName: name, photoURL: editAvatar });
+                    closeModal("settingsModal");
+                    Vybe.toast("Profile updated");
+                } catch (err) { Vybe.toast(err.message || "Update failed"); }
+                finally { btn.disabled = false; btn.innerHTML = '<i class="fas fa-check"></i> Save Changes'; }
+            }, { signal });
+
+            $("btn-update-password").addEventListener("click", async (e) => {
+                const pw = $("edit-password").value.trim();
+                if (pw.length < 6) return Vybe.toast("Password must be at least 6 characters");
+                const btn = e.currentTarget; btn.disabled = true; btn.textContent = "Updating...";
+                try {
+                    await au.updatePassword(auth.currentUser, pw);
+                    $("edit-password").value = "";
+                    closeModal("settingsModal");
+                    Vybe.toast("Password updated securely");
+                } catch (err) {
+                    Vybe.toast(err.code === "auth/requires-recent-login" ? "Sign out and sign in again to change password" : (err.message || "Failed to update password"));
+                } finally { btn.disabled = false; btn.innerHTML = '<i class="fas fa-key"></i> Update Password'; }
+            }, { signal });
+
+            $("btn-add-new-profile").addEventListener("click", async (e) => {
+                const name = $("new-profile-name").value.trim();
+                if (!name) return Vybe.toast("Enter a name for the new profile");
+                const btn = e.currentTarget; btn.disabled = true; btn.textContent = "Creating...";
+                try {
+                    profiles.push({ id: `prof_${Date.now()}`, name, avatar: createAvatar, myList: [], favorites: [] });
+                    if (userDocRef) await fs.updateDoc(userDocRef, { profiles });
+                    $("new-profile-name").value = "";
+                    $("create-custom-avatar-file").value = "";
+                    $("create-file-label").textContent = "Upload custom image";
+                    closeModal("addProfileModal");
+                    Vybe.toast(`Profile "${name}" created`);
+                } catch (err) { Vybe.toast(err.message || "Could not create profile"); }
+                finally { btn.disabled = false; btn.innerHTML = '<i class="fas fa-user-plus"></i> Create Profile'; }
+            }, { signal });
+
+            $("logout-btn").addEventListener("click", () => au.signOut(auth).then(() => Vybe.navigate("login.html")), { signal });
+        }
+
+        (window.__VYBE_Q__ ||= []).push(["profile", { mount, unmount }]);
+        window.Vybe?.boot?.("profile");
     </script>
 </body>
 </html>

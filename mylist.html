@@ -3,11 +3,12 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <title>My List — Dramakan</title>
-    <meta name="description" content="Manage your saved movies, TV shows, anime, and Asian dramas on Dramakan.">
-    <meta name="theme-color" content="#000000">
+    <title>Saved — VYBE</title>
+    <meta name="description" content="Manage your saved movies, series, anime, and favorites on VYBE.">
+    <meta name="theme-color" content="#090805">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="VYBE">
 
     <link rel="icon" href="/favicon.ico" sizes="any">
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon.png">
@@ -16,603 +17,900 @@
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
 
-    <script src="feedback-popup.js" defer></script>
-    <script type="module" src="global-login-popup.js" defer></script>
+    <link rel="stylesheet" href="vybe.css">
 
-    <style>
-        :root {
-            --bg: #000000;
-            --surface: #121216;
-            --surface-2: #1c1c22;
-            --accent: #a855f7;
-            --accent-bright: #c084fc;
-            --text: #f5f5f7;
-            --muted: #8e8e93;
-            --err: #ef4444;
-            --glass: rgba(28, 28, 34, 0.64);
-            --glass-border: rgba(255, 255, 255, 0.14);
-            --glass-shine: inset 0 1px 0 rgba(255, 255, 255, 0.22);
-            --ease: cubic-bezier(0.22, 1, 0.36, 1);
-            --pad: clamp(16px, 3.6vw, 48px);
-        }
-
-        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-        html, body {
-            background: var(--bg);
-            color: var(--text);
-            font-family: -apple-system, BlinkMacSystemFont, 'Plus Jakarta Sans', sans-serif;
+    <style data-page-style="mylist">
+        #vybe-view[data-page="mylist"] {
+            width: 100%;
+            max-width: 100%;
             overflow-x: clip;
-            min-height: 100dvh;
-            -webkit-font-smoothing: antialiased;
-        }
-        a { color: inherit; text-decoration: none; }
-        button { font: inherit; color: inherit; background: none; border: none; cursor: pointer; }
-        img { display: block; }
-
-        .ambient-tint {
-            position: fixed;
-            inset: 0 0 auto 0;
-            height: 44vh;
-            z-index: -1;
-            pointer-events: none;
-            background:
-                radial-gradient(ellipse 65% 80% at 20% 0%, rgba(168, 85, 247, 0.16), transparent 70%),
-                radial-gradient(ellipse 55% 70% at 84% 0%, rgba(56, 189, 248, 0.08), transparent 70%);
         }
 
-        /* --- APPLE TV TOP BAR --- */
-        .tv-header {
-            position: sticky;
-            top: 0;
-            z-index: 1000;
+        .m-wrap {
+            width: 100%;
+            max-width: 1680px;
+            min-width: 0;
+            margin: 0;
+            padding: 10px var(--pad) 48px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            overflow-x: clip;
+        }
+
+        /* --- VAULT SHOWCASE HERO + FANNED POSTER DECK --- */
+        .m-hero {
+            position: relative;
+            width: 100%;
+            min-height: clamp(210px, 28dvh, 276px);
+            border-radius: 30px;
+            padding: clamp(20px, 2.8vw, 32px);
+            overflow: hidden;
+            background: var(--s1);
+            border: 1px solid var(--border-hi);
+            box-shadow: var(--shine), 0 26px 56px -18px rgba(0, 0, 0, 0.85);
             display: flex;
             align-items: center;
             justify-content: space-between;
-            gap: 16px;
-            padding: 12px var(--pad);
-            background: rgba(10, 10, 14, 0.74);
-            backdrop-filter: blur(24px) saturate(180%);
-            -webkit-backdrop-filter: blur(24px) saturate(180%);
-            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            gap: 28px;
+            isolation: isolate;
         }
-        .brand { font-size: 1.36rem; font-weight: 800; letter-spacing: -0.04em; white-space: nowrap; }
-        .brand span { color: var(--accent-bright); }
+        .m-hero-bg {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: center 24%;
+            opacity: 0;
+            filter: blur(36px) saturate(145%);
+            transform: scale(1.16);
+            z-index: -2;
+            transition: opacity 0.55s ease;
+        }
+        .m-hero-bg.ready { opacity: 0.28; }
+        .m-hero::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            z-index: -1;
+            background:
+                radial-gradient(58% 95% at 0% 0%, rgba(255, 212, 59, 0.16), transparent 65%),
+                linear-gradient(90deg, rgba(9, 8, 5, 0.92) 0%, rgba(9, 8, 5, 0.66) 56%, rgba(9, 8, 5, 0.36) 100%);
+        }
 
-        .tv-nav-pill {
+        .m-hero-main {
+            flex: 1 1 0;
+            min-width: 0;
             display: flex;
-            align-items: center;
-            gap: 2px;
-            padding: 4px;
-            border-radius: 999px;
-            background: var(--glass);
-            border: 1px solid var(--glass-border);
-            box-shadow: var(--glass-shine);
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 10px;
         }
-        .tv-nav-pill a {
-            padding: 6px 14px;
+        .m-kicker-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+        .m-kicker {
+            padding: 5px 11px;
             border-radius: 999px;
-            font-size: 0.83rem;
-            font-weight: 600;
-            color: rgba(245, 245, 247, 0.72);
-            transition: background 0.2s ease, color 0.2s ease;
-            white-space: nowrap;
-        }
-        .tv-nav-pill a:hover { color: #fff; background: rgba(255, 255, 255, 0.09); }
-        .tv-nav-pill a.active { background: #fff; color: #000; }
-
-        .header-right { display: flex; align-items: center; gap: 10px; }
-        .auth-pill {
-            height: 36px;
-            padding: 0 15px;
-            border-radius: 999px;
-            background: #fff;
-            color: #000;
-            font-size: 0.82rem;
-            font-weight: 700;
+            background: rgba(17, 14, 5, 0.72);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid var(--border-hi);
+            color: var(--yellow);
+            font-size: 0.68rem;
+            font-weight: 800;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
             display: inline-flex;
-            align-items: center;
-            gap: 7px;
-            white-space: nowrap;
-        }
-        .auth-pill.avatar-only { padding: 0; background: none; }
-
-        .mobile-browse-pill {
-            display: none;
-            height: 34px;
-            padding: 0 13px;
-            border-radius: 999px;
-            background: var(--glass);
-            border: 1px solid var(--glass-border);
-            box-shadow: var(--glass-shine);
-            font-size: 0.78rem;
-            font-weight: 600;
             align-items: center;
             gap: 6px;
         }
-
-        /* --- PAGE SHELL & HEADER --- */
-        .page-shell { max-width: 1440px; margin: 0 auto; padding: 28px var(--pad) 54px; }
-
-        .list-hero {
-            display: flex;
-            flex-wrap: wrap;
-            align-items: flex-end;
-            justify-content: space-between;
-            gap: 18px;
-            margin-bottom: 24px;
+        .m-sync-pill {
+            padding: 5px 10px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border);
+            color: var(--muted);
+            font-size: 0.68rem;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
         }
-        .list-title { font-size: clamp(1.75rem, 3.6vw, 2.65rem); font-weight: 800; letter-spacing: -0.03em; line-height: 1.08; }
-        .list-sub { margin-top: 6px; font-size: 0.88rem; color: var(--muted); font-weight: 500; }
+        .m-sync-pill.cloud { color: #34d399; border-color: rgba(52, 211, 153, 0.32); background: rgba(52, 211, 153, 0.1); }
+        .m-sync-dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
 
-        .controls-bar {
+        .m-title {
+            font-size: clamp(1.75rem, 3.4vw, 2.75rem);
+            font-weight: 800;
+            letter-spacing: -0.035em;
+            line-height: 1.04;
+        }
+        .m-sub {
+            font-size: 0.88rem;
+            color: rgba(250, 246, 235, 0.72);
+            font-weight: 500;
+        }
+        .m-hero-acts { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 4px; }
+        .m-hero-acts .v-btn { height: 42px; padding: 0 20px; font-size: 0.84rem; }
+        .m-hero-acts .v-btn[hidden] { display: none; }
+
+        /* Fanned 3-Poster Glass Deck (Desktop / Wide Tablet) */
+        .m-fan {
+            position: relative;
+            width: 240px;
+            height: 168px;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .m-fan[hidden] { display: none; }
+        .m-fan-card {
+            position: absolute;
+            width: 106px;
+            aspect-ratio: 2 / 3;
+            border-radius: 16px;
+            overflow: hidden;
+            background: var(--s2);
+            border: 1.5px solid var(--border-hi);
+            box-shadow: 0 18px 36px rgba(0, 0, 0, 0.78);
+            transition: transform 0.34s var(--spring), border-color 0.2s ease;
+        }
+        .m-fan-card img { width: 100%; height: 100%; object-fit: cover; }
+        .m-fan-card:nth-child(1) { transform: translateX(-54px) translateY(8px) rotate(-10deg) scale(0.92); z-index: 1; }
+        .m-fan-card:nth-child(2) { transform: translateY(-2px) rotate(0deg) scale(1); z-index: 3; border-color: var(--yellow); }
+        .m-fan-card:nth-child(3) { transform: translateX(54px) translateY(10px) rotate(10deg) scale(0.92); z-index: 2; }
+        .m-fan:hover .m-fan-card:nth-child(1) { transform: translateX(-68px) translateY(4px) rotate(-13deg) scale(0.94); }
+        .m-fan:hover .m-fan-card:nth-child(2) { transform: translateY(-10px) scale(1.04); }
+        .m-fan:hover .m-fan-card:nth-child(3) { transform: translateX(68px) translateY(6px) rotate(13deg) scale(0.94); }
+
+        /* --- COMMAND & FILTER STRIP --- */
+        .m-bar {
+            width: 100%;
+            min-width: 0;
             display: flex;
             flex-wrap: wrap;
             align-items: center;
             justify-content: space-between;
             gap: 12px;
-            margin-bottom: 24px;
         }
-        .controls-left, .controls-right { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+        .m-bar-left, .m-bar-right {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            min-width: 0;
+            flex-wrap: wrap;
+        }
 
-        .segmented {
+        /* Gliding Collection Switcher */
+        .m-tabs {
+            position: relative;
+            display: inline-grid;
+            grid-template-columns: repeat(2, auto);
+            padding: 4px;
+            border-radius: 999px;
+            isolation: isolate;
+        }
+        .m-glider {
+            position: absolute;
+            top: 4px;
+            left: 0;
+            height: calc(100% - 8px);
+            border-radius: 999px;
+            background: var(--vybe-grad);
+            box-shadow: 0 6px 18px -4px rgba(255, 196, 12, 0.48);
+            z-index: 0;
+            pointer-events: none;
+            opacity: 0;
+            transition: transform 0.34s var(--spring), width 0.34s var(--spring), opacity 0.2s ease;
+            will-change: transform, width;
+        }
+        .m-glider.ready { opacity: 1; }
+        .m-tab {
+            position: relative;
+            z-index: 1;
+            min-width: 0;
+            height: 38px;
+            padding: 0 18px;
+            border-radius: 999px;
+            font-size: 0.83rem;
+            font-weight: 700;
+            color: rgba(250, 246, 235, 0.64);
             display: inline-flex;
-            padding: 3px;
-            border-radius: 999px;
-            background: rgba(255, 255, 255, 0.08);
-            border: 1px solid rgba(255, 255, 255, 0.09);
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            white-space: nowrap;
+            -webkit-tap-highlight-color: transparent;
+            transition: color 0.2s ease;
         }
-        .seg-btn {
-            padding: 7px 16px;
-            border-radius: 999px;
-            font-size: 0.82rem;
-            font-weight: 600;
-            color: rgba(245, 245, 247, 0.72);
-            transition: background 0.18s ease, color 0.18s ease;
-        }
-        .seg-btn.active { background: #fff; color: #000; }
+        .m-tab:hover { color: var(--text); }
+        .m-tab.active { color: var(--ink); }
+        .m-tab-cnt { font-size: 0.7rem; font-weight: 800; opacity: 0.74; }
 
-        .filter-capsule { position: relative; display: flex; align-items: center; }
-        .filter-capsule i { position: absolute; left: 13px; font-size: 0.78rem; color: var(--muted); pointer-events: none; }
-        .filter-capsule input {
-            width: 230px;
-            height: 38px;
-            padding: 0 14px 0 34px;
+        /* Inline Search Capsule */
+        .m-search {
+            position: relative;
+            display: flex;
+            align-items: center;
+            width: 240px;
+        }
+        .m-search i {
+            position: absolute;
+            left: 14px;
+            font-size: 0.8rem;
+            color: var(--yellow);
+            pointer-events: none;
+        }
+        .m-search input {
+            width: 100%;
+            height: 44px;
+            padding: 0 34px 0 38px;
             border-radius: 999px;
-            background: var(--surface);
-            border: 1px solid rgba(255, 255, 255, 0.12);
-            color: #fff;
+            background: var(--glass);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border: 1px solid var(--border);
+            box-shadow: var(--shine);
+            color: var(--text);
             font: inherit;
-            font-size: 0.84rem;
+            font-size: 0.85rem;
             outline: none;
-            transition: border-color 0.2s ease, width 0.25s var(--ease);
+            transition: border-color 0.2s ease, background 0.2s ease;
         }
-        .filter-capsule input:focus { border-color: rgba(255, 255, 255, 0.34); width: 270px; }
+        .m-search input::placeholder { color: var(--muted); }
+        .m-search input:focus { border-color: var(--border-hi); background: rgba(18, 16, 10, 0.9); }
+        .m-clear-q {
+            position: absolute;
+            right: 9px;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: rgba(255, 212, 59, 0.14);
+            color: var(--yellow);
+            font-size: 0.76rem;
+            display: grid;
+            place-items: center;
+        }
+        .m-clear-q[hidden] { display: none; }
 
-        .pill-btn {
-            height: 38px;
+        /* Utility Pills */
+        .m-pill {
+            height: 40px;
             padding: 0 14px;
             border-radius: 999px;
-            background: rgba(255, 255, 255, 0.08);
-            border: 1px solid rgba(255, 255, 255, 0.12);
-            font-size: 0.8rem;
-            font-weight: 600;
+            font-size: 0.79rem;
+            font-weight: 700;
+            color: var(--text);
             display: inline-flex;
             align-items: center;
             gap: 7px;
-            transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease;
             white-space: nowrap;
+            transition: transform 0.2s var(--spring), border-color 0.18s ease, color 0.18s ease, background 0.18s ease;
         }
-        .pill-btn:hover { background: rgba(255, 255, 255, 0.16); }
-        .pill-btn.danger { color: #fca5a5; border-color: rgba(239, 68, 68, 0.3); background: rgba(239, 68, 68, 0.1); }
-        .pill-btn.danger:hover { background: var(--err); border-color: var(--err); color: #fff; }
+        .m-pill:hover { border-color: var(--border-hi); color: var(--yellow); transform: translateY(-1px); }
+        .m-pill:active { transform: scale(0.95); }
+        .m-pill.icon { width: 40px; padding: 0; justify-content: center; color: var(--yellow); }
+        .m-pill.danger { color: #fca5a5; border-color: rgba(239, 68, 68, 0.3); background: rgba(239, 68, 68, 0.1); }
+        .m-pill.danger:hover { background: #ef4444; border-color: #ef4444; color: #fff; }
+        .m-pill[hidden] { display: none; }
 
-        /* --- RESPONSIVE POSTER GRID (MATCHES CATEGORY.HTML) --- */
-        .poster-grid {
+        /* --- VAULT ART GRID & COMPACT LIST --- */
+        .m-grid {
+            width: 100%;
+            min-width: 0;
             display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(168px, 1fr));
-            gap: 22px 14px;
+            grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+            gap: 16px;
+            animation: mIn 0.24s var(--ease);
         }
-        .card { position: relative; min-width: 0; }
-        .card-poster-wrap {
+        @keyframes mIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+        .m-grid.list-mode {
+            grid-template-columns: repeat(auto-fill, minmax(min(340px, 100%), 1fr));
+            gap: 10px;
+        }
+
+        /* Full-Bleed Art Tile */
+        .m-card {
             position: relative;
+            min-width: 0;
             width: 100%;
             aspect-ratio: 2 / 3;
-            border-radius: 12px;
+            border-radius: 20px;
             overflow: hidden;
-            background: var(--surface);
-            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
-            transition: transform 0.28s var(--ease), box-shadow 0.28s var(--ease);
+            background: var(--s1);
+            border: 1px solid rgba(255, 224, 130, 0.08);
+            box-shadow: 0 12px 26px rgba(0, 0, 0, 0.48);
+            transition: transform 0.28s var(--spring), border-color 0.2s ease, box-shadow 0.24s ease;
         }
-        .card:hover .card-poster-wrap {
-            transform: scale(1.035);
-            box-shadow: 0 16px 34px rgba(0, 0, 0, 0.72), 0 0 0 1.5px rgba(255, 255, 255, 0.28);
+        .m-card:hover {
+            transform: translateY(-5px) scale(1.015);
+            border-color: var(--border-hi);
+            box-shadow: 0 20px 38px -10px rgba(0, 0, 0, 0.8), 0 0 0 1px rgba(255, 212, 59, 0.24);
         }
-        .card-poster-wrap img { width: 100%; height: 100%; object-fit: cover; }
+        .m-card-link { display: block; width: 100%; height: 100%; }
+        .m-card-img { width: 100%; height: 100%; object-fit: cover; }
 
-        .card-del {
+        .m-card-grad {
+            position: absolute;
+            inset: auto 0 0 0;
+            padding: 40px 12px 12px;
+            background: linear-gradient(0deg, rgba(9, 8, 5, 0.96) 0%, rgba(9, 8, 5, 0.68) 54%, transparent 100%);
+            pointer-events: none;
+        }
+        .m-card-title { font-size: 0.86rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .m-card-sub { font-size: 0.7rem; color: var(--muted); margin-top: 2px; font-weight: 600; }
+
+        .m-card-acts {
             position: absolute;
             top: 8px;
-            right: 8px;
-            width: 28px;
-            height: 28px;
+            inset-inline: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            z-index: 4;
+            pointer-events: none;
+        }
+        .m-act-orb {
+            pointer-events: auto;
+            width: 30px;
+            height: 30px;
             border-radius: 50%;
-            background: rgba(0, 0, 0, 0.72);
-            backdrop-filter: blur(8px);
-            -webkit-backdrop-filter: blur(8px);
-            border: 1px solid rgba(255, 255, 255, 0.22);
-            color: #fff;
-            font-size: 0.74rem;
+            background: rgba(17, 14, 5, 0.74);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid var(--border);
+            color: var(--text);
+            font-size: 0.72rem;
             display: grid;
             place-items: center;
             opacity: 0;
-            transition: opacity 0.18s ease, background 0.18s ease, border-color 0.18s ease;
-            z-index: 4;
+            transition: opacity 0.18s ease, transform 0.2s var(--spring), background 0.18s ease, color 0.18s ease, border-color 0.18s ease;
         }
-        .card:hover .card-del { opacity: 1; }
-        .card-del:hover { background: var(--err); border-color: var(--err); }
+        .m-card:hover .m-act-orb, .m-act-orb.faved { opacity: 1; }
+        .m-act-orb:active { transform: scale(0.88); }
+        .m-act-orb.faved { background: var(--vybe-grad); color: var(--ink); border-color: transparent; }
+        .m-act-orb.del:hover { background: #ef4444; border-color: #ef4444; color: #fff; }
+        .m-list-play { display: none; }
 
-        .card-title { margin-top: 8px; font-size: 0.85rem; font-weight: 600; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-        .card-sub { margin-top: 2px; font-size: 0.74rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        /* Editorial List Mode Transformation */
+        .m-grid.list-mode .m-card {
+            aspect-ratio: auto;
+            border-radius: 20px;
+            background: linear-gradient(155deg, rgba(255, 214, 70, 0.06) 0%, rgba(20, 18, 12, 0.76) 100%);
+            border: 1px solid var(--border);
+            box-shadow: none;
+            padding: 10px 12px 10px 10px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .m-grid.list-mode .m-card:hover { transform: translateY(-2px); border-color: var(--border-hi); }
+        .m-grid.list-mode .m-card-link {
+            flex: 1 1 0;
+            min-width: 0;
+            height: auto;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .m-grid.list-mode .m-card-img { width: 54px; height: 78px; border-radius: 12px; flex-shrink: 0; }
+        .m-grid.list-mode .m-card-grad {
+            position: static;
+            padding: 0;
+            background: none;
+            flex: 1 1 0;
+            min-width: 0;
+        }
+        .m-grid.list-mode .m-card-title { font-size: 0.92rem; }
+        .m-grid.list-mode .m-card-sub { margin-top: 4px; font-size: 0.74rem; color: var(--yellow); }
+        .m-grid.list-mode .m-card-acts {
+            position: static;
+            gap: 6px;
+            flex-shrink: 0;
+            pointer-events: auto;
+        }
+        .m-grid.list-mode .m-act-orb { opacity: 1; }
+        .m-grid.list-mode .m-list-play {
+            display: grid;
+            place-items: center;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: rgba(255, 212, 59, 0.14);
+            color: var(--yellow);
+            font-size: 0.72rem;
+            transition: background 0.18s ease, color 0.18s ease;
+        }
+        .m-grid.list-mode .m-card:hover .m-list-play { background: var(--vybe-grad); color: var(--ink); }
 
         /* Empty State */
-        .empty-card {
+        .m-empty {
             grid-column: 1 / -1;
-            padding: 58px 20px;
-            border-radius: 22px;
-            background: var(--surface);
-            border: 1px solid rgba(255, 255, 255, 0.08);
+            padding: 56px 22px;
+            border-radius: 28px;
             text-align: center;
             display: flex;
             flex-direction: column;
             align-items: center;
             gap: 10px;
         }
-        .empty-card i { font-size: 2.2rem; color: rgba(255, 255, 255, 0.22); margin-bottom: 4px; }
-        .empty-card h3 { font-size: 1.15rem; font-weight: 700; }
-        .empty-card p { font-size: 0.86rem; color: var(--muted); max-width: 360px; margin-bottom: 8px; }
-        .btn-apple-primary {
-            height: 40px;
-            padding: 0 22px;
-            border-radius: 999px;
-            background: #fff;
-            color: #000;
-            font-size: 0.86rem;
-            font-weight: 700;
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-        }
+        .m-empty i { font-size: 2rem; color: var(--yellow); opacity: 0.82; }
+        .m-empty h3 { font-size: 1.15rem; font-weight: 800; }
+        .m-empty p { font-size: 0.86rem; color: var(--muted); max-width: 340px; line-height: 1.5; }
+        .m-empty-cta { height: 40px; padding: 0 22px; font-size: 0.84rem; margin-top: 6px; }
 
-        .toast {
-            position: fixed;
-            top: 74px;
-            right: var(--pad);
-            z-index: 3000;
-            padding: 10px 18px;
-            border-radius: 999px;
-            background: rgba(28, 28, 34, 0.94);
-            backdrop-filter: blur(18px);
-            -webkit-backdrop-filter: blur(18px);
-            border: 1px solid var(--glass-border);
-            font-size: 0.82rem;
-            font-weight: 600;
-            opacity: 0;
-            transform: translateY(-10px);
-            pointer-events: none;
-            transition: opacity 0.2s ease, transform 0.2s ease;
+        /* --- RESPONSIVE: TABLET & ZERO-OVERFLOW MOBILE --- */
+        @media (max-width: 1040px) {
+            .m-fan { display: none; }
         }
-        .toast.show { opacity: 1; transform: translateY(0); }
-
-        .bottom-nav, .global-bottom-fade { display: none; }
 
         @media (max-width: 960px) {
-            body { padding-bottom: 92px; }
-            .tv-nav-pill, .auth-pill { display: none !important; }
-            .mobile-browse-pill { display: inline-flex; }
-            .tv-header { padding: 11px 16px; }
-            .page-shell { padding: 18px 16px 32px; }
-            .filter-capsule { flex: 1; min-width: 180px; }
-            .filter-capsule input, .filter-capsule input:focus { width: 100%; font-size: 16px; }
-            .poster-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px 10px; }
-            .card-del { opacity: 1; width: 26px; height: 26px; font-size: 0.68rem; }
+            .m-wrap { padding: 6px 16px 34px; gap: 16px; }
+            .m-hero { min-height: 190px; border-radius: 24px; padding: 18px 16px; }
+            .m-title { font-size: 1.62rem; }
+            .m-sub { font-size: 0.8rem; }
+            .m-hero-acts { width: 100%; }
+            .m-hero-acts .v-btn { flex: 1; height: 39px; padding: 0 14px; font-size: 0.8rem; }
 
-            .bottom-nav {
-                display: flex;
-                position: fixed;
-                bottom: 14px;
-                left: 50%;
-                transform: translateX(-50%);
-                width: min(92%, 420px);
-                height: 58px;
-                padding: 0 8px;
-                border-radius: 999px;
-                background: rgba(24, 24, 30, 0.78);
-                backdrop-filter: blur(26px) saturate(190%);
-                -webkit-backdrop-filter: blur(26px) saturate(190%);
-                border: 1px solid rgba(255, 255, 255, 0.16);
-                box-shadow: var(--glass-shine), 0 18px 40px rgba(0, 0, 0, 0.68);
-                z-index: 999;
-            }
-            .bottom-nav-item { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; color: rgba(255, 255, 255, 0.56); font-size: 1.08rem; }
-            .bottom-nav-item span { font-size: 0.62rem; font-weight: 600; }
-            .bottom-nav-item.active { color: #fff; }
-            .bottom-nav-item.active i { color: var(--accent-bright); }
-            .global-bottom-fade { display: block; position: fixed; inset-inline: 0; bottom: 0; height: 84px; background: linear-gradient(0deg, rgba(0, 0, 0, 0.94), transparent); pointer-events: none; z-index: 990; }
+            .m-bar { flex-direction: column; align-items: stretch; gap: 10px; }
+            .m-bar-left, .m-bar-right { width: 100%; }
+            .m-tabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); width: 100%; }
+            .m-tab { width: 100%; padding: 0 8px; }
+            .m-search { width: 100%; }
+            .m-search input { font-size: 16px; height: 42px; }
+            .m-bar-right { justify-content: space-between; }
+            .m-pill { height: 36px; font-size: 0.76rem; }
+            .m-pill.icon { width: 36px; }
+
+            .m-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+            .m-grid.list-mode { grid-template-columns: minmax(0, 1fr); }
+            .m-card { border-radius: 16px; }
+            .m-act-orb { opacity: 1; width: 26px; height: 26px; font-size: 0.66rem; }
+            .m-card-grad { padding: 30px 9px 9px; }
+            .m-card-title { font-size: 0.78rem; }
+            .m-card-sub { font-size: 0.65rem; }
         }
 
-        @media (max-width: 420px) {
-            .poster-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 10px; }
+        @media (max-width: 390px) {
+            .m-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
         }
     </style>
+
+    <script>
+        (function () {
+            const p = localStorage.getItem("dramakan_user_plan") || "";
+            if (p.includes("Premium") || p.includes("Crown")) {
+                document.documentElement.classList.add("premium-ad-free-mode");
+            }
+        })();
+    </script>
+
+    <script src="feedback-popup.js" defer></script>
+    <script type="module" src="vybe.js"></script>
 </head>
 <body>
+    <main id="vybe-view" data-page="mylist">
+        <div class="m-wrap">
+            <!-- VAULT SHOWCASE HERO -->
+            <section class="m-hero" aria-label="Saved Vault Overview">
+                <img id="vaultHeroBg" class="m-hero-bg" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="">
 
-    <div class="ambient-tint" aria-hidden="true"></div>
-
-    <header class="tv-header">
-        <a href="index.html" class="brand">Drama<span>Kan</span></a>
-
-        <nav class="tv-nav-pill" aria-label="Main Navigation">
-            <a href="index.html">Home</a>
-            <a href="category.html?c=binge-worthy-series">TV Shows</a>
-            <a href="category.html?c=blockbuster-movies">Movies</a>
-            <a href="category.html?c=hit-anime">Anime</a>
-            <a href="category.html?c=best-of-asian-dramas">Asian</a>
-            <a href="mylist.html" class="active">My List</a>
-        </nav>
-
-        <div class="header-right">
-            <a href="login.html" class="auth-pill" id="topAuthBtn"><i class="fa-solid fa-user"></i> Sign In</a>
-            <a href="category.html" class="mobile-browse-pill"><i class="fas fa-compass"></i> Browse</a>
-        </div>
-    </header>
-
-    <div id="toast" class="toast" role="status" aria-live="polite"></div>
-
-    <main class="page-shell">
-        <section class="list-hero" aria-label="List Overview">
-            <div>
-                <h1 class="list-title" id="listHeading">My List</h1>
-                <p class="list-sub" id="listCount">0 saved titles</p>
-            </div>
-        </section>
-
-        <div class="controls-bar">
-            <div class="controls-left">
-                <div class="segmented" id="tabBar" role="tablist" aria-label="Switch Saved Collection">
-                    <button type="button" class="seg-btn active" data-tab="mylist">My List</button>
-                    <button type="button" class="seg-btn" data-tab="favorites">Favorites</button>
+                <div class="m-hero-main">
+                    <div class="m-kicker-row">
+                        <span class="m-kicker"><i class="fas fa-bookmark"></i> VYBE Vault</span>
+                        <span class="m-sync-pill" id="syncBadge"><span class="m-sync-dot"></span><span id="syncText">Saved on Device</span></span>
+                    </div>
+                    <h1 class="m-title" id="listHeading">My List</h1>
+                    <p class="m-sub" id="listCount">0 saved titles ready to stream</p>
+                    <div class="m-hero-acts">
+                        <a href="#" id="playLatestBtn" class="v-btn v-btn-primary" hidden><i class="fas fa-play"></i> Play Latest</a>
+                        <button type="button" id="shufflePickBtn" class="v-btn v-btn-glass" hidden><i class="fas fa-shuffle"></i> Pick For Me</button>
+                    </div>
                 </div>
 
-                <div class="filter-capsule">
-                    <i class="fas fa-search"></i>
-                    <input id="filterInput" type="search" placeholder="Filter saved titles..." autocomplete="off" aria-label="Filter saved titles">
+                <div class="m-fan" id="posterFan" hidden aria-hidden="true"></div>
+            </section>
+
+            <!-- COMMAND & FILTER STRIP -->
+            <div class="m-bar">
+                <div class="m-bar-left">
+                    <div class="m-tabs v-glass" id="tabBar" role="tablist" aria-label="Switch Saved Collection">
+                        <div class="m-glider" id="tabGlider" aria-hidden="true"></div>
+                        <button type="button" class="m-tab active" role="tab" aria-selected="true" data-tab="mylist">
+                            <span>My List</span><span class="m-tab-cnt" id="cnt-mylist">0</span>
+                        </button>
+                        <button type="button" class="m-tab" role="tab" aria-selected="false" data-tab="favorites">
+                            <span>Favorites</span><span class="m-tab-cnt" id="cnt-favorites">0</span>
+                        </button>
+                    </div>
+
+                    <div class="m-search">
+                        <i class="fas fa-search"></i>
+                        <input id="filterInput" type="search" placeholder="Filter your vault..." autocomplete="off" aria-label="Filter saved titles">
+                        <button type="button" id="clearFilterBtn" class="m-clear-q" hidden aria-label="Clear filter">&times;</button>
+                    </div>
+                </div>
+
+                <div class="m-bar-right">
+                    <button type="button" class="m-pill v-glass" id="sortBtn">
+                        <i class="fas fa-arrow-down-wide-short"></i><span>Newest</span>
+                    </button>
+                    <button type="button" class="m-pill v-glass icon" id="layoutBtn" title="Switch Grid / List" aria-label="Switch layout">
+                        <i class="fas fa-list"></i>
+                    </button>
+                    <button type="button" class="m-pill danger" id="clearAllBtn" hidden>
+                        <i class="fas fa-trash"></i><span>Clear</span>
+                    </button>
                 </div>
             </div>
 
-            <div class="controls-right">
-                <button type="button" class="pill-btn" id="sortBtn"><i class="fas fa-arrow-down-wide-short"></i> <span>Recent</span></button>
-                <button type="button" class="pill-btn danger" id="clearAllBtn" style="display:none;"><i class="fas fa-trash"></i> Clear</button>
-            </div>
+            <!-- SAVED COLLECTION GRID / LIST -->
+            <section class="m-grid" id="posterGrid" aria-label="Saved Titles" aria-live="polite"></section>
         </div>
-
-        <section class="poster-grid" id="posterGrid" aria-label="Saved Titles"></section>
     </main>
 
-    <!-- SINGLE CONSISTENT MOBILE BOTTOM BAR -->
-    <nav class="bottom-nav" aria-label="Mobile Navigation">
-        <a href="index.html" class="bottom-nav-item"><i class="fa-solid fa-house"></i><span>Home</span></a>
-        <a href="category.html" class="bottom-nav-item"><i class="fa-solid fa-compass"></i><span>Browse</span></a>
-        <a href="updates.html" class="bottom-nav-item"><i class="fa-solid fa-bell"></i><span>Updates</span></a>
-        <a href="mylist.html" class="bottom-nav-item active"><i class="fa-solid fa-bookmark"></i><span>My List</span></a>
-        <a href="login.html" class="bottom-nav-item" id="bottomAuthBtn"><i class="fa-solid fa-user"></i><span>Profile</span></a>
-    </nav>
-    <div class="global-bottom-fade" aria-hidden="true"></div>
-
-    <script type="module">
+    <script type="module" data-page-script="mylist">
         "use strict";
 
-        import { getSubscriptionStatus, applySubscriptionPrivileges } from "./subscription.js";
-        import { initializeApp, getApps, getApp } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-app.js";
-        import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-auth.js";
-        import { getFirestore, doc, updateDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
+        let cleanups = [];
 
-        const app = getApps().length ? getApp() : initializeApp({
-            apiKey: "AIzaSyB7i67_T7fs87BHIY2Pxs6KRAknhXrowIA",
-            authDomain: "dramakan007.firebaseapp.com",
-            projectId: "dramakan007"
-        });
-        const auth = getAuth(app);
-        const db = getFirestore(app);
-
-        const $ = (id) => document.getElementById(id);
-        let currentUser = null, userDocRef = null, userProfiles = [], hasProfiles = false, activeIdx = 0;
-        let lists = { mylist: [], favorites: [] };
-        let activeTab = "mylist", sortMode = "recent", queryText = "", toastT = null;
-
-        const toast = (m) => { const el = $("toast"); el.textContent = m; el.classList.add("show"); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove("show"), 2200); };
-
-        function loadLocalLists() {
-            try {
-                lists.mylist = JSON.parse(localStorage.getItem("dramakan_mylist") || localStorage.getItem("dramakan_mylist_cache") || "[]");
-                lists.favorites = JSON.parse(localStorage.getItem("dramakan_favorites_cache") || "[]");
-            } catch {
-                lists = { mylist: [], favorites: [] };
-            }
+        function unmount() {
+            cleanups.forEach((fn) => { try { fn(); } catch {} });
+            cleanups = [];
         }
 
-        function saveLocalLists() {
-            localStorage.setItem("dramakan_mylist", JSON.stringify(lists.mylist));
-            localStorage.setItem("dramakan_mylist_cache", JSON.stringify(lists.mylist));
-            localStorage.setItem("dramakan_favorites_cache", JSON.stringify(lists.favorites));
-            const wl = {};
-            lists.mylist.forEach((i) => { if (i?.id) wl[String(i.id)] = i; });
-            localStorage.setItem("dramakan_watchlist", JSON.stringify(wl));
-        }
+        async function mount(root, Vybe) {
+            unmount();
 
-        function renderGrid() {
-            const raw = lists[activeTab] || [];
-            const q = queryText.trim().toLowerCase();
-            let items = q ? raw.filter((i) => (i.title || "").toLowerCase().includes(q)) : [...raw];
+            const ac = new AbortController();
+            const { signal } = ac;
+            const $ = (id) => root.querySelector(`#${id}`);
+            cleanups.push(() => ac.abort());
 
-            if (sortMode === "az") items.sort((a, b) => (a.title || "").localeCompare(b.title || ""));
-            else items.sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
-
-            const label = activeTab === "favorites" ? "Favorites" : "My List";
-            $("listHeading").textContent = label;
-            $("listCount").textContent = `${raw.length} ${raw.length === 1 ? "saved title" : "saved titles"}`;
-            $("clearAllBtn").style.display = raw.length ? "inline-flex" : "none";
-
+            const tabBar = $("tabBar");
+            const glider = $("tabGlider");
             const grid = $("posterGrid");
-            if (!items.length) {
-                grid.innerHTML = `
-                    <div class="empty-card">
-                        <i class="fas ${q ? "fa-magnifying-glass" : "fa-bookmark"}"></i>
-                        <h3>${q ? "No matching titles" : `${label} is empty`}</h3>
-                        <p>${q ? "Try a different keyword or clear the filter." : "Tap the + icon on any movie, series, or anime to save it here."}</p>
-                        ${q ? "" : '<a href="category.html?c=trending" class="btn-apple-primary"><i class="fas fa-compass"></i> Explore Trending</a>'}
-                    </div>`;
-                return;
+
+            let currentUser = null, userDocRef = null, userProfiles = [], hasProfiles = false, activeIdx = 0;
+            let lists = { mylist: [], favorites: [] };
+            let activeTab = "mylist", sortMode = "recent", queryText = "";
+
+            const SORT_CYCLE = [
+                { key: "recent", label: "Newest" },
+                { key: "oldest", label: "Oldest" },
+                { key: "az", label: "A–Z" }
+            ];
+
+            const itemId = (it) => String(it?.id || it?.tmdbId || it?.link || "");
+            const toWatchUrl = (link, id) => (link ? link.replace(/^watch\.html/i, "vybewatch.html") : `vybewatch.html?id=${encodeURIComponent(id)}`);
+
+            const relSaved = (ts) => {
+                if (!ts) return "Saved";
+                const d = Math.floor((Date.now() - ts) / 86400000);
+                if (d <= 0) return "Saved today";
+                if (d === 1) return "Saved yesterday";
+                if (d < 7) return `Saved ${d}d ago`;
+                return `Saved ${new Date(ts).toLocaleDateString("en-GB", { day: "numeric", month: "short" })}`;
+            };
+
+            // Gliding Switcher Pill
+            const moveGlider = () => {
+                const act = tabBar?.querySelector(".m-tab.active");
+                if (!act || !glider) return;
+                glider.style.width = `${act.offsetWidth}px`;
+                glider.style.transform = `translate3d(${act.offsetLeft}px, 0, 0)`;
+                glider.classList.add("ready");
+            };
+            const ro = new ResizeObserver(moveGlider);
+            if (tabBar) ro.observe(tabBar);
+            window.addEventListener("resize", moveGlider, { signal });
+            document.fonts?.ready?.then(() => { if (!signal.aborted) moveGlider(); });
+            const gSync = setTimeout(() => { if (!signal.aborted) moveGlider(); }, 140);
+            cleanups.push(() => { ro.disconnect(); clearTimeout(gSync); });
+            requestAnimationFrame(moveGlider);
+
+            function loadLocalLists() {
+                try {
+                    lists.mylist = JSON.parse(localStorage.getItem("dramakan_mylist") || localStorage.getItem("dramakan_mylist_cache") || "[]");
+                    lists.favorites = JSON.parse(localStorage.getItem("dramakan_favorites_cache") || "[]");
+                } catch {
+                    lists = { mylist: [], favorites: [] };
+                }
             }
 
-            const frag = document.createDocumentFragment();
-            items.forEach((it) => {
-                const id = String(it.id || it.tmdbId || it.link || "");
-                const title = it.title || "Untitled";
-                const link = it.link || `watch.html?id=${encodeURIComponent(id)}`;
-                const added = new Date(it.timestamp || Date.now()).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
+            function saveLocalLists() {
+                localStorage.setItem("dramakan_mylist", JSON.stringify(lists.mylist));
+                localStorage.setItem("dramakan_mylist_cache", JSON.stringify(lists.mylist));
+                localStorage.setItem("dramakan_favorites_cache", JSON.stringify(lists.favorites));
+                const wl = {};
+                lists.mylist.forEach((i) => { if (i?.id) wl[String(i.id)] = i; });
+                localStorage.setItem("dramakan_watchlist", JSON.stringify(wl));
+            }
 
-                const card = document.createElement("div");
-                card.className = "card";
-                card.innerHTML = `
-                    <a href="${link}">
-                        <div class="card-poster-wrap"><img src="${it.img || "default-poster.jpg"}" alt="" loading="lazy" decoding="async"></div>
-                        <div class="card-title"></div>
-                        <div class="card-sub">Added ${added}</div>
-                    </a>
-                    <button type="button" class="card-del" data-del-id="${id}" title="Remove" aria-label="Remove"><i class="fas fa-xmark"></i></button>`;
-                card.querySelector("img").alt = title;
-                card.querySelector("img").addEventListener("error", (e) => { e.target.src = "default-poster.jpg"; }, { once: true });
-                card.querySelector(".card-title").textContent = title;
-                frag.appendChild(card);
-            });
+            async function persistLists() {
+                saveLocalLists();
+                renderVault();
+                if (!currentUser || !userDocRef) return;
+                try {
+                    const { fs, db } = await Vybe.getFb();
+                    if (hasProfiles && userProfiles[activeIdx]) {
+                        userProfiles[activeIdx].myList = lists.mylist;
+                        userProfiles[activeIdx].favorites = lists.favorites;
+                        await fs.updateDoc(userDocRef, { profiles: userProfiles });
+                    } else {
+                        await fs.updateDoc(userDocRef, { myList: lists.mylist, favorites: lists.favorites });
+                    }
+                } catch {}
+            }
 
-            grid.innerHTML = "";
-            grid.appendChild(frag);
-        }
+            function renderVault() {
+                const raw = lists[activeTab] || [];
+                const q = queryText.trim().toLowerCase();
+                $("clearFilterBtn").hidden = !q;
 
-        async function persistCurrentTab() {
-            saveLocalLists();
-            renderGrid();
-            if (!currentUser || !userDocRef) return;
-            const field = activeTab === "favorites" ? "favorites" : "myList";
-            try {
-                if (hasProfiles && userProfiles[activeIdx]) {
-                    userProfiles[activeIdx][field] = lists[activeTab];
-                    await updateDoc(userDocRef, { profiles: userProfiles });
+                let items = q ? raw.filter((i) => (i.title || "").toLowerCase().includes(q)) : [...raw];
+                if (sortMode === "az") items.sort((a, b) => (a.title || "").localeCompare(b.title || ""));
+                else if (sortMode === "oldest") items.sort((a, b) => (a.timestamp || 0) - (b.timestamp || 0));
+                else items.sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+
+                const label = activeTab === "favorites" ? "Favorites" : "My List";
+                $("listHeading").textContent = label;
+                $("listCount").textContent = `${raw.length} ${raw.length === 1 ? "title" : "titles"} ready to stream`;
+                $("cnt-mylist").textContent = String(lists.mylist.length);
+                $("cnt-favorites").textContent = String(lists.favorites.length);
+                $("clearAllBtn").hidden = !raw.length;
+
+                // Update Hero Backdrop, Quick-Play & Fanned Poster Deck
+                const sortedByNew = [...raw].sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+                const newest = sortedByNew[0];
+                const bg = $("vaultHeroBg");
+                if (newest?.img) {
+                    bg.onload = () => bg.classList.add("ready");
+                    bg.src = newest.img;
                 } else {
-                    await updateDoc(userDocRef, { [field]: lists[activeTab] });
+                    bg.classList.remove("ready");
                 }
+
+                const playLatest = $("playLatestBtn");
+                if (newest) {
+                    playLatest.href = toWatchUrl(newest.link, itemId(newest));
+                    playLatest.hidden = false;
+                } else {
+                    playLatest.hidden = true;
+                }
+                $("shufflePickBtn").hidden = raw.length < 2;
+
+                const fan = $("posterFan");
+                const fanPicks = sortedByNew.slice(0, 3);
+                if (fanPicks.length) {
+                    const order = fanPicks.length === 3 ? [fanPicks[1], fanPicks[0], fanPicks[2]] : fanPicks;
+                    const fFrag = document.createDocumentFragment();
+                    order.forEach((p) => {
+                        const card = document.createElement("div");
+                        card.className = "m-fan-card";
+                        const img = document.createElement("img");
+                        img.src = p.img || "default-poster.jpg";
+                        img.alt = "";
+                        img.addEventListener("error", () => { img.src = "default-poster.jpg"; }, { once: true });
+                        card.appendChild(img);
+                        fFrag.appendChild(card);
+                    });
+                    fan.innerHTML = "";
+                    fan.appendChild(fFrag);
+                    fan.hidden = false;
+                } else {
+                    fan.hidden = true;
+                }
+
+                // Render Grid / List
+                if (!items.length) {
+                    grid.innerHTML = `
+                        <div class="m-empty v-glass">
+                            <i class="fas ${q ? "fa-magnifying-glass" : (activeTab === "favorites" ? "fa-heart" : "fa-bookmark")}"></i>
+                            <h3>${q ? "No matching titles" : `${label} is empty`}</h3>
+                            <p>${q ? "Try a different keyword or clear your search filter." : "Tap + on any movie, series, or anime across VYBE to build your personal vault."}</p>
+                            ${q ? '<button type="button" class="v-btn v-btn-primary m-empty-cta" data-clear-search="1">Clear Search</button>' : '<a href="category.html" class="v-btn v-btn-primary m-empty-cta"><i class="fas fa-compass"></i> Explore Worlds</a>'}
+                        </div>`;
+                    requestAnimationFrame(moveGlider);
+                    return;
+                }
+
+                const favSet = new Set(lists.favorites.map(itemId));
+                const frag = document.createDocumentFragment();
+
+                items.forEach((it) => {
+                    const id = itemId(it);
+                    const title = it.title || "Untitled";
+                    const href = toWatchUrl(it.link, id);
+                    const isFav = favSet.has(id);
+
+                    const card = document.createElement("article");
+                    card.className = "m-card";
+                    card.innerHTML = `
+                        <a class="m-card-link" href="${href}">
+                            <img class="m-card-img" src="${it.img || "default-poster.jpg"}" alt="" loading="lazy" decoding="async">
+                            <div class="m-card-grad">
+                                <div class="m-card-title"></div>
+                                <div class="m-card-sub">${relSaved(it.timestamp)}</div>
+                            </div>
+                        </a>
+                        <div class="m-card-acts">
+                            <a class="m-list-play" href="${href}" aria-label="Watch"><i class="fas fa-play"></i></a>
+                            <button type="button" class="m-act-orb ${isFav ? "faved" : ""}" data-fav-id="${id}" title="${isFav ? "Unfavorite" : "Favorite"}" aria-label="${isFav ? "Remove from Favorites" : "Add to Favorites"}">
+                                <i class="${isFav ? "fas" : "far"} fa-heart"></i>
+                            </button>
+                            <button type="button" class="m-act-orb del" data-del-id="${id}" title="Remove" aria-label="Remove">
+                                <i class="fas fa-xmark"></i>
+                            </button>
+                        </div>`;
+                    const img = card.querySelector(".m-card-img");
+                    img.alt = title;
+                    img.addEventListener("error", () => { img.src = "default-poster.jpg"; }, { once: true });
+                    card.querySelector(".m-card-title").textContent = title;
+                    frag.appendChild(card);
+                });
+
+                grid.innerHTML = "";
+                grid.appendChild(frag);
+                requestAnimationFrame(moveGlider);
+            }
+
+            // Delegated UI Events
+            tabBar.addEventListener("click", (e) => {
+                const btn = e.target.closest(".m-tab");
+                if (!btn || btn.dataset.tab === activeTab) return;
+                activeTab = btn.dataset.tab;
+                tabBar.querySelectorAll(".m-tab").forEach((b) => {
+                    const on = b === btn;
+                    b.classList.toggle("active", on);
+                    b.setAttribute("aria-selected", String(on));
+                });
+                moveGlider();
+                renderVault();
+            }, { signal });
+
+            $("filterInput").addEventListener("input", (e) => {
+                queryText = e.target.value;
+                renderVault();
+            }, { signal });
+
+            $("clearFilterBtn").addEventListener("click", () => {
+                queryText = "";
+                $("filterInput").value = "";
+                renderVault();
+                $("filterInput").focus();
+            }, { signal });
+
+            $("sortBtn").addEventListener("click", (e) => {
+                const idx = SORT_CYCLE.findIndex((s) => s.key === sortMode);
+                const next = SORT_CYCLE[(idx + 1) % SORT_CYCLE.length];
+                sortMode = next.key;
+                e.currentTarget.querySelector("span").textContent = next.label;
+                renderVault();
+            }, { signal });
+
+            $("layoutBtn").addEventListener("click", (e) => {
+                const isList = grid.classList.toggle("list-mode");
+                e.currentTarget.innerHTML = isList ? '<i class="fas fa-grip"></i>' : '<i class="fas fa-list"></i>';
+            }, { signal });
+
+            $("shufflePickBtn").addEventListener("click", () => {
+                const pool = lists[activeTab] || [];
+                if (!pool.length) return;
+                const pick = pool[Math.floor(Math.random() * pool.length)];
+                Vybe.toast(`Picked: ${pick.title || "Title"}`);
+                Vybe.navigate(toWatchUrl(pick.link, itemId(pick)));
+            }, { signal });
+
+            $("clearAllBtn").addEventListener("click", async () => {
+                const label = activeTab === "favorites" ? "Favorites" : "My List";
+                if (!confirm(`Clear all titles from ${label}?`)) return;
+                lists[activeTab] = [];
+                await persistLists();
+                Vybe.toast(`${label} cleared`);
+            }, { signal });
+
+            grid.addEventListener("click", async (e) => {
+                if (e.target.closest("[data-clear-search]")) {
+                    queryText = "";
+                    $("filterInput").value = "";
+                    renderVault();
+                    return;
+                }
+
+                const favBtn = e.target.closest("[data-fav-id]");
+                if (favBtn) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    const id = favBtn.dataset.favId;
+                    const favIdx = lists.favorites.findIndex((i) => itemId(i) === id);
+                    if (favIdx > -1) {
+                        lists.favorites.splice(favIdx, 1);
+                        Vybe.toast("Removed from Favorites");
+                    } else {
+                        const src = lists.mylist.find((i) => itemId(i) === id);
+                        if (src) {
+                            lists.favorites.unshift({ ...src, timestamp: Date.now() });
+                            Vybe.toast("Added to Favorites");
+                        }
+                    }
+                    await persistLists();
+                    return;
+                }
+
+                const delBtn = e.target.closest("[data-del-id]");
+                if (delBtn) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    const id = delBtn.dataset.delId;
+                    lists[activeTab] = (lists[activeTab] || []).filter((i) => itemId(i) !== id);
+                    await persistLists();
+                    Vybe.toast(`Removed from ${activeTab === "favorites" ? "Favorites" : "My List"}`);
+                }
+            }, { signal });
+
+            // Instant Local Render + Shared Firebase Cloud Sync
+            loadLocalLists();
+            renderVault();
+
+            try {
+                const { auth, db, au, fs } = await Vybe.getFb();
+                if (signal.aborted) return;
+
+                let unsubUser = null;
+                const unsubAuth = au.onAuthStateChanged(auth, async (user) => {
+                    if (signal.aborted) return;
+                    currentUser = user;
+                    unsubUser?.();
+
+                    const badge = $("syncBadge"), txt = $("syncText");
+                    if (!user) {
+                        userDocRef = null;
+                        badge.classList.remove("cloud");
+                        txt.textContent = "Saved on Device";
+                        return;
+                    }
+
+                    badge.classList.add("cloud");
+                    txt.textContent = "Cloud Synced";
+                    userDocRef = fs.doc(db, "users", user.uid);
+
+                    try {
+                        const sub = await import("./subscription.js");
+                        sub.applySubscriptionPrivileges(await sub.getSubscriptionStatus(db, user.uid));
+                    } catch {}
+
+                    unsubUser = fs.onSnapshot(userDocRef, (snap) => {
+                        if (!snap.exists()) return;
+                        const d = snap.data();
+                        if (d.profiles?.length) {
+                            hasProfiles = true;
+                            userProfiles = d.profiles;
+                            const savedId = localStorage.getItem("dramakan_active_profile_id");
+                            activeIdx = Math.max(0, userProfiles.findIndex((p) => p.id === savedId));
+                            const prof = userProfiles[activeIdx];
+                            lists.mylist = prof.myList || [];
+                            lists.favorites = prof.favorites || [];
+                        } else {
+                            hasProfiles = false;
+                            lists.mylist = d.myList || [];
+                            lists.favorites = d.favorites || [];
+                        }
+                        saveLocalLists();
+                        renderVault();
+                    });
+                });
+                cleanups.push(() => { unsubAuth?.(); unsubUser?.(); });
             } catch {}
         }
 
-        // Events
-        $("tabBar").addEventListener("click", (e) => {
-            const btn = e.target.closest(".seg-btn");
-            if (!btn || btn.dataset.tab === activeTab) return;
-            document.querySelectorAll("#tabBar .seg-btn").forEach((b) => b.classList.toggle("active", b === btn));
-            activeTab = btn.dataset.tab;
-            renderGrid();
-        });
-
-        $("filterInput").addEventListener("input", (e) => {
-            queryText = e.target.value;
-            renderGrid();
-        });
-
-        $("sortBtn").addEventListener("click", () => {
-            sortMode = sortMode === "recent" ? "az" : "recent";
-            $("sortBtn").querySelector("span").textContent = sortMode === "recent" ? "Recent" : "A–Z";
-            renderGrid();
-        });
-
-        $("posterGrid").addEventListener("click", async (e) => {
-            const del = e.target.closest("[data-del-id]");
-            if (!del) return;
-            e.preventDefault(); e.stopPropagation();
-            const targetId = del.dataset.delId;
-            lists[activeTab] = (lists[activeTab] || []).filter((i) => String(i.id || i.tmdbId || i.link) !== targetId);
-            await persistCurrentTab();
-            toast(`Removed from ${activeTab === "favorites" ? "Favorites" : "My List"}`);
-        });
-
-        $("clearAllBtn").addEventListener("click", async () => {
-            const label = activeTab === "favorites" ? "Favorites" : "My List";
-            if (!confirm(`Clear all titles from ${label}?`)) return;
-            lists[activeTab] = [];
-            await persistCurrentTab();
-            toast(`${label} cleared`);
-        });
-
-        // Auth & Real-Time Firestore Sync
-        function setAvatarUI(av) {
-            const emoji = av && av.length <= 10 && !av.includes("http") && !av.includes("data:image");
-            const topBtn = $("topAuthBtn"), botBtn = $("bottomAuthBtn");
-            if (topBtn) {
-                topBtn.href = "profile.html";
-                topBtn.classList.add("avatar-only");
-                topBtn.innerHTML = emoji
-                    ? `<div style="width:36px;height:36px;border-radius:50%;background:var(--surface-2);border:1.5px solid var(--accent-bright);display:grid;place-items:center;">${av}</div>`
-                    : `<img src="${av}" alt="Profile" style="width:36px;height:36px;border-radius:50%;object-fit:cover;border:1.5px solid var(--accent-bright);">`;
-            }
-            if (botBtn) {
-                botBtn.href = "profile.html";
-                botBtn.innerHTML = emoji
-                    ? `<div style="width:22px;height:22px;border-radius:50%;border:1px solid var(--accent-bright);display:grid;place-items:center;font-size:0.8rem;">${av}</div><span>Profile</span>`
-                    : `<img src="${av}" alt="Profile" style="width:22px;height:22px;border-radius:50%;object-fit:cover;border:1px solid var(--accent-bright);"><span>Profile</span>`;
-            }
-        }
-
-        loadLocalLists();
-        renderGrid();
-
-        onAuthStateChanged(auth, async (user) => {
-            currentUser = user;
-            if (!user) {
-                userDocRef = null;
-                return;
-            }
-            userDocRef = doc(db, "users", user.uid);
-            try { applySubscriptionPrivileges(await getSubscriptionStatus(db, user.uid)); } catch {}
-
-            onSnapshot(userDocRef, (snap) => {
-                if (!snap.exists()) return;
-                const d = snap.data();
-                const fallbackAv = `https://api.dicebear.com/7.x/adventurer/svg?seed=${encodeURIComponent(user.displayName || user.email || "U")}`;
-
-                if (d.profiles?.length) {
-                    hasProfiles = true;
-                    userProfiles = d.profiles;
-                    const savedId = localStorage.getItem("dramakan_active_profile_id");
-                    activeIdx = Math.max(0, userProfiles.findIndex((p) => p.id === savedId));
-                    const prof = userProfiles[activeIdx];
-                    lists.mylist = prof.myList || [];
-                    lists.favorites = prof.favorites || [];
-                    setAvatarUI(prof.avatar || d.avatarUrl || fallbackAv);
-                } else {
-                    hasProfiles = false;
-                    lists.mylist = d.myList || [];
-                    lists.favorites = d.favorites || [];
-                    setAvatarUI(d.avatarUrl || user.photoURL || fallbackAv);
-                }
-
-                saveLocalLists();
-                renderGrid();
-            });
-        });
+        (window.__VYBE_Q__ ||= []).push(["mylist", { mount, unmount }]);
+        window.Vybe?.boot?.("mylist");
     </script>
 </body>
 </html>

@@ -3,11 +3,12 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <title>Updates &amp; Alerts — Dramakan</title>
-    <meta name="description" content="Latest announcements, new features, patch notes, and VIP updates from Dramakan.">
-    <meta name="theme-color" content="#000000">
+    <title>Updates — VYBE</title>
+    <meta name="description" content="Latest announcements, patches, new features, and VIP drops on VYBE.">
+    <meta name="theme-color" content="#090805">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="VYBE">
 
     <link rel="icon" href="/favicon.ico" sizes="any">
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon.png">
@@ -16,647 +17,949 @@
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
 
-    <script src="feedback-popup.js" defer></script>
-    <script type="module" src="global-login-popup.js" defer></script>
+    <link rel="stylesheet" href="vybe.css">
 
-    <style>
-        :root {
-            --bg: #000000;
-            --surface: #121216;
-            --surface-2: #1c1c22;
-            --accent: #a855f7;
-            --accent-bright: #c084fc;
-            --text: #f5f5f7;
-            --muted: #8e8e93;
-            --gold: #fbbf24;
-            --warn: #f97316;
-            --cyan: #38bdf8;
-            --glass: rgba(28, 28, 34, 0.64);
-            --glass-border: rgba(255, 255, 255, 0.14);
-            --glass-shine: inset 0 1px 0 rgba(255, 255, 255, 0.22);
-            --ease: cubic-bezier(0.22, 1, 0.36, 1);
-            --pad: clamp(16px, 3.6vw, 48px);
-        }
-
-        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-        html, body {
-            background: var(--bg);
-            color: var(--text);
-            font-family: -apple-system, BlinkMacSystemFont, 'Plus Jakarta Sans', sans-serif;
+    <style data-page-style="updates">
+        #vybe-view[data-page="updates"] {
+            width: 100%;
+            max-width: 100%;
             overflow-x: clip;
-            min-height: 100dvh;
-            -webkit-font-smoothing: antialiased;
-        }
-        a { color: inherit; text-decoration: none; }
-        button { font: inherit; color: inherit; background: none; border: none; cursor: pointer; }
-        img { display: block; }
-
-        .ambient-tint {
-            position: fixed;
-            inset: 0 0 auto 0;
-            height: 44vh;
-            z-index: -1;
-            pointer-events: none;
-            background:
-                radial-gradient(ellipse 65% 80% at 18% 0%, rgba(168, 85, 247, 0.16), transparent 70%),
-                radial-gradient(ellipse 55% 70% at 84% 0%, rgba(56, 189, 248, 0.08), transparent 70%);
         }
 
-        /* --- APPLE TV TOP BAR --- */
-        .tv-header {
-            position: sticky;
-            top: 0;
-            z-index: 1000;
+        .u-wrap {
+            width: 100%;
+            max-width: 1580px;
+            min-width: 0;
+            margin: 0;
+            padding: 10px var(--pad) 48px;
             display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 16px;
-            padding: 12px var(--pad);
-            background: rgba(10, 10, 14, 0.74);
-            backdrop-filter: blur(24px) saturate(180%);
-            -webkit-backdrop-filter: blur(24px) saturate(180%);
-            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            flex-direction: column;
+            gap: 20px;
+            overflow-x: clip;
         }
-        .brand { font-size: 1.36rem; font-weight: 800; letter-spacing: -0.04em; white-space: nowrap; }
-        .brand span { color: var(--accent-bright); }
 
-        .tv-nav-pill {
+        /* --- HEADER ROW --- */
+        .u-head {
             display: flex;
-            align-items: center;
-            gap: 2px;
-            padding: 4px;
-            border-radius: 999px;
-            background: var(--glass);
-            border: 1px solid var(--glass-border);
-            box-shadow: var(--glass-shine);
-        }
-        .tv-nav-pill a {
-            padding: 6px 14px;
-            border-radius: 999px;
-            font-size: 0.83rem;
-            font-weight: 600;
-            color: rgba(245, 245, 247, 0.72);
-            transition: background 0.2s ease, color 0.2s ease;
-            white-space: nowrap;
-        }
-        .tv-nav-pill a:hover { color: #fff; background: rgba(255, 255, 255, 0.09); }
-        .tv-nav-pill a.active { background: #fff; color: #000; }
-
-        .header-right { display: flex; align-items: center; gap: 10px; }
-        .auth-pill {
-            height: 36px;
-            padding: 0 15px;
-            border-radius: 999px;
-            background: #fff;
-            color: #000;
-            font-size: 0.82rem;
-            font-weight: 700;
-            display: inline-flex;
-            align-items: center;
-            gap: 7px;
-            white-space: nowrap;
-        }
-        .auth-pill.avatar-only { padding: 0; background: none; }
-
-        .mobile-refresh-pill {
-            display: none;
-            height: 34px;
-            padding: 0 13px;
-            border-radius: 999px;
-            background: var(--glass);
-            border: 1px solid var(--glass-border);
-            box-shadow: var(--glass-shine);
-            font-size: 0.78rem;
-            font-weight: 600;
-            align-items: center;
-            gap: 6px;
-        }
-
-        /* --- PAGE SHELL & CONTROLS --- */
-        .page-shell { max-width: 920px; margin: 0 auto; padding: 30px var(--pad) 54px; }
-
-        .updates-hero {
-            display: flex;
-            flex-wrap: wrap;
             align-items: flex-end;
             justify-content: space-between;
-            gap: 16px;
-            margin-bottom: 22px;
-        }
-        .page-title { font-size: clamp(1.75rem, 3.6vw, 2.55rem); font-weight: 800; letter-spacing: -0.03em; line-height: 1.08; }
-        .page-sub { margin-top: 6px; font-size: 0.88rem; color: var(--muted); font-weight: 500; }
-
-        .controls-bar {
-            display: flex;
+            gap: 14px;
             flex-wrap: wrap;
-            align-items: center;
-            justify-content: space-between;
-            gap: 10px;
-            margin-bottom: 20px;
         }
-        .segmented {
-            display: inline-flex;
-            padding: 3px;
-            border-radius: 999px;
-            background: rgba(255, 255, 255, 0.08);
-            border: 1px solid rgba(255, 255, 255, 0.09);
-            overflow-x: auto;
-            scrollbar-width: none;
-            max-width: 100%;
-        }
-        .segmented::-webkit-scrollbar { display: none; }
-        .seg-btn {
-            padding: 7px 14px;
-            border-radius: 999px;
-            font-size: 0.8rem;
-            font-weight: 600;
-            color: rgba(245, 245, 247, 0.72);
-            transition: background 0.18s ease, color 0.18s ease;
-            white-space: nowrap;
-        }
-        .seg-btn.active { background: #fff; color: #000; }
-
-        .pill-btn {
-            height: 36px;
-            padding: 0 14px;
-            border-radius: 999px;
-            background: rgba(255, 255, 255, 0.08);
-            border: 1px solid rgba(255, 255, 255, 0.12);
-            font-size: 0.8rem;
-            font-weight: 600;
+        .u-kicker {
             display: inline-flex;
             align-items: center;
             gap: 7px;
-            transition: background 0.18s ease;
+            font-size: 0.72rem;
+            font-weight: 800;
+            letter-spacing: 0.09em;
+            text-transform: uppercase;
+            color: var(--yellow);
+            margin-bottom: 6px;
+        }
+        .u-pulse {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: #34d399;
+            box-shadow: 0 0 10px rgba(52, 211, 153, 0.8);
+        }
+        .u-title {
+            font-size: clamp(1.75rem, 3.4vw, 2.7rem);
+            font-weight: 800;
+            letter-spacing: -0.035em;
+            line-height: 1.04;
+        }
+        .u-head-right { display: flex; align-items: center; gap: 10px; }
+        .u-meta-chip {
+            height: 38px;
+            padding: 0 14px;
+            border-radius: 999px;
+            font-size: 0.78rem;
+            font-weight: 700;
+            color: var(--muted);
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
             white-space: nowrap;
         }
-        .pill-btn:hover { background: rgba(255, 255, 255, 0.16); }
+        .u-meta-chip strong { color: var(--yellow); }
 
-        /* --- UPDATE FEED CARDS --- */
-        .notif-list { display: flex; flex-direction: column; gap: 12px; }
+        .u-refresh {
+            height: 38px;
+            padding: 0 15px;
+            border-radius: 999px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: var(--text);
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            transition: transform 0.2s var(--spring), border-color 0.18s ease, color 0.18s ease;
+        }
+        .u-refresh:hover { border-color: var(--border-hi); color: var(--yellow); transform: translateY(-1px); }
+        .u-refresh:active { transform: scale(0.95); }
+        .u-refresh.spinning i { animation: uSpin 0.75s linear infinite; }
+        @keyframes uSpin { to { transform: rotate(360deg); } }
 
-        .notif-card {
+        /* --- GLIDING FILTER BAR --- */
+        .u-bar {
             width: 100%;
-            text-align: left;
-            padding: 18px 20px;
-            border-radius: 18px;
-            background: var(--surface);
-            border: 1px solid rgba(255, 255, 255, 0.08);
+            min-width: 0;
             display: flex;
-            align-items: flex-start;
-            gap: 16px;
-            transition: transform 0.24s var(--ease), background 0.2s ease, border-color 0.2s ease;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
         }
-        .notif-card:hover {
-            transform: translateY(-2px);
-            background: var(--surface-2);
-            border-color: rgba(255, 255, 255, 0.18);
+        .u-tabs {
+            position: relative;
+            display: inline-grid;
+            grid-template-columns: repeat(4, auto);
+            max-width: 100%;
+            padding: 4px;
+            border-radius: 999px;
+            isolation: isolate;
+        }
+        .u-glider {
+            position: absolute;
+            top: 4px;
+            left: 0;
+            height: calc(100% - 8px);
+            border-radius: 999px;
+            background: var(--vybe-grad);
+            box-shadow: 0 6px 18px -4px rgba(255, 196, 12, 0.48);
+            z-index: 0;
+            pointer-events: none;
+            opacity: 0;
+            transition: transform 0.34s var(--spring), width 0.34s var(--spring), opacity 0.2s ease;
+            will-change: transform, width;
+        }
+        .u-glider.ready { opacity: 1; }
+        .u-tab {
+            position: relative;
+            z-index: 1;
+            min-width: 0;
+            height: 38px;
+            padding: 0 18px;
+            border-radius: 999px;
+            font-size: 0.82rem;
+            font-weight: 700;
+            color: rgba(250, 246, 235, 0.64);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            white-space: nowrap;
+            overflow: hidden;
+            -webkit-tap-highlight-color: transparent;
+            transition: color 0.2s ease;
+        }
+        .u-tab:hover { color: var(--text); }
+        .u-tab.active { color: var(--ink); }
+        .u-tab-cnt { font-size: 0.68rem; font-weight: 800; opacity: 0.72; }
+
+        /* --- SPLIT-PANE DISPATCH WORKSPACE --- */
+        .u-grid {
+            width: 100%;
+            min-width: 0;
+            display: grid;
+            grid-template-columns: minmax(340px, 470px) minmax(0, 1fr);
+            gap: 22px;
+            align-items: start;
         }
 
-        .notif-orb {
-            width: 46px;
-            height: 46px;
+        /* Left Timeline Stream */
+        .u-feed {
+            width: 100%;
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .u-group-lbl {
+            font-size: 0.69rem;
+            font-weight: 800;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            color: var(--muted);
+            padding: 8px 4px 2px;
+        }
+        .u-group-lbl:first-child { padding-top: 0; }
+
+        /* Semantic Category Tints */
+        .u-orb {
+            width: 42px;
+            height: 42px;
             border-radius: 14px;
             display: grid;
             place-items: center;
-            font-size: 1.1rem;
+            font-size: 0.96rem;
             flex-shrink: 0;
-            background: rgba(168, 85, 247, 0.16);
-            color: var(--accent-bright);
-            border: 1px solid rgba(192, 132, 252, 0.28);
+            background: rgba(255, 212, 59, 0.14);
+            color: var(--yellow);
+            border: 1px solid var(--border-hi);
         }
-        .notif-orb.vip { background: rgba(251, 191, 36, 0.14); color: var(--gold); border-color: rgba(251, 191, 36, 0.32); }
-        .notif-orb.warn { background: rgba(249, 115, 22, 0.14); color: var(--warn); border-color: rgba(249, 115, 22, 0.32); }
-        .notif-orb.patch { background: rgba(56, 189, 248, 0.14); color: var(--cyan); border-color: rgba(56, 189, 248, 0.32); }
+        .u-orb.vip { background: var(--vybe-grad); color: var(--ink); border-color: transparent; }
+        .u-orb.patch { background: rgba(56, 189, 248, 0.14); color: #38bdf8; border-color: rgba(56, 189, 248, 0.34); }
+        .u-orb.warn { background: rgba(249, 115, 22, 0.16); color: #fb923c; border-color: rgba(249, 115, 22, 0.36); }
 
-        .notif-body-col { flex: 1; min-width: 0; }
-        .notif-top { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 5px; }
-        .notif-title { font-size: 1rem; font-weight: 700; color: #fff; line-height: 1.3; letter-spacing: -0.01em; }
-        .notif-time { font-size: 0.74rem; font-weight: 600; color: var(--muted); white-space: nowrap; flex-shrink: 0; }
-        .notif-snippet {
-            font-size: 0.88rem;
-            color: rgba(245, 245, 247, 0.72);
-            line-height: 1.55;
+        .u-item {
+            width: 100%;
+            max-width: 100%;
+            min-width: 0;
+            border-radius: 22px;
+            background: linear-gradient(155deg, rgba(255, 214, 70, 0.055) 0%, rgba(19, 17, 11, 0.78) 100%);
+            border: 1px solid rgba(255, 214, 74, 0.11);
+            overflow: hidden;
+            transition: transform 0.22s var(--spring), border-color 0.2s ease, background 0.2s ease;
+        }
+        .u-item:hover {
+            border-color: var(--border-hi);
+            background: linear-gradient(155deg, rgba(255, 214, 70, 0.11) 0%, rgba(24, 21, 13, 0.88) 100%);
+        }
+        .u-item.selected {
+            border-color: var(--yellow);
+            background: linear-gradient(155deg, rgba(255, 214, 70, 0.16) 0%, rgba(26, 22, 12, 0.92) 100%);
+            box-shadow: var(--shine), 0 14px 32px -12px rgba(255, 196, 12, 0.24);
+        }
+
+        .u-item-btn {
+            width: 100%;
+            text-align: left;
+            padding: 15px 16px;
+            display: flex;
+            align-items: flex-start;
+            gap: 13px;
+            min-width: 0;
+        }
+        .u-item-main { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 5px; }
+        .u-item-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-width: 0; }
+        .u-tag-row { display: inline-flex; align-items: center; gap: 6px; min-width: 0; }
+        .u-kind-pill {
+            padding: 2px 7px;
+            border-radius: 6px;
+            background: rgba(255, 212, 59, 0.12);
+            color: var(--yellow);
+            font-size: 0.62rem;
+            font-weight: 800;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+        }
+        .u-kind-pill.patch { background: rgba(56, 189, 248, 0.14); color: #38bdf8; }
+        .u-kind-pill.warn { background: rgba(249, 115, 22, 0.16); color: #fb923c; }
+        .u-kind-pill.vip { background: var(--vybe-grad); color: var(--ink); }
+        .u-new-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: var(--yellow);
+            box-shadow: 0 0 8px var(--yellow);
+            flex-shrink: 0;
+        }
+        .u-time { font-size: 0.72rem; font-weight: 600; color: var(--muted); white-space: nowrap; flex-shrink: 0; }
+
+        .u-item-title {
+            font-family: 'Bricolage Grotesque', 'Plus Jakarta Sans', sans-serif;
+            font-size: 0.98rem;
+            font-weight: 700;
+            line-height: 1.25;
+            color: var(--text);
+            overflow-wrap: break-word;
+        }
+        .u-item-snip {
+            font-size: 0.82rem;
+            line-height: 1.48;
+            color: rgba(250, 246, 235, 0.66);
             display: -webkit-box;
             -webkit-line-clamp: 2;
             -webkit-box-orient: vertical;
             overflow: hidden;
         }
-        .notif-foot {
-            margin-top: 10px;
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            font-size: 0.78rem;
-            font-weight: 700;
-            color: var(--accent-bright);
+        .u-chev {
+            align-self: center;
+            color: var(--muted);
+            font-size: 0.74rem;
+            flex-shrink: 0;
+            transition: transform 0.24s var(--ease), color 0.18s ease;
         }
-        .notif-card:hover .notif-foot i { transform: translateX(3px); }
-        .notif-foot i { font-size: 0.68rem; transition: transform 0.2s var(--ease); }
+        .u-item.selected .u-chev { color: var(--yellow); }
+
+        /* Inline Expandable Drawer (Hidden on Desktop where Split Reader is Active) */
+        .u-inline-drawer { display: none; }
+
+        /* --- RIGHT STICKY EDITORIAL READER (DESKTOP) --- */
+        .u-reader {
+            position: sticky;
+            top: calc(var(--top-h) + 16px);
+            min-height: 420px;
+            border-radius: 30px;
+            padding: clamp(24px, 3vw, 34px);
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            overflow: hidden;
+            isolation: isolate;
+        }
+        .u-reader::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            z-index: -1;
+            pointer-events: none;
+            background: radial-gradient(65% 55% at 0% 0%, var(--r-glow, rgba(255, 212, 59, 0.18)), transparent 70%);
+            transition: opacity 0.3s ease;
+        }
+        .u-reader[data-kind="patch"] { --r-glow: rgba(56, 189, 248, 0.18); }
+        .u-reader[data-kind="warn"] { --r-glow: rgba(249, 115, 22, 0.2); }
+        .u-reader[data-kind="vip"] { --r-glow: rgba(255, 196, 12, 0.24); }
+
+        .u-r-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+        .u-r-badge-wrap { display: flex; align-items: center; gap: 12px; min-width: 0; }
+        .u-r-meta { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+        .u-r-date { font-size: 0.78rem; font-weight: 600; color: var(--muted); }
+
+        .u-r-nav { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+        .u-r-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: rgba(9, 8, 5, 0.56);
+            border: 1px solid var(--border);
+            color: var(--text);
+            font-size: 0.8rem;
+            display: grid;
+            place-items: center;
+            transition: transform 0.2s var(--spring), border-color 0.18s ease, color 0.18s ease;
+        }
+        .u-r-icon:hover { border-color: var(--border-hi); color: var(--yellow); transform: scale(1.06); }
+        .u-r-icon:disabled { opacity: 0.3; pointer-events: none; }
+
+        .u-r-content { display: flex; flex-direction: column; gap: 14px; animation: exIn 0.22s var(--ease); }
+        @keyframes exIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+
+        .u-r-title {
+            font-size: clamp(1.5rem, 2.3vw, 2.15rem);
+            font-weight: 800;
+            letter-spacing: -0.03em;
+            line-height: 1.12;
+        }
+        .u-r-body {
+            font-size: 0.96rem;
+            line-height: 1.75;
+            color: rgba(250, 246, 235, 0.86);
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+        }
+        .u-r-foot {
+            margin-top: auto;
+            padding-top: 18px;
+            border-top: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+        .u-r-hint { font-size: 0.74rem; color: var(--muted); font-weight: 600; }
+        .u-cta { height: 42px; padding: 0 22px; font-size: 0.84rem; }
+        .u-cta[hidden] { display: none; }
 
         /* Skeletons & Empty State */
-        .skel-card {
-            height: 112px;
-            border-radius: 18px;
-            background: linear-gradient(90deg, #121216 25%, #1c1c24 50%, #121216 75%);
-            background-size: 200% 100%;
-            animation: sk 1.4s ease infinite;
-        }
-        @keyframes sk { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
-
-        .empty-card {
-            padding: 56px 20px;
+        .u-skel {
+            width: 100%;
+            height: 98px;
             border-radius: 22px;
-            background: var(--surface);
-            border: 1px solid rgba(255, 255, 255, 0.08);
+            background: linear-gradient(90deg, #13110c 25%, #231e12 50%, #13110c 75%);
+            background-size: 200% 100%;
+            animation: vShimmer 1.3s ease infinite;
+        }
+        .u-empty {
+            width: 100%;
+            padding: 52px 22px;
+            border-radius: 28px;
             text-align: center;
             display: flex;
             flex-direction: column;
             align-items: center;
-            gap: 8px;
+            gap: 10px;
         }
-        .empty-card i { font-size: 2.2rem; color: rgba(255, 255, 255, 0.2); margin-bottom: 4px; }
-        .empty-card h3 { font-size: 1.1rem; font-weight: 700; }
-        .empty-card p { font-size: 0.86rem; color: var(--muted); }
+        .u-empty i { font-size: 1.9rem; color: var(--yellow); opacity: 0.82; }
+        .u-empty h3 { font-size: 1.12rem; font-weight: 800; }
+        .u-empty p { font-size: 0.84rem; color: var(--muted); max-width: 320px; line-height: 1.5; }
+        .u-empty-btn { height: 40px; padding: 0 20px; font-size: 0.84rem; margin-top: 6px; }
 
-        /* --- FROSTED DETAIL MODAL --- */
-        .modal-bg {
-            position: fixed;
-            inset: 0;
-            z-index: 2500;
-            background: rgba(0, 0, 0, 0.78);
-            backdrop-filter: blur(18px);
-            -webkit-backdrop-filter: blur(18px);
-            display: none;
-            align-items: center;
-            justify-content: center;
-            padding: 16px;
-        }
-        .modal-bg.open { display: flex; }
-        .modal-card {
-            position: relative;
-            width: min(600px, 100%);
-            max-height: 85dvh;
-            overflow-y: auto;
-            padding: 26px;
-            border-radius: 24px;
-            background: #14141a;
-            border: 1px solid var(--glass-border);
-            box-shadow: 0 30px 70px rgba(0, 0, 0, 0.85), var(--glass-shine);
-        }
-        .modal-x {
-            position: absolute;
-            top: 16px;
-            right: 16px;
-            width: 34px;
-            height: 34px;
-            border-radius: 50%;
-            background: rgba(255, 255, 255, 0.08);
-            color: var(--muted);
-            font-size: 1.2rem;
-            display: grid;
-            place-items: center;
-        }
-        .modal-x:hover { color: #fff; background: rgba(255, 255, 255, 0.16); }
-        .modal-title { font-size: 1.32rem; font-weight: 800; letter-spacing: -0.02em; padding-right: 40px; line-height: 1.25; }
-        .modal-meta { margin: 8px 0 18px; font-size: 0.78rem; font-weight: 600; color: var(--muted); display: inline-flex; align-items: center; gap: 6px; }
-        .modal-body-text { font-size: 0.94rem; color: rgba(245, 245, 247, 0.86); line-height: 1.7; white-space: pre-wrap; overflow-wrap: anywhere; }
-        .modal-cta {
-            margin-top: 22px;
-            height: 42px;
-            padding: 0 22px;
-            border-radius: 999px;
-            background: #fff;
-            color: #000;
-            font-size: 0.86rem;
-            font-weight: 700;
-            display: none;
-            align-items: center;
-            gap: 8px;
-            width: fit-content;
-        }
-        .modal-cta:hover { opacity: 0.9; }
+        /* =========================================================
+           RESPONSIVE: TABLET & ULTRA-CLEAN NATIVE MOBILE
+        ========================================================= */
+        @media (max-width: 1040px) {
+            .u-grid { grid-template-columns: minmax(0, 1fr); }
+            .u-reader { display: none; }
 
-        .toast {
-            position: fixed;
-            top: 74px;
-            right: var(--pad);
-            z-index: 3000;
-            padding: 10px 18px;
-            border-radius: 999px;
-            background: rgba(28, 28, 34, 0.94);
-            backdrop-filter: blur(18px);
-            -webkit-backdrop-filter: blur(18px);
-            border: 1px solid var(--glass-border);
-            font-size: 0.82rem;
-            font-weight: 600;
-            opacity: 0;
-            transform: translateY(-10px);
-            pointer-events: none;
-            transition: opacity 0.2s ease, transform 0.2s ease;
-        }
-        .toast.show { opacity: 1; transform: translateY(0); }
+            /* Smooth Native Inline Accordion on Mobile & Tablet */
+            .u-inline-drawer {
+                display: grid;
+                grid-template-rows: 0fr;
+                transition: grid-template-rows 0.28s var(--ease);
+            }
+            .u-item.expanded .u-inline-drawer { grid-template-rows: 1fr; }
+            .u-item.expanded .u-item-snip { display: none; }
+            .u-item.expanded .u-chev { transform: rotate(90deg); color: var(--yellow); }
 
-        .bottom-nav, .global-bottom-fade { display: none; }
+            .u-inline-inner { overflow: hidden; }
+            .u-inline-pad {
+                padding: 2px 16px 16px;
+                display: flex;
+                flex-direction: column;
+                gap: 14px;
+            }
+            .u-inline-body {
+                padding-top: 12px;
+                border-top: 1px solid var(--border);
+                font-size: 0.88rem;
+                line-height: 1.68;
+                color: rgba(250, 246, 235, 0.86);
+                white-space: pre-wrap;
+                overflow-wrap: anywhere;
+            }
+            .u-inline-acts {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 10px;
+                flex-wrap: wrap;
+            }
+            .u-inline-acts .v-btn { height: 38px; padding: 0 18px; font-size: 0.8rem; }
+            .u-inline-share {
+                height: 36px;
+                padding: 0 13px;
+                border-radius: 999px;
+                background: rgba(255, 212, 59, 0.1);
+                border: 1px solid var(--border);
+                color: var(--yellow);
+                font-size: 0.76rem;
+                font-weight: 700;
+                display: inline-flex;
+                align-items: center;
+                gap: 6px;
+            }
+        }
 
         @media (max-width: 960px) {
-            body { padding-bottom: 92px; }
-            .tv-nav-pill, .auth-pill, #refreshDesktopBtn { display: none !important; }
-            .mobile-refresh-pill { display: inline-flex; }
-            .tv-header { padding: 11px 16px; }
-            .page-shell { padding: 18px 16px 32px; }
-            .notif-card { padding: 15px; gap: 13px; }
-            .notif-orb { width: 40px; height: 40px; border-radius: 12px; font-size: 0.96rem; }
-            .notif-top { flex-direction: column; gap: 2px; }
+            .u-wrap { padding: 6px 16px 34px; gap: 16px; }
+            .u-title { font-size: 1.62rem; }
+            .u-meta-chip { display: none; }
+            .u-refresh { height: 36px; padding: 0 13px; font-size: 0.76rem; }
 
-            .bottom-nav {
-                display: flex;
-                position: fixed;
-                bottom: 14px;
-                left: 50%;
-                transform: translateX(-50%);
-                width: min(92%, 420px);
-                height: 58px;
-                padding: 0 8px;
-                border-radius: 999px;
-                background: rgba(24, 24, 30, 0.78);
-                backdrop-filter: blur(26px) saturate(190%);
-                -webkit-backdrop-filter: blur(26px) saturate(190%);
-                border: 1px solid rgba(255, 255, 255, 0.16);
-                box-shadow: var(--glass-shine), 0 18px 40px rgba(0, 0, 0, 0.68);
-                z-index: 999;
+            /* Locked 4-Column Gliding Tab Bar (Zero Overflow on 393px iPhone) */
+            .u-tabs {
+                display: grid;
+                grid-template-columns: repeat(4, minmax(0, 1fr));
+                width: 100%;
+                padding: 4px;
             }
-            .bottom-nav-item { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; color: rgba(255, 255, 255, 0.56); font-size: 1.08rem; }
-            .bottom-nav-item span { font-size: 0.62rem; font-weight: 600; }
-            .bottom-nav-item.active { color: #fff; }
-            .bottom-nav-item.active i { color: var(--accent-bright); }
-            .global-bottom-fade { display: block; position: fixed; inset-inline: 0; bottom: 0; height: 84px; background: linear-gradient(0deg, rgba(0, 0, 0, 0.94), transparent); pointer-events: none; z-index: 990; }
+            .u-tab { width: 100%; padding: 0 4px; font-size: 0.76rem; height: 38px; }
+            .u-tab-cnt { display: none; }
+
+            .u-item { border-radius: 20px; }
+            .u-item-btn { padding: 13px 14px; gap: 11px; }
+            .u-orb { width: 38px; height: 38px; border-radius: 12px; font-size: 0.88rem; }
+            .u-item-title { font-size: 0.94rem; }
+            .u-item-snip { font-size: 0.8rem; }
         }
     </style>
+
+    <script>
+        (function () {
+            const p = localStorage.getItem("dramakan_user_plan") || "";
+            if (p.includes("Premium") || p.includes("Crown")) {
+                document.documentElement.classList.add("premium-ad-free-mode");
+            }
+        })();
+    </script>
+
+    <script src="feedback-popup.js" defer></script>
+    <script type="module" src="vybe.js"></script>
 </head>
 <body>
+    <main id="vybe-view" data-page="updates">
+        <div class="u-wrap">
+            <!-- HEADER -->
+            <header class="u-head">
+                <div>
+                    <span class="u-kicker"><span class="u-pulse" aria-hidden="true"></span> VYBE Dispatch</span>
+                    <h1 class="u-title">Updates &amp; Drops</h1>
+                </div>
 
-    <div class="ambient-tint" aria-hidden="true"></div>
+                <div class="u-head-right">
+                    <span class="u-meta-chip v-glass" id="updatesMeta"><strong>--</strong> live dispatches</span>
+                    <button type="button" class="u-refresh v-glass" id="refreshBtn" aria-label="Refresh updates">
+                        <i class="fas fa-rotate-right"></i><span>Refresh</span>
+                    </button>
+                </div>
+            </header>
 
-    <header class="tv-header">
-        <a href="index.html" class="brand">Drama<span>Kan</span></a>
-
-        <nav class="tv-nav-pill" aria-label="Main Navigation">
-            <a href="index.html">Home</a>
-            <a href="category.html?c=binge-worthy-series">TV Shows</a>
-            <a href="category.html?c=blockbuster-movies">Movies</a>
-            <a href="category.html?c=hit-anime">Anime</a>
-            <a href="category.html?c=best-of-asian-dramas">Asian</a>
-            <a href="mylist.html">My List</a>
-            <a href="updates.html" class="active">Updates</a>
-        </nav>
-
-        <div class="header-right">
-            <a href="login.html" class="auth-pill" id="topAuthBtn"><i class="fa-solid fa-user"></i> Sign In</a>
-            <button type="button" class="mobile-refresh-pill" id="refreshMobileBtn" aria-label="Refresh updates"><i class="fas fa-rotate-right"></i> Refresh</button>
-        </div>
-    </header>
-
-    <div id="toast" class="toast" role="status" aria-live="polite"></div>
-
-    <main class="page-shell">
-        <section class="updates-hero" aria-label="Updates Overview">
-            <div>
-                <h1 class="page-title">Updates &amp; Alerts</h1>
-                <p class="page-sub" id="updatesMeta">Latest announcements, patches, and VIP drops.</p>
+            <!-- GLIDING FILTER PILLS -->
+            <div class="u-bar">
+                <div class="u-tabs v-glass" id="filterTabs" role="tablist" aria-label="Filter Updates">
+                    <div class="u-glider" id="filterGlider" aria-hidden="true"></div>
+                    <button type="button" class="u-tab active" role="tab" aria-selected="true" data-kind="all">
+                        <span>All</span><span class="u-tab-cnt" id="cnt-all">0</span>
+                    </button>
+                    <button type="button" class="u-tab" role="tab" aria-selected="false" data-kind="patch">
+                        <span>Patches</span><span class="u-tab-cnt" id="cnt-patch">0</span>
+                    </button>
+                    <button type="button" class="u-tab" role="tab" aria-selected="false" data-kind="vip">
+                        <span>VIP</span><span class="u-tab-cnt" id="cnt-vip">0</span>
+                    </button>
+                    <button type="button" class="u-tab" role="tab" aria-selected="false" data-kind="warn">
+                        <span>Alerts</span><span class="u-tab-cnt" id="cnt-warn">0</span>
+                    </button>
+                </div>
             </div>
-        </section>
 
-        <div class="controls-bar">
-            <div class="segmented" id="filterTabs" role="tablist" aria-label="Filter Updates">
-                <button type="button" class="seg-btn active" data-kind="all">All</button>
-                <button type="button" class="seg-btn" data-kind="patch">Patches</button>
-                <button type="button" class="seg-btn" data-kind="vip">VIP &amp; Offers</button>
-                <button type="button" class="seg-btn" data-kind="warn">Alerts</button>
+            <!-- SPLIT-PANE DISPATCH WORKSPACE (TIMELINE + STICKY READER) -->
+            <div class="u-grid">
+                <section id="updatesFeed" class="u-feed" aria-label="Announcements Feed" aria-live="polite">
+                    <div class="u-skel"></div>
+                    <div class="u-skel"></div>
+                    <div class="u-skel"></div>
+                </section>
+
+                <aside id="updateReader" class="u-reader v-glass" aria-label="Announcement Reader" aria-live="polite">
+                    <div class="u-r-top">
+                        <div class="u-r-badge-wrap">
+                            <div class="u-orb" id="readerOrb"><i class="fas fa-bullhorn"></i></div>
+                            <div class="u-r-meta">
+                                <span class="u-kind-pill" id="readerKind">Dispatch</span>
+                                <time class="u-r-date" id="readerDate">Loading...</time>
+                            </div>
+                        </div>
+                        <div class="u-r-nav">
+                            <button type="button" class="u-r-icon" id="readerPrev" title="Newer update" aria-label="Newer update"><i class="fas fa-chevron-up"></i></button>
+                            <button type="button" class="u-r-icon" id="readerNext" title="Older update" aria-label="Older update"><i class="fas fa-chevron-down"></i></button>
+                            <button type="button" class="u-r-icon" id="readerShare" title="Share" aria-label="Share update"><i class="fas fa-arrow-up-from-bracket"></i></button>
+                        </div>
+                    </div>
+
+                    <div class="u-r-content" id="readerBodyWrap">
+                        <h2 class="u-r-title" id="readerTitle">Loading dispatches...</h2>
+                        <p class="u-r-body" id="readerBody">Syncing the latest announcements from VYBE.</p>
+                    </div>
+
+                    <div class="u-r-foot">
+                        <a href="#" id="readerCta" class="v-btn v-btn-primary u-cta" hidden>Open Details <i class="fas fa-arrow-right"></i></a>
+                        <span class="u-r-hint">Use ↑ ↓ keys to browse</span>
+                    </div>
+                </aside>
             </div>
-            <button type="button" class="pill-btn" id="refreshDesktopBtn"><i class="fas fa-rotate-right"></i> Refresh</button>
         </div>
-
-        <section id="page-notifications-list" class="notif-list" aria-label="Announcements Feed">
-            <div class="skel-card"></div>
-            <div class="skel-card"></div>
-            <div class="skel-card"></div>
-        </section>
     </main>
 
-    <!-- DETAIL SHEET MODAL -->
-    <div class="modal-bg" id="updateModal" role="dialog" aria-modal="true" aria-labelledby="modal-update-title">
-        <div class="modal-card">
-            <button type="button" class="modal-x" id="closeUpdateBtn" aria-label="Close">&times;</button>
-            <h2 id="modal-update-title" class="modal-title">Title</h2>
-            <div id="modal-update-time" class="modal-meta"><i class="far fa-clock"></i> <span>Just now</span></div>
-            <div id="modal-update-body" class="modal-body-text"></div>
-            <a id="modal-update-link" href="#" class="modal-cta">View Details <i class="fas fa-arrow-right"></i></a>
-        </div>
-    </div>
-
-    <!-- SINGLE CONSISTENT MOBILE BOTTOM BAR -->
-    <nav class="bottom-nav" aria-label="Mobile Navigation">
-        <a href="index.html" class="bottom-nav-item"><i class="fa-solid fa-house"></i><span>Home</span></a>
-        <a href="category.html" class="bottom-nav-item"><i class="fa-solid fa-compass"></i><span>Browse</span></a>
-        <a href="updates.html" class="bottom-nav-item active"><i class="fa-solid fa-bell"></i><span>Updates</span></a>
-        <a href="mylist.html" class="bottom-nav-item"><i class="fa-solid fa-bookmark"></i><span>My List</span></a>
-        <a href="login.html" class="bottom-nav-item" id="bottomAuthBtn"><i class="fa-solid fa-user"></i><span>Profile</span></a>
-    </nav>
-    <div class="global-bottom-fade" aria-hidden="true"></div>
-
-    <script type="module">
+    <script type="module" data-page-script="updates">
         "use strict";
 
-        import { initializeApp, getApps, getApp } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-app.js";
-        import { getFirestore, doc, getDoc, updateDoc, collection, query, orderBy, limit, getDocs } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
-        import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-auth.js";
-
-        const app = getApps().length ? getApp() : initializeApp({
-            apiKey: "AIzaSyB7i67_T7fs87BHIY2Pxs6KRAknhXrowIA",
-            authDomain: "dramakan007.firebaseapp.com",
-            projectId: "dramakan007"
-        });
-        const db = getFirestore(app);
-        const auth = getAuth(app);
-
-        const $ = (id) => document.getElementById(id);
-        const listEl = $("page-notifications-list");
+        const CACHE_KEY = "Dramakan_Community_Cache";
+        const CACHE_TIME_KEY = "Dramakan_Community_Time";
         const CACHE_TTL = 3600000;
-        let updates = [], activeFilter = "all", toastT = null;
+        let cleanups = [];
 
-        const toast = (m) => { const el = $("toast"); el.textContent = m; el.classList.add("show"); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove("show"), 2000); };
-
-        function classifyUpdate(title = "") {
-            const t = title.toLowerCase();
-            if (t.includes("vip") || title.includes("🎉") || title.includes("🎁")) return { kind: "vip", icon: "fa-crown", cls: "vip" };
-            if (t.includes("warning") || t.includes("alert") || title.includes("⚠️")) return { kind: "warn", icon: "fa-triangle-exclamation", cls: "warn" };
-            if (t.includes("patch") || t.includes("update") || title.includes("🚀")) return { kind: "patch", icon: "fa-rocket", cls: "patch" };
-            return { kind: "general", icon: "fa-bullhorn", cls: "" };
+        function unmount() {
+            cleanups.forEach((fn) => { try { fn(); } catch {} });
+            cleanups = [];
         }
 
-        function timeAgo(ts) {
-            if (!ts) return "Just now";
-            const d = typeof ts === "number" ? new Date(ts) : new Date(ts.toMillis ? ts.toMillis() : ts);
-            const sec = Math.max(0, Math.floor((Date.now() - d.getTime()) / 1000));
-            const units = [[31536000, "y"], [2592000, "mo"], [86400, "d"], [3600, "h"], [60, "m"]];
-            for (const [s, u] of units) if (sec >= s) return `${Math.floor(sec / s)}${u} ago`;
-            return "Just now";
-        }
+        async function mount(root, Vybe) {
+            unmount();
 
-        function renderFeed() {
-            const items = activeFilter === "all" ? updates : updates.filter((u) => classifyUpdate(u.title).kind === activeFilter);
-            $("updatesMeta").textContent = `${updates.length} community ${updates.length === 1 ? "announcement" : "announcements"}`;
+            const ac = new AbortController();
+            const { signal } = ac;
+            const $ = (id) => root.querySelector(`#${id}`);
+            cleanups.push(() => ac.abort());
 
-            if (!items.length) {
-                listEl.innerHTML = `
-                    <div class="empty-card">
-                        <i class="fas fa-bell-slash"></i>
-                        <h3>${activeFilter === "all" ? "No updates yet" : "Nothing in this category"}</h3>
-                        <p>Check back soon for new features, drops, and announcements.</p>
-                    </div>`;
-                return;
+            const tabsEl = $("filterTabs");
+            const glider = $("filterGlider");
+            const feedEl = $("updatesFeed");
+            const readerEl = $("updateReader");
+
+            let updates = [], filtered = [];
+            let activeFilter = "all", selectedId = null;
+            let prevReadTs = parseInt(localStorage.getItem("Anykan_Last_Read") || "0", 10);
+
+            // Gliding Filter Pill
+            const moveGlider = () => {
+                const act = tabsEl?.querySelector(".u-tab.active");
+                if (!act || !glider) return;
+                glider.style.width = `${act.offsetWidth}px`;
+                glider.style.transform = `translate3d(${act.offsetLeft}px, 0, 0)`;
+                glider.classList.add("ready");
+            };
+            const ro = new ResizeObserver(moveGlider);
+            if (tabsEl) ro.observe(tabsEl);
+            window.addEventListener("resize", moveGlider, { signal });
+            document.fonts?.ready?.then(() => { if (!signal.aborted) moveGlider(); });
+            const glideSync = setTimeout(() => { if (!signal.aborted) moveGlider(); }, 140);
+            cleanups.push(() => { ro.disconnect(); clearTimeout(glideSync); });
+            requestAnimationFrame(moveGlider);
+
+            function classify(title = "") {
+                const t = title.toLowerCase();
+                if (t.includes("vip") || title.includes("🎉") || title.includes("🎁")) return { kind: "vip", label: "VIP & Offer", icon: "fa-crown" };
+                if (t.includes("warning") || t.includes("alert") || title.includes("⚠️")) return { kind: "warn", label: "Alert", icon: "fa-triangle-exclamation" };
+                if (t.includes("patch") || t.includes("update") || title.includes("🚀")) return { kind: "patch", label: "Patch", icon: "fa-rocket" };
+                return { kind: "general", label: "Dispatch", icon: "fa-bullhorn" };
             }
 
-            const frag = document.createDocumentFragment();
-            items.forEach((n) => {
-                const meta = classifyUpdate(n.title);
-                const btn = document.createElement("button");
-                btn.type = "button";
-                btn.className = "notif-card";
-                btn.dataset.openId = n.id;
-                btn.innerHTML = `
-                    <div class="notif-orb ${meta.cls}"><i class="fas ${meta.icon}"></i></div>
-                    <div class="notif-body-col">
-                        <div class="notif-top">
-                            <h3 class="notif-title"></h3>
-                            <span class="notif-time"></span>
-                        </div>
-                        <p class="notif-snippet"></p>
-                        <span class="notif-foot">Read details <i class="fas fa-chevron-right"></i></span>
-                    </div>`;
-                btn.querySelector(".notif-title").textContent = n.title;
-                btn.querySelector(".notif-time").textContent = timeAgo(n.timestamp);
-                btn.querySelector(".notif-snippet").textContent = n.body;
-                frag.appendChild(btn);
-            });
-            listEl.innerHTML = "";
-            listEl.appendChild(frag);
-        }
-
-        function openDetail(id) {
-            const n = updates.find((x) => x.id === id);
-            if (!n) return;
-            $("modal-update-title").textContent = n.title;
-            $("modal-update-time").querySelector("span").textContent = timeAgo(n.timestamp);
-            $("modal-update-body").textContent = n.body;
-
-            const linkEl = $("modal-update-link");
-            const safeLink = n.link && (/^(https?:\/\/|\/|[a-z0-9._-]+\.html)/i).test(n.link.trim()) ? n.link.trim() : "";
-            if (safeLink) { linkEl.href = safeLink; linkEl.style.display = "inline-flex"; }
-            else linkEl.style.display = "none";
-
-            $("updateModal").classList.add("open");
-        }
-
-        async function fetchUpdates(force = false) {
-            const now = Date.now();
-            if (!force) {
-                try {
-                    const cached = localStorage.getItem("Dramakan_Community_Cache");
-                    const cachedAt = parseInt(localStorage.getItem("Dramakan_Community_Time") || "0", 10);
-                    if (cached && now - cachedAt < CACHE_TTL) {
-                        updates = JSON.parse(cached);
-                        renderFeed();
-                        return;
-                    }
-                } catch {}
-            } else {
-                listEl.innerHTML = '<div class="skel-card"></div><div class="skel-card"></div><div class="skel-card"></div>';
+            function timeAgo(ts) {
+                if (!ts) return "Just now";
+                const ms = typeof ts === "number" ? ts : (ts.toMillis ? ts.toMillis() : new Date(ts).getTime());
+                const sec = Math.max(0, Math.floor((Date.now() - ms) / 1000));
+                const units = [[31536000, "y"], [2592000, "mo"], [86400, "d"], [3600, "h"], [60, "m"]];
+                for (const [s, u] of units) if (sec >= s) return `${Math.floor(sec / s)}${u} ago`;
+                return "Just now";
             }
 
-            try {
-                const snap = await getDocs(query(collection(db, "notifications"), orderBy("createdAt", "desc"), limit(30)));
-                updates = [];
-                snap.forEach((docSnap) => {
-                    const d = docSnap.data();
-                    if (d.target === "all" || d.target === "viewers") {
-                        const ts = d.createdAt ? (typeof d.createdAt === "number" ? d.createdAt : (d.createdAt.toMillis ? d.createdAt.toMillis() : now)) : now;
-                        updates.push({ id: docSnap.id, title: d.title || "Update", body: d.message || d.body || "", link: d.link || "", timestamp: ts });
-                    }
+            function fullDate(ts) {
+                if (!ts) return "Just now";
+                const d = new Date(ts);
+                return `${timeAgo(ts)} · ${d.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}`;
+            }
+
+            function bucketLabel(ts, idx) {
+                if (idx === 0) return "Latest Drop";
+                const days = (Date.now() - (ts || 0)) / 86400000;
+                if (days <= 7) return "This Week";
+                if (days <= 30) return "This Month";
+                return "Archive";
+            }
+
+            function normalizeLink(raw = "") {
+                const s = String(raw || "").trim();
+                if (!s || !/^(https?:\/\/|\/|[a-z0-9._-]+\.html)/i.test(s)) return null;
+                const external = /^https?:\/\//i.test(s) && !s.startsWith(location.origin);
+                const href = external ? s : s.replace(/^watch\.html/i, "vybewatch.html").replace(/^index\.html$/i, "index.html");
+                return { href, external };
+            }
+
+            async function shareItem(item) {
+                if (!item) return;
+                const text = `${item.title} — VYBE`;
+                if (navigator.share) {
+                    try { await navigator.share({ title: text, text: item.body.slice(0, 140), url: location.href }); return; } catch {}
+                }
+                navigator.clipboard?.writeText(`${text}\n${item.body}`).then(() => Vybe.toast("Copied update to clipboard")).catch(() => {});
+            }
+
+            function renderReader() {
+                if (!filtered.length) {
+                    readerEl.dataset.kind = "general";
+                    $("readerOrb").className = "u-orb";
+                    $("readerOrb").innerHTML = '<i class="fas fa-bell-slash"></i>';
+                    $("readerKind").className = "u-kind-pill";
+                    $("readerKind").textContent = "Empty";
+                    $("readerDate").textContent = "Nothing selected";
+                    $("readerTitle").textContent = "All caught up";
+                    $("readerBody").textContent = "No dispatches in this category right now. Switch filters or check back soon for fresh VYBE drops.";
+                    $("readerCta").hidden = true;
+                    $("readerPrev").disabled = true;
+                    $("readerNext").disabled = true;
+                    return;
+                }
+
+                const idx = Math.max(0, filtered.findIndex((x) => x.id === selectedId));
+                const item = filtered[idx];
+                selectedId = item.id;
+                const meta = classify(item.title);
+                const linkInfo = normalizeLink(item.link);
+
+                readerEl.dataset.kind = meta.kind;
+                $("readerOrb").className = `u-orb ${meta.kind === "general" ? "" : meta.kind}`.trim();
+                $("readerOrb").innerHTML = `<i class="fas ${meta.icon}"></i>`;
+                $("readerKind").className = `u-kind-pill ${meta.kind === "general" ? "" : meta.kind}`.trim();
+                $("readerKind").textContent = meta.label;
+                $("readerDate").textContent = fullDate(item.timestamp);
+                $("readerTitle").textContent = item.title;
+                $("readerBody").textContent = item.body || "No additional details provided.";
+
+                const cta = $("readerCta");
+                if (linkInfo) {
+                    cta.href = linkInfo.href;
+                    cta.target = linkInfo.external ? "_blank" : "";
+                    cta.rel = linkInfo.external ? "noopener noreferrer" : "";
+                    cta.hidden = false;
+                } else {
+                    cta.hidden = true;
+                }
+
+                $("readerPrev").disabled = idx <= 0;
+                $("readerNext").disabled = idx >= filtered.length - 1;
+            }
+
+            function renderFeed() {
+                const counts = { all: updates.length, patch: 0, vip: 0, warn: 0 };
+                updates.forEach((u) => {
+                    const k = classify(u.title).kind;
+                    if (k in counts) counts[k]++;
                 });
-                localStorage.setItem("Dramakan_Community_Cache", JSON.stringify(updates));
-                localStorage.setItem("Dramakan_Community_Time", String(now));
-                renderFeed();
-                if (force) toast("Updates refreshed");
-            } catch {
-                listEl.innerHTML = '<div class="empty-card"><i class="fas fa-wifi"></i><h3>Unable to load updates</h3><p>Check your connection and tap Refresh.</p></div>';
+                $("cnt-all").textContent = String(counts.all);
+                $("cnt-patch").textContent = String(counts.patch);
+                $("cnt-vip").textContent = String(counts.vip);
+                $("cnt-warn").textContent = String(counts.warn);
+                $("updatesMeta").innerHTML = `<strong>${updates.length}</strong> live ${updates.length === 1 ? "dispatch" : "dispatches"}`;
+
+                filtered = activeFilter === "all" ? updates : updates.filter((u) => classify(u.title).kind === activeFilter);
+                if (filtered.length && !filtered.some((u) => u.id === selectedId)) selectedId = filtered[0].id;
+
+                if (!filtered.length) {
+                    feedEl.innerHTML = `
+                        <div class="u-empty v-glass">
+                            <i class="fas fa-bell-slash"></i>
+                            <h3>${activeFilter === "all" ? "No dispatches yet" : "Nothing in this filter"}</h3>
+                            <p>Check back soon for new VYBE drops, player upgrades, and VIP offers.</p>
+                            ${activeFilter !== "all" ? '<button type="button" class="v-btn v-btn-primary u-empty-btn" data-reset-filter="1">Show All</button>' : ""}
+                        </div>`;
+                    renderReader();
+                    requestAnimationFrame(moveGlider);
+                    return;
+                }
+
+                const frag = document.createDocumentFragment();
+                let lastGroup = "";
+
+                filtered.forEach((n, idx) => {
+                    const grp = bucketLabel(n.timestamp, idx);
+                    if (grp !== lastGroup) {
+                        lastGroup = grp;
+                        const lbl = document.createElement("div");
+                        lbl.className = "u-group-lbl";
+                        lbl.textContent = grp;
+                        frag.appendChild(lbl);
+                    }
+
+                    const meta = classify(n.title);
+                    const isSel = n.id === selectedId;
+                    const isUnread = prevReadTs > 0 && n.timestamp > prevReadTs;
+                    const linkInfo = normalizeLink(n.link);
+
+                    const card = document.createElement("article");
+                    card.className = `u-item${isSel ? " selected expanded" : ""}`;
+                    card.dataset.id = n.id;
+
+                    const btn = document.createElement("button");
+                    btn.type = "button";
+                    btn.className = "u-item-btn";
+                    btn.setAttribute("aria-expanded", String(isSel));
+                    btn.innerHTML = `
+                        <div class="u-orb ${meta.kind === "general" ? "" : meta.kind}"><i class="fas ${meta.icon}"></i></div>
+                        <div class="u-item-main">
+                            <div class="u-item-top">
+                                <span class="u-tag-row">
+                                    <span class="u-kind-pill ${meta.kind === "general" ? "" : meta.kind}">${meta.label}</span>
+                                    ${isUnread ? '<span class="u-new-dot" title="New"></span>' : ""}
+                                </span>
+                                <span class="u-time"></span>
+                            </div>
+                            <h3 class="u-item-title"></h3>
+                            <p class="u-item-snip"></p>
+                        </div>
+                        <i class="fas fa-chevron-right u-chev" aria-hidden="true"></i>`;
+                    btn.querySelector(".u-time").textContent = timeAgo(n.timestamp);
+                    btn.querySelector(".u-item-title").textContent = n.title;
+                    btn.querySelector(".u-item-snip").textContent = n.body;
+
+                    // Inline Drawer for Native Mobile/Tablet Expansion
+                    const drawer = document.createElement("div");
+                    drawer.className = "u-inline-drawer";
+                    drawer.innerHTML = `
+                        <div class="u-inline-inner">
+                            <div class="u-inline-pad">
+                                <p class="u-inline-body"></p>
+                                <div class="u-inline-acts">
+                                    ${linkInfo ? `<a class="v-btn v-btn-primary" href="${linkInfo.href}" ${linkInfo.external ? 'target="_blank" rel="noopener noreferrer"' : ""}>Open Details <i class="fas fa-arrow-right"></i></a>` : ""}
+                                    <button type="button" class="u-inline-share" data-share-id="${n.id}"><i class="fas fa-arrow-up-from-bracket"></i> Share</button>
+                                </div>
+                            </div>
+                        </div>`;
+                    drawer.querySelector(".u-inline-body").textContent = n.body || "No additional details provided.";
+
+                    card.append(btn, drawer);
+                    frag.appendChild(card);
+                });
+
+                feedEl.innerHTML = "";
+                feedEl.appendChild(frag);
+                renderReader();
+                requestAnimationFrame(moveGlider);
             }
+
+            function selectItem(id, toggleOnMobile = false) {
+                const isMobile = window.innerWidth <= 1040;
+                const targetCard = feedEl.querySelector(`.u-item[data-id="${CSS.escape(id)}"]`);
+                if (!targetCard) return;
+
+                if (isMobile && toggleOnMobile && selectedId === id) {
+                    const nowOpen = targetCard.classList.toggle("expanded");
+                    targetCard.querySelector(".u-item-btn")?.setAttribute("aria-expanded", String(nowOpen));
+                    return;
+                }
+
+                selectedId = id;
+                feedEl.querySelectorAll(".u-item").forEach((el) => {
+                    const match = el.dataset.id === id;
+                    el.classList.toggle("selected", match);
+                    el.classList.toggle("expanded", match);
+                    el.querySelector(".u-item-btn")?.setAttribute("aria-expanded", String(match));
+                });
+                renderReader();
+            }
+
+            // Shared Firebase Instance
+            const { auth, db, au, fs } = await Vybe.getFb();
+            if (signal.aborted) return;
+
+            async function fetchUpdates(force = false) {
+                const now = Date.now();
+                const refBtn = $("refreshBtn");
+
+                if (!force) {
+                    try {
+                        const cached = localStorage.getItem(CACHE_KEY);
+                        const cachedAt = parseInt(localStorage.getItem(CACHE_TIME_KEY) || "0", 10);
+                        if (cached && now - cachedAt < CACHE_TTL) {
+                            updates = JSON.parse(cached);
+                            renderFeed();
+                            return;
+                        }
+                    } catch {}
+                } else {
+                    refBtn?.classList.add("spinning");
+                    feedEl.innerHTML = '<div class="u-skel"></div><div class="u-skel"></div><div class="u-skel"></div>';
+                }
+
+                try {
+                    const q = fs.query(fs.collection(db, "notifications"), fs.orderBy("createdAt", "desc"), fs.limit(30));
+                    const snap = await fs.getDocs(q);
+                    if (signal.aborted) return;
+
+                    updates = [];
+                    snap.forEach((docSnap) => {
+                        const d = docSnap.data();
+                        if (d.target === "all" || d.target === "viewers") {
+                            const ts = d.createdAt
+                                ? (typeof d.createdAt === "number" ? d.createdAt : (d.createdAt.toMillis ? d.createdAt.toMillis() : now))
+                                : now;
+                            updates.push({
+                                id: docSnap.id,
+                                title: d.title || "Update",
+                                body: d.message || d.body || "",
+                                link: d.link || "",
+                                timestamp: ts
+                            });
+                        }
+                    });
+                    localStorage.setItem(CACHE_KEY, JSON.stringify(updates));
+                    localStorage.setItem(CACHE_TIME_KEY, String(now));
+                    renderFeed();
+                    if (force) Vybe.toast("Updates synced");
+                } catch {
+                    if (signal.aborted) return;
+                    feedEl.innerHTML = `
+                        <div class="u-empty v-glass">
+                            <i class="fas fa-wifi"></i>
+                            <h3>Unable to load updates</h3>
+                            <p>Check your connection and try syncing again.</p>
+                            <button type="button" class="v-btn v-btn-primary u-empty-btn" data-retry-fetch="1">Retry</button>
+                        </div>`;
+                } finally {
+                    refBtn?.classList.remove("spinning");
+                }
+            }
+
+            // Passive Mark-as-Read (Preserves prevReadTs for New Dots during this session)
+            const unsubAuth = au.onAuthStateChanged(auth, async (user) => {
+                if (signal.aborted) return;
+                if (!user) {
+                    localStorage.setItem("Anykan_Last_Read", String(Date.now()));
+                    return;
+                }
+                const ref = fs.doc(db, "users", user.uid);
+                try {
+                    const snap = await fs.getDoc(ref);
+                    if (snap.exists() && snap.data().lastReadTime) {
+                        prevReadTs = Math.max(prevReadTs, Number(snap.data().lastReadTime) || 0);
+                        if (updates.length) renderFeed();
+                    }
+                    fs.updateDoc(ref, { lastReadTime: Date.now() }).catch(() => {});
+                } catch {}
+            });
+            cleanups.push(() => unsubAuth?.());
+
+            // Delegated Events
+            tabsEl.addEventListener("click", (e) => {
+                const btn = e.target.closest(".u-tab");
+                if (!btn || btn.dataset.kind === activeFilter) return;
+                activeFilter = btn.dataset.kind;
+                tabsEl.querySelectorAll(".u-tab").forEach((b) => {
+                    const on = b === btn;
+                    b.classList.toggle("active", on);
+                    b.setAttribute("aria-selected", String(on));
+                });
+                moveGlider();
+                renderFeed();
+            }, { signal });
+
+            feedEl.addEventListener("click", (e) => {
+                if (e.target.closest("[data-retry-fetch]")) return fetchUpdates(true);
+                if (e.target.closest("[data-reset-filter]")) {
+                    tabsEl.querySelector('[data-kind="all"]')?.click();
+                    return;
+                }
+                const sh = e.target.closest("[data-share-id]");
+                if (sh) {
+                    e.stopPropagation();
+                    shareItem(filtered.find((x) => x.id === sh.dataset.shareId));
+                    return;
+                }
+                const btn = e.target.closest(".u-item-btn");
+                if (btn) {
+                    const card = btn.closest(".u-item");
+                    if (card) selectItem(card.dataset.id, true);
+                }
+            }, { signal });
+
+            $("refreshBtn").addEventListener("click", () => fetchUpdates(true), { signal });
+            $("readerShare").addEventListener("click", () => shareItem(filtered.find((x) => x.id === selectedId)), { signal });
+
+            const stepReader = (dir) => {
+                if (!filtered.length) return;
+                const idx = filtered.findIndex((x) => x.id === selectedId);
+                const next = filtered[idx + dir];
+                if (!next) return;
+                selectItem(next.id, false);
+                feedEl.querySelector(`.u-item[data-id="${CSS.escape(next.id)}"]`)?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+            };
+            $("readerPrev").addEventListener("click", () => stepReader(-1), { signal });
+            $("readerNext").addEventListener("click", () => stepReader(1), { signal });
+
+            document.addEventListener("keydown", (e) => {
+                if (window.innerWidth <= 1040) return;
+                if (document.activeElement?.matches("input, textarea")) return;
+                if (e.key === "ArrowDown") { e.preventDefault(); stepReader(1); }
+                else if (e.key === "ArrowUp") { e.preventDefault(); stepReader(-1); }
+            }, { signal });
+
+            fetchUpdates(false);
         }
 
-        // Events
-        listEl.addEventListener("click", (e) => {
-            const card = e.target.closest("[data-open-id]");
-            if (card) openDetail(card.dataset.openId);
-        });
-
-        $("filterTabs").addEventListener("click", (e) => {
-            const b = e.target.closest(".seg-btn");
-            if (!b || b.dataset.kind === activeFilter) return;
-            document.querySelectorAll("#filterTabs .seg-btn").forEach((x) => x.classList.toggle("active", x === b));
-            activeFilter = b.dataset.kind;
-            renderFeed();
-        });
-
-        $("refreshDesktopBtn").addEventListener("click", () => fetchUpdates(true));
-        $("refreshMobileBtn").addEventListener("click", () => fetchUpdates(true));
-
-        const closeModal = () => $("updateModal").classList.remove("open");
-        $("closeUpdateBtn").addEventListener("click", closeModal);
-        $("updateModal").addEventListener("click", (e) => { if (e.target.id === "updateModal") closeModal(); });
-        document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeModal(); });
-
-        // Instant fetch + passive mark-as-read + avatar sync
-        fetchUpdates(false);
-
-        onAuthStateChanged(auth, async (user) => {
-            if (!user) {
-                localStorage.setItem("Anykan_Last_Read", String(Date.now()));
-                return;
-            }
-            const ref = doc(db, "users", user.uid);
-            updateDoc(ref, { lastReadTime: Date.now() }).catch(() => {});
-
-            try {
-                const snap = await getDoc(ref);
-                if (!snap.exists()) return;
-                const d = snap.data();
-                const fallback = `https://api.dicebear.com/7.x/adventurer/svg?seed=${encodeURIComponent(user.displayName || user.email || "U")}`;
-                const prof = d.profiles?.length
-                    ? (d.profiles.find((p) => p.id === localStorage.getItem("dramakan_active_profile_id")) || d.profiles[0])
-                    : { avatar: d.avatarUrl || user.photoURL || fallback };
-                const av = prof.avatar || fallback;
-                const emoji = av.length <= 10 && !av.includes("http") && !av.includes("data:image");
-
-                const topBtn = $("topAuthBtn"), botBtn = $("bottomAuthBtn");
-                if (topBtn) {
-                    topBtn.href = "profile.html";
-                    topBtn.classList.add("avatar-only");
-                    topBtn.innerHTML = emoji
-                        ? `<div style="width:36px;height:36px;border-radius:50%;background:var(--surface-2);border:1.5px solid var(--accent-bright);display:grid;place-items:center;">${av}</div>`
-                        : `<img src="${av}" alt="Profile" style="width:36px;height:36px;border-radius:50%;object-fit:cover;border:1.5px solid var(--accent-bright);">`;
-                }
-                if (botBtn) {
-                    botBtn.href = "profile.html";
-                    botBtn.innerHTML = emoji
-                        ? `<div style="width:22px;height:22px;border-radius:50%;border:1px solid var(--accent-bright);display:grid;place-items:center;font-size:0.8rem;">${av}</div><span>Profile</span>`
-                        : `<img src="${av}" alt="Profile" style="width:22px;height:22px;border-radius:50%;object-fit:cover;border:1px solid var(--accent-bright);"><span>Profile</span>`;
-                }
-            } catch {}
-        });
+        (window.__VYBE_Q__ ||= []).push(["updates", { mount, unmount }]);
+        window.Vybe?.boot?.("updates");
     </script>
 </body>
 </html>

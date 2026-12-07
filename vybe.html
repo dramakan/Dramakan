@@ -1,0 +1,969 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>VYBE — Watch Movies, Series, Anime &amp; Dramas</title>
+    <meta name="description" content="Stream movies, trending series, hit anime, and Asian dramas in HD on VYBE.">
+    <meta name="robots" content="index, follow">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="VYBE">
+    <meta name="theme-color" content="#090805">
+    <meta name="praxnet-site-verification" content="qvphPqehaeRpS5FpdGtETaRp">
+
+    <link rel="icon" href="/favicon.ico" sizes="any">
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon.png">
+    <link rel="apple-touch-icon" href="/favicon.png">
+    <link rel="manifest" href="/manifest.json">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
+    <link rel="stylesheet" href="vybe.css">
+
+    <style data-page-style="home">
+        .home-wrap {
+            max-width: 1580px;
+            margin: 0 auto;
+            padding: 8px var(--pad) 28px;
+        }
+
+        /* --- BENTO SPOTLIGHT STAGE --- */
+        .bento-hero {
+            display: grid;
+            grid-template-columns: minmax(0, 1.85fr) minmax(270px, 0.78fr);
+            gap: 16px;
+            margin-bottom: 22px;
+        }
+
+        .stage-card {
+            position: relative;
+            min-height: clamp(340px, 54dvh, 540px);
+            border-radius: 30px;
+            overflow: hidden;
+            background: var(--s1);
+            border: 1px solid var(--border);
+            box-shadow: var(--shine), 0 28px 58px -18px rgba(0, 0, 0, 0.85);
+            isolation: isolate;
+        }
+        .stage-bg {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: center 22%;
+            transition: opacity 0.45s var(--ease), transform 0.7s var(--ease);
+        }
+        .stage-bg.swap { opacity: 0.2; transform: scale(1.03); }
+
+        .stage-trailer {
+            position: absolute;
+            inset: 0;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.5s ease;
+        }
+        .stage-trailer.on { opacity: 1; }
+        .stage-trailer iframe {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 130%;
+            height: 130%;
+            border: none;
+        }
+
+        .stage-scrim {
+            position: absolute;
+            inset: 0;
+            background:
+                linear-gradient(0deg, rgba(9, 8, 5, 0.94) 0%, rgba(9, 8, 5, 0.48) 38%, rgba(9, 8, 5, 0.14) 72%, rgba(9, 8, 5, 0.32) 100%),
+                linear-gradient(90deg, rgba(9, 8, 5, 0.76) 0%, transparent 62%);
+            pointer-events: none;
+        }
+
+        .stage-top-bar {
+            position: absolute;
+            top: 18px;
+            inset-inline: 18px;
+            z-index: 4;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+        .stage-badge {
+            padding: 6px 12px;
+            border-radius: 999px;
+            background: rgba(17, 14, 5, 0.72);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid var(--border-hi);
+            color: var(--yellow);
+            font-size: 0.72rem;
+            font-weight: 800;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .stage-badge i { font-size: 0.68rem; }
+
+        .stage-dots { display: flex; gap: 6px; }
+        .stage-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 999px;
+            background: rgba(255, 245, 200, 0.32);
+            transition: width 0.28s var(--spring), background 0.2s ease;
+        }
+        .stage-dot.active { width: 24px; background: var(--vybe-grad); }
+
+        .stage-body {
+            position: absolute;
+            left: 22px;
+            right: 22px;
+            bottom: 22px;
+            z-index: 4;
+            max-width: 540px;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 10px;
+        }
+        .stage-logo {
+            max-width: min(330px, 74vw);
+            max-height: 92px;
+            object-fit: contain;
+            object-position: left bottom;
+            filter: drop-shadow(0 6px 18px rgba(0, 0, 0, 0.8));
+        }
+        .stage-title {
+            font-size: clamp(1.7rem, 3.6vw, 2.85rem);
+            font-weight: 800;
+            letter-spacing: -0.03em;
+            line-height: 1.04;
+        }
+        .stage-meta {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.82rem;
+            font-weight: 700;
+            color: rgba(250, 246, 235, 0.86);
+        }
+        .stage-meta .star { color: var(--yellow); }
+        .stage-meta .tag {
+            padding: 2px 7px;
+            border-radius: 6px;
+            background: rgba(255, 212, 59, 0.16);
+            border: 1px solid var(--border);
+            color: var(--yellow);
+            font-size: 0.68rem;
+        }
+        .stage-desc {
+            font-size: 0.88rem;
+            line-height: 1.5;
+            color: rgba(250, 246, 235, 0.74);
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+        .stage-acts { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 4px; }
+
+        /* Right Side "Hot Right Now" Interactive Stack */
+        .hot-deck {
+            border-radius: 30px;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            min-height: 0;
+        }
+        .hot-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 2px 4px 4px;
+        }
+        .hot-head h2 { font-size: 1rem; font-weight: 800; letter-spacing: -0.02em; }
+        .hot-head span { font-size: 0.72rem; font-weight: 700; color: var(--yellow); }
+
+        .hot-list { display: flex; flex-direction: column; gap: 8px; flex: 1; justify-content: space-between; }
+        .hot-item {
+            width: 100%;
+            text-align: left;
+            padding: 8px;
+            border-radius: 18px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            background: rgba(255, 255, 255, 0.025);
+            border: 1px solid transparent;
+            transition: background 0.2s ease, border-color 0.2s ease, transform 0.2s var(--spring);
+        }
+        .hot-item:hover { background: rgba(255, 212, 59, 0.08); transform: translateX(3px); }
+        .hot-item.active {
+            background: rgba(255, 212, 59, 0.14);
+            border-color: var(--border-hi);
+            box-shadow: var(--shine);
+        }
+        .hot-item img {
+            width: 52px;
+            height: 70px;
+            border-radius: 12px;
+            object-fit: cover;
+            background: var(--s2);
+            flex-shrink: 0;
+        }
+        .hot-info { flex: 1; min-width: 0; }
+        .hot-info h3 {
+            font-size: 0.88rem;
+            font-weight: 700;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .hot-info p { font-size: 0.73rem; color: var(--muted); margin-top: 3px; }
+        .hot-go {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: rgba(255, 212, 59, 0.12);
+            color: var(--yellow);
+            display: grid;
+            place-items: center;
+            font-size: 0.72rem;
+            flex-shrink: 0;
+        }
+        .hot-item.active .hot-go { background: var(--vybe-grad); color: var(--ink); }
+
+        /* --- PLAYFUL "PICK YOUR VYBE" MOOD RAIL --- */
+        .mood-rail {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 4px 0 20px;
+            overflow-x: auto;
+            scrollbar-width: none;
+        }
+        .mood-rail::-webkit-scrollbar { display: none; }
+        .mood-pill {
+            flex-shrink: 0;
+            padding: 9px 16px;
+            border-radius: 999px;
+            background: var(--glass);
+            border: 1px solid var(--border);
+            box-shadow: var(--shine);
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: rgba(250, 246, 235, 0.78);
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            transition: transform 0.22s var(--spring), background 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+            white-space: nowrap;
+        }
+        .mood-pill i { font-size: 0.76rem; color: var(--yellow); }
+        .mood-pill:hover { border-color: var(--border-hi); color: var(--text); transform: translateY(-2px); }
+        .mood-pill:active { transform: scale(0.94); }
+        .mood-pill.active {
+            background: var(--vybe-grad);
+            color: var(--ink);
+            border-color: transparent;
+            box-shadow: 0 8px 20px -6px rgba(255, 196, 12, 0.5);
+        }
+        .mood-pill.active i { color: var(--ink); }
+
+        /* --- SHELVES & VARIED CARD RHYTHM --- */
+        .shelf {
+            padding: 8px 0 24px;
+            content-visibility: auto;
+            contain-intrinsic-size: 1px 320px;
+        }
+        .shelf-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 14px;
+        }
+        .shelf-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-family: 'Bricolage Grotesque', sans-serif;
+            font-size: clamp(1.12rem, 1.75vw, 1.42rem);
+            font-weight: 800;
+            letter-spacing: -0.025em;
+            min-width: 0;
+        }
+        .shelf-link span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .shelf-link i { font-size: 0.76rem; color: var(--yellow); transition: transform 0.2s var(--spring); }
+        .shelf-link:hover i { transform: translateX(4px); }
+
+        .shelf-ctrl { display: flex; align-items: center; gap: 7px; flex-shrink: 0; }
+        .shelf-arrow {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: var(--glass);
+            border: 1px solid var(--border);
+            color: var(--text);
+            display: inline-grid;
+            place-items: center;
+            font-size: 0.72rem;
+            transition: transform 0.2s var(--spring), border-color 0.2s ease, color 0.2s ease;
+        }
+        .shelf-arrow:hover { border-color: var(--border-hi); color: var(--yellow); transform: scale(1.08); }
+
+        .shelf-all {
+            padding: 6px 13px;
+            border-radius: 999px;
+            background: rgba(255, 212, 59, 0.1);
+            border: 1px solid var(--border);
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: var(--yellow);
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            white-space: nowrap;
+            transition: background 0.18s ease, color 0.18s ease;
+        }
+        .shelf-all:hover { background: var(--vybe-grad); color: var(--ink); border-color: transparent; }
+
+        .rail {
+            display: flex;
+            gap: 14px;
+            overflow-x: auto;
+            overflow-y: hidden;
+            padding: 6px 2px 10px;
+            scroll-behavior: smooth;
+            scrollbar-width: none;
+        }
+        .rail::-webkit-scrollbar { display: none; }
+
+        /* Widescreen Cinema Highlight Cards (Visual Variety) */
+        .wide-card {
+            flex: 0 0 308px;
+            width: 308px;
+            position: relative;
+            border-radius: 22px;
+            overflow: hidden;
+            aspect-ratio: 16 / 9;
+            background: var(--s1);
+            border: 1px solid var(--border);
+            box-shadow: 0 12px 26px rgba(0, 0, 0, 0.5);
+            transition: transform 0.28s var(--spring), border-color 0.22s ease;
+        }
+        .wide-card:hover { transform: translateY(-4px) scale(1.015); border-color: var(--border-hi); }
+        .wide-card img { width: 100%; height: 100%; object-fit: cover; }
+        .wide-overlay {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(0deg, rgba(9, 8, 5, 0.92) 0%, rgba(9, 8, 5, 0.18) 58%, transparent 100%);
+            padding: 14px;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            gap: 4px;
+        }
+        .wide-overlay h3 { font-size: 0.96rem; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .wide-overlay span { font-size: 0.74rem; color: var(--yellow); font-weight: 700; }
+
+        .home-sentinel {
+            padding: 20px 0 34px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
+            color: var(--muted);
+            font-size: 0.82rem;
+            font-weight: 600;
+        }
+        .home-sentinel i { color: var(--yellow); }
+
+        /* --- RESPONSIVE: TABLET, MOBILE, TALL & SHORT SCREENS --- */
+        @media (max-width: 1120px) {
+            .bento-hero { grid-template-columns: 1fr; }
+            .hot-deck { display: none; }
+        }
+
+        @media (max-width: 960px) {
+            .home-wrap { padding: 4px 14px 20px; }
+            .stage-card {
+                min-height: clamp(290px, 46dvh, 430px);
+                border-radius: 24px;
+            }
+            .stage-body { left: 16px; right: 16px; bottom: 16px; gap: 7px; }
+            .stage-logo { max-height: 58px; }
+            .stage-desc { display: none; }
+            .stage-acts .v-btn { height: 39px; padding: 0 18px; font-size: 0.82rem; }
+            .shelf-arrow { display: none; }
+            .wide-card { flex: 0 0 248px; width: 248px; border-radius: 18px; }
+        }
+
+        @media (max-height: 680px) {
+            .stage-card { min-height: 260px; }
+            .stage-desc { display: none; }
+        }
+    </style>
+
+    <script>
+        (function () {
+            const p = localStorage.getItem("dramakan_user_plan") || "";
+            if (p.includes("Premium") || p.includes("Crown")) {
+                document.documentElement.classList.add("premium-ad-free-mode");
+            }
+        })();
+    </script>
+
+    <script src="feedback-popup.js" defer></script>
+    <script src="admin_easter_egg.js" defer></script>
+    <script type="module" src="vybe.js"></script>
+</head>
+<body>
+    <main id="vybe-view" data-page="home">
+        <div class="home-wrap">
+            <!-- GLASS-FRAMED BENTO SPOTLIGHT + INTERACTIVE HOT DECK -->
+            <section class="bento-hero" aria-label="Featured Spotlight">
+                <div class="stage-card" id="stageCard">
+                    <img id="stageBg" class="stage-bg" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="">
+                    <div id="stageTrailer" class="stage-trailer"></div>
+                    <div class="stage-scrim"></div>
+
+                    <div class="stage-top-bar">
+                        <span class="stage-badge" id="stageBadge"><i class="fas fa-sparkles"></i> Spotlight</span>
+                        <div class="stage-dots" id="stageDots"></div>
+                    </div>
+
+                    <div class="stage-body">
+                        <div id="stageTitleSlot"><h1 class="stage-title">Loading VYBE...</h1></div>
+                        <div class="stage-meta" id="stageMeta"></div>
+                        <p class="stage-desc" id="stageDesc"></p>
+                        <div class="stage-acts">
+                            <a href="#" id="stagePlay" class="v-btn v-btn-primary"><i class="fas fa-play"></i> Watch Now</a>
+                            <button type="button" id="stageSave" class="v-btn v-btn-glass"><i class="fas fa-plus"></i> Save</button>
+                        </div>
+                    </div>
+                </div>
+
+                <aside class="hot-deck v-glass" aria-label="Hot Right Now">
+                    <div class="hot-head">
+                        <h2>Hot Right Now</h2>
+                        <span>Tap to preview</span>
+                    </div>
+                    <div class="hot-list" id="hotList"></div>
+                </aside>
+            </section>
+
+            <!-- PLAYFUL MOOD / CLUSTER SWITCHER -->
+            <div class="mood-rail" id="moodRail" role="tablist" aria-label="Filter Categories">
+                <button type="button" class="mood-pill active" data-c="all"><i class="fas fa-fire"></i> All</button>
+                <button type="button" class="mood-pill" data-c="asian"><i class="fas fa-heart"></i> K-Drama &amp; Asian</button>
+                <button type="button" class="mood-pill" data-c="in"><i class="fas fa-star"></i> Indian</button>
+                <button type="button" class="mood-pill" data-c="anime"><i class="fas fa-bolt"></i> Anime</button>
+                <button type="button" class="mood-pill" data-c="m"><i class="fas fa-film"></i> Movies</button>
+                <button type="button" class="mood-pill" data-c="t"><i class="fas fa-tv"></i> Series</button>
+                <button type="button" class="mood-pill" data-c="act"><i class="fas fa-rocket"></i> Action &amp; Sci-Fi</button>
+                <button type="button" class="mood-pill" data-c="thr"><i class="fas fa-moon"></i> Thrillers</button>
+                <button type="button" class="mood-pill" data-c="com"><i class="fas fa-face-laugh-beam"></i> Feel-Good</button>
+                <button type="button" class="mood-pill" data-c="wld"><i class="fas fa-globe"></i> World</button>
+                <button type="button" class="mood-pill" data-c="era"><i class="fas fa-clock-rotate-left"></i> Decades</button>
+            </div>
+
+            <!-- HOME FEED -->
+            <div id="homeFeed">
+                <section class="shelf" id="cwSection" hidden aria-label="Continue Watching">
+                    <div class="shelf-head">
+                        <a href="profile.html" class="shelf-link"><span>Continue Watching</span><i class="fas fa-chevron-right"></i></a>
+                        <a href="profile.html" class="shelf-all">See All <i class="fas fa-chevron-right"></i></a>
+                    </div>
+                    <div id="cwRail" class="rail"></div>
+                </section>
+
+                <section class="shelf" data-c="all t" aria-label="Top 10 Global">
+                    <div class="shelf-head">
+                        <a href="category.html?c=trending" class="shelf-link"><span>Top 10 Global</span><i class="fas fa-chevron-right"></i></a>
+                        <div class="shelf-ctrl">
+                            <button type="button" class="shelf-arrow" data-scroll="top-global" data-d="-1" aria-label="Scroll left"><i class="fas fa-chevron-left"></i></button>
+                            <button type="button" class="shelf-arrow" data-scroll="top-global" data-d="1" aria-label="Scroll right"><i class="fas fa-chevron-right"></i></button>
+                            <a href="category.html?c=trending" class="shelf-all">View All</a>
+                        </div>
+                    </div>
+                    <div id="top-global" class="rail"></div>
+                </section>
+
+                <!-- WIDESCREEN CINEMA HIGHLIGHT ROW -->
+                <section class="shelf" data-c="all m" aria-label="Cinema Picks">
+                    <div class="shelf-head">
+                        <a href="category.html?c=blockbuster-movies" class="shelf-link"><span>Cinema Picks</span><i class="fas fa-chevron-right"></i></a>
+                        <div class="shelf-ctrl">
+                            <button type="button" class="shelf-arrow" data-scroll="cinema-wide" data-d="-1" aria-label="Scroll left"><i class="fas fa-chevron-left"></i></button>
+                            <button type="button" class="shelf-arrow" data-scroll="cinema-wide" data-d="1" aria-label="Scroll right"><i class="fas fa-chevron-right"></i></button>
+                            <a href="category.html?c=blockbuster-movies" class="shelf-all">View All</a>
+                        </div>
+                    </div>
+                    <div id="cinema-wide" class="rail"></div>
+                </section>
+
+                <section class="shelf" data-c="all in m" aria-label="Top 10 in India">
+                    <div class="shelf-head">
+                        <a href="category.html?c=india" class="shelf-link"><span>Top 10 in India</span><i class="fas fa-chevron-right"></i></a>
+                        <div class="shelf-ctrl">
+                            <button type="button" class="shelf-arrow" data-scroll="top-india" data-d="-1" aria-label="Scroll left"><i class="fas fa-chevron-left"></i></button>
+                            <button type="button" class="shelf-arrow" data-scroll="top-india" data-d="1" aria-label="Scroll right"><i class="fas fa-chevron-right"></i></button>
+                            <a href="category.html?c=india" class="shelf-all">View All</a>
+                        </div>
+                    </div>
+                    <div id="top-india" class="rail"></div>
+                </section>
+
+                <div id="primaryAdMount"></div>
+                <div id="infiniteRoot"></div>
+
+                <div id="sentinel" class="home-sentinel">
+                    <i class="fas fa-circle-notch fa-spin"></i>
+                    <span id="sentinelText">Loading more shelves...</span>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script type="module" data-page-script="home">
+        "use strict";
+
+        let ac = null, heroTimer = null, dataObs = null, sentObs = null;
+
+        function unmount() {
+            ac?.abort(); ac = null;
+            clearInterval(heroTimer); heroTimer = null;
+            dataObs?.disconnect(); dataObs = null;
+            sentObs?.disconnect(); sentObs = null;
+        }
+
+        async function mount(root, Vybe) {
+            unmount();
+            ac = new AbortController();
+            const { signal } = ac;
+            const $ = (id) => root.querySelector(`#${id}`);
+
+            const fillSkels = (rail, n = 7) => {
+                if (!rail) return;
+                const f = document.createDocumentFragment();
+                for (let i = 0; i < n; i++) {
+                    const d = document.createElement("div");
+                    d.className = "v-skel";
+                    f.appendChild(d);
+                }
+                rail.innerHTML = "";
+                rail.appendChild(f);
+            };
+
+            function renderRail(railEl, items, { ranked = false, inlineAd = false } = {}) {
+                if (!railEl) return;
+                const set = Vybe.savedIds();
+                const frag = document.createDocumentFragment();
+                const adPos = Math.floor(Math.random() * 4) + 3;
+
+                items.forEach((it, idx) => {
+                    const id = String(it.id);
+                    const title = it.title || it.name || "Untitled";
+                    const poster = it.poster_path ? `${Vybe.IMG}/w342${it.poster_path}` : (it.img || "default-poster.jpg");
+                    const yr = (it.release_date || it.first_air_date || "").slice(0, 4);
+                    const score = it.vote_average > 0 ? `★ ${it.vote_average.toFixed(1)}` : "";
+                    const inList = set.has(id);
+
+                    const card = document.createElement("div");
+                    card.className = "v-card";
+                    card.dataset.id = id;
+                    card.dataset.title = title;
+                    card.dataset.img = poster;
+
+                    const a = document.createElement("a");
+                    a.href = `vybewatch.html?id=${encodeURIComponent(id)}`;
+                    a.innerHTML = `<div class="v-poster">${ranked && idx < 10 ? `<span class="v-rank-pill">#${String(idx + 1).padStart(2, "0")}</span>` : ""}<img src="${poster}" alt="" loading="lazy" decoding="async"></div><div class="v-title"></div><div class="v-sub"></div>`;
+                    const img = a.querySelector("img");
+                    img.alt = title;
+                    img.addEventListener("error", () => { img.src = "default-poster.jpg"; }, { once: true });
+                    a.querySelector(".v-title").textContent = title;
+                    a.querySelector(".v-sub").textContent = [yr, score].filter(Boolean).join(" · ") || "HD";
+
+                    const btn = document.createElement("button");
+                    btn.type = "button";
+                    btn.className = inList ? "v-add active" : "v-add";
+                    btn.dataset.toggleList = "1";
+                    btn.setAttribute("aria-label", inList ? "Remove from My List" : "Save to My List");
+                    btn.innerHTML = inList ? '<i class="fas fa-check"></i>' : '<i class="fas fa-plus"></i>';
+
+                    card.append(a, btn);
+                    frag.appendChild(card);
+
+                    if (inlineAd && !Vybe.isVip() && idx === adPos) {
+                        const adCard = document.createElement("div");
+                        adCard.className = "v-card ad-inline";
+                        adCard.innerHTML = `<iframe src="ad-160x300.html?r=${Math.random().toString(36).slice(2, 7)}" width="160" height="300" frameborder="0" scrolling="no" loading="lazy" sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox" title="Sponsored"></iframe>`;
+                        frag.appendChild(adCard);
+                    }
+                });
+
+                railEl.innerHTML = "";
+                railEl.appendChild(frag);
+            }
+
+            function renderWideRail(railEl, items) {
+                if (!railEl) return;
+                const frag = document.createDocumentFragment();
+                items.filter((x) => x.backdrop_path).slice(0, 10).forEach((it) => {
+                    const a = document.createElement("a");
+                    a.href = `vybewatch.html?id=${encodeURIComponent(it.id)}`;
+                    a.className = "wide-card";
+                    a.innerHTML = `<img src="${Vybe.IMG}/w780${it.backdrop_path}" alt="" loading="lazy"><div class="wide-overlay"><h3></h3><span></span></div>`;
+                    const title = it.title || it.name || "Featured";
+                    a.querySelector("img").alt = title;
+                    a.querySelector("h3").textContent = title;
+                    a.querySelector("span").textContent = `${(it.release_date || it.first_air_date || "").slice(0, 4)} · ★ ${it.vote_average ? it.vote_average.toFixed(1) : "HD"}`;
+                    frag.appendChild(a);
+                });
+                railEl.innerHTML = "";
+                railEl.appendChild(frag);
+            }
+
+            // Continue Watching
+            function renderCW() {
+                const sec = $("cwSection"), rail = $("cwRail");
+                if (!sec || !rail) return;
+                let items = [];
+                try {
+                    items = Object.values(JSON.parse(localStorage.getItem("dramakan_history")) || {})
+                        .filter((x) => x?.link && x?.title && !x.link.toLowerCase().includes("index.html"))
+                        .sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0))
+                        .slice(0, 12);
+                } catch {}
+
+                sec.hidden = !items.length;
+                if (!items.length) return;
+
+                const frag = document.createDocumentFragment();
+                items.forEach((it) => {
+                    const card = document.createElement("div");
+                    card.className = "v-cw";
+                    card.dataset.href = (it.link || "").replace(/^watch\.html/i, "vybewatch.html");
+                    const thumb = it.backdrop_path ? `${Vybe.IMG}/w500${it.backdrop_path}` : (it.backdrop || it.img || "default-poster.jpg");
+                    const pct = Math.min(Math.max(it.progress || 40, 8), 96);
+                    card.innerHTML = `
+                        <div class="v-cw-thumb">
+                            <img src="${thumb}" alt="" loading="lazy">
+                            <button type="button" class="v-del" data-del-id="${it.id || ""}" aria-label="Remove"><i class="fas fa-xmark"></i></button>
+                            <div class="v-cw-bar"><div class="v-cw-fill" style="width:${pct}%"></div></div>
+                        </div>
+                        <div class="v-title"></div>
+                        <div class="v-sub"></div>`;
+                    card.querySelector("img").addEventListener("error", (e) => { e.target.src = it.img || "default-poster.jpg"; }, { once: true });
+                    card.querySelector(".v-title").textContent = it.title;
+                    card.querySelector(".v-sub").textContent = it.computedIsMovie ? "Continue Movie" : `S${it.season || 1} · E${it.episode || 1}`;
+                    frag.appendChild(card);
+                });
+                rail.innerHTML = "";
+                rail.appendChild(frag);
+            }
+
+            renderCW();
+            window.addEventListener("vybe:history", renderCW, { signal });
+
+            $("cwRail")?.addEventListener("click", async (e) => {
+                const del = e.target.closest("[data-del-id]");
+                if (del) {
+                    e.stopPropagation();
+                    const id = del.dataset.delId;
+                    const hist = JSON.parse(localStorage.getItem("dramakan_history") || "{}");
+                    delete hist[id];
+                    localStorage.setItem("dramakan_history", JSON.stringify(hist));
+                    try {
+                        const fb = await Vybe.getFb();
+                        if (fb.auth.currentUser) await fb.fs.deleteDoc(fb.fs.doc(fb.db, "users", fb.auth.currentUser.uid, "history", String(id)));
+                    } catch {}
+                    renderCW();
+                    Vybe.toast("Removed from Continue Watching");
+                    return;
+                }
+                const c = e.target.closest(".v-cw");
+                if (c?.dataset.href) Vybe.navigate(c.dataset.href);
+            }, { signal });
+
+            // Bento Spotlight Controller
+            let spotlight = [], activeIdx = 0;
+            const stageBg = $("stageBg"), stageTrailer = $("stageTrailer"), stageCard = $("stageCard");
+
+            function showSpotlight(idx) {
+                if (!spotlight.length) return;
+                activeIdx = (idx + spotlight.length) % spotlight.length;
+                const d = spotlight[activeIdx];
+                const title = d.title || d.name || "Featured";
+                const yr = (d.release_date || d.first_air_date || "2026").slice(0, 4);
+                const inList = Vybe.savedIds().has(String(d.id));
+
+                stageTrailer.classList.remove("on");
+                stageTrailer.innerHTML = "";
+                stageBg.classList.add("swap");
+                stageBg.src = `${Vybe.IMG}/w1280${d.backdrop_path}`;
+                stageBg.alt = title;
+                requestAnimationFrame(() => stageBg.classList.remove("swap"));
+
+                $("stageBadge").innerHTML = `<i class="fas fa-sparkles"></i> ${d.media_type === "movie" ? "Featured Film" : "Featured Series"}`;
+                const slot = $("stageTitleSlot");
+                if (d.logo?.file_path) {
+                    slot.innerHTML = `<img class="stage-logo" src="${Vybe.IMG}/w500${d.logo.file_path}" alt="">`;
+                    slot.querySelector("img").alt = title;
+                } else {
+                    slot.innerHTML = '<h1 class="stage-title"></h1>';
+                    slot.querySelector("h1").textContent = title;
+                }
+
+                $("stageMeta").innerHTML = `<span class="star">★ ${d.vote_average ? d.vote_average.toFixed(1) : "NR"}</span><span>·</span><span>${yr}</span><span class="tag">HD</span>`;
+                $("stageDesc").textContent = d.overview || "";
+                $("stagePlay").href = `vybewatch.html?id=${encodeURIComponent(d.id)}`;
+
+                const saveBtn = $("stageSave");
+                saveBtn.classList.toggle("active", inList);
+                saveBtn.innerHTML = inList ? '<i class="fas fa-check"></i> Saved' : '<i class="fas fa-plus"></i> Save';
+                saveBtn.dataset.id = d.id;
+                saveBtn.dataset.t = title;
+                saveBtn.dataset.i = `${Vybe.IMG}/w500${d.poster_path || d.backdrop_path}`;
+
+                root.querySelectorAll(".stage-dot").forEach((el, i) => el.classList.toggle("active", i === activeIdx));
+                root.querySelectorAll(".hot-item").forEach((el, i) => el.classList.toggle("active", i === activeIdx));
+            }
+
+            const resetAuto = () => {
+                clearInterval(heroTimer);
+                heroTimer = setInterval(() => { if (!document.hidden && spotlight.length) showSpotlight(activeIdx + 1); }, 7000);
+            };
+
+            $("stageSave")?.addEventListener("click", (e) => {
+                const b = e.currentTarget;
+                if (b.dataset.id) Vybe.toggleMyList(b, b.dataset.t, b.dataset.i, `vybewatch.html?id=${b.dataset.id}`, b.dataset.id);
+            }, { signal });
+
+            $("stageDots")?.addEventListener("click", (e) => {
+                const dot = e.target.closest("[data-dot]");
+                if (dot) { showSpotlight(+dot.dataset.dot); resetAuto(); }
+            }, { signal });
+
+            $("hotList")?.addEventListener("click", (e) => {
+                const item = e.target.closest(".hot-item");
+                if (!item) return;
+                const i = +item.dataset.idx;
+                if (i === activeIdx) Vybe.navigate(`vybewatch.html?id=${encodeURIComponent(spotlight[i].id)}`);
+                else { showSpotlight(i); resetAuto(); }
+            }, { signal });
+
+            let sx = 0;
+            stageCard?.addEventListener("touchstart", (e) => { sx = e.touches[0].clientX; clearInterval(heroTimer); }, { passive: true, signal });
+            stageCard?.addEventListener("touchend", (e) => {
+                const dx = sx - e.changedTouches[0].clientX;
+                if (dx > 45) showSpotlight(activeIdx + 1);
+                else if (dx < -45) showSpotlight(activeIdx - 1);
+                resetAuto();
+            }, { passive: true, signal });
+
+            stageCard?.addEventListener("pointerenter", () => {
+                if (window.innerWidth <= 960) return;
+                const k = spotlight[activeIdx]?.trailer;
+                if (!k) return;
+                if (!stageTrailer.innerHTML) {
+                    stageTrailer.innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(k)}?autoplay=1&mute=1&controls=0&loop=1&playlist=${encodeURIComponent(k)}&playsinline=1" allow="autoplay;encrypted-media"></iframe>`;
+                }
+                stageTrailer.classList.add("on");
+            }, { signal });
+            stageCard?.addEventListener("pointerleave", () => stageTrailer.classList.remove("on"), { signal });
+
+            // Endless Shelves Engine
+            const infRoot = $("infiniteRoot");
+            const shelfMap = new Map();
+            let cluster = "all", catIdx = 0, wave = 1, mounted = 3, spawning = false;
+            const filteredCats = () => cluster === "all" ? Vybe.CATS : Vybe.CATS.filter((c) => c[3].split(" ").includes(cluster));
+
+            dataObs = new IntersectionObserver((entries, obs) => {
+                entries.forEach(async (e) => {
+                    if (!e.isIntersecting) return;
+                    const cfg = shelfMap.get(e.target.id);
+                    if (!cfg) return;
+                    obs.unobserve(e.target);
+                    try {
+                        const r = await fetch(cfg.url, { signal });
+                        if (!r.ok) throw 0;
+                        const d = await r.json();
+                        const res = (d.results || []).filter((x) => x.poster_path).slice(0, 16);
+                        if (!res.length) return e.target.closest(".shelf")?.remove();
+                        renderRail(e.target, res, { inlineAd: cfg.inlineAd });
+                    } catch {
+                        if (!signal.aborted) e.target.closest(".shelf")?.remove();
+                    }
+                });
+            }, { rootMargin: "700px 0px" });
+
+            function spawnBatch(n = 4) {
+                if (spawning || !infRoot) return;
+                spawning = true;
+                const list = filteredCats();
+                const frag = document.createDocumentFragment();
+                const rails = [];
+
+                for (let i = 0; i < n && list.length; i++) {
+                    if (catIdx >= list.length) { wave++; catIdx = 0; }
+                    const [title, , path] = list[catIdx++];
+                    mounted++;
+                    const gid = `v-w${wave}-${mounted}`;
+                    const page = ((wave - 1) % 10) + 1;
+                    const sep = path.includes("?") ? "&" : "?";
+                    const catHref = `category.html?c=${encodeURIComponent(Vybe.slug(title))}`;
+
+                    const sec = document.createElement("section");
+                    sec.className = "shelf";
+                    sec.innerHTML = `
+                        <div class="shelf-head">
+                            <a href="${catHref}" class="shelf-link"><span></span><i class="fas fa-chevron-right"></i></a>
+                            <div class="shelf-ctrl">
+                                <button type="button" class="shelf-arrow" data-scroll="${gid}" data-d="-1" aria-label="Scroll left"><i class="fas fa-chevron-left"></i></button>
+                                <button type="button" class="shelf-arrow" data-scroll="${gid}" data-d="1" aria-label="Scroll right"><i class="fas fa-chevron-right"></i></button>
+                                <a href="${catHref}" class="shelf-all">View All</a>
+                            </div>
+                        </div>
+                        <div id="${gid}" class="rail"></div>`;
+                    sec.querySelector(".shelf-link span").textContent = wave > 1 ? `${title} · Vol. ${wave}` : title;
+
+                    const rail = sec.querySelector(".rail");
+                    fillSkels(rail, 7);
+                    shelfMap.set(gid, { url: `${Vybe.API}${path}${sep}api_key=${Vybe.KEY}&page=${page}`, inlineAd: mounted <= 18 && mounted % 3 === 0 });
+                    frag.appendChild(sec);
+                    rails.push(rail);
+
+                    if (mounted % 3 === 0) {
+                        const ad = Vybe.makeBannerAd();
+                        if (ad) frag.appendChild(ad);
+                    }
+                }
+
+                infRoot.appendChild(frag);
+                rails.forEach((r) => dataObs.observe(r));
+                const st = $("sentinelText");
+                if (st) st.textContent = `${mounted} shelves ready · Keep scrolling`;
+                setTimeout(() => { spawning = false; }, 100);
+            }
+
+            sentObs = new IntersectionObserver((es) => {
+                if (es.some((e) => e.isIntersecting)) spawnBatch(4);
+            }, { rootMargin: "900px 0px" });
+            sentObs.observe($("sentinel"));
+
+            // Mood Filter Bar
+            $("moodRail")?.addEventListener("click", (e) => {
+                const btn = e.target.closest(".mood-pill");
+                if (!btn || btn.dataset.c === cluster) return;
+                root.querySelectorAll("#moodRail .mood-pill").forEach((c) => c.classList.toggle("active", c === btn));
+                cluster = btn.dataset.c;
+                catIdx = 0; wave = 1; mounted = cluster === "all" ? 3 : 0;
+                shelfMap.clear();
+                infRoot.innerHTML = "";
+                root.querySelectorAll("#homeFeed > section[data-c]").forEach((s) => {
+                    s.style.display = cluster === "all" || s.dataset.c.split(" ").includes(cluster) ? "" : "none";
+                });
+                spawnBatch(5);
+            }, { signal });
+
+            // Delegated Feed Actions (Arrows + Save)
+            $("homeFeed")?.addEventListener("click", (e) => {
+                const arr = e.target.closest(".shelf-arrow");
+                if (arr) {
+                    const r = $(arr.dataset.scroll);
+                    r?.scrollBy({ left: (+arr.dataset.d) * Math.max(r.clientWidth * 0.8, 360), behavior: "smooth" });
+                    return;
+                }
+                const bm = e.target.closest("[data-toggle-list]");
+                if (bm) {
+                    e.preventDefault(); e.stopPropagation();
+                    const c = bm.closest(".v-card");
+                    Vybe.toggleMyList(bm, c.dataset.title, c.dataset.img, `vybewatch.html?id=${c.dataset.id}`, c.dataset.id);
+                }
+            }, { signal });
+
+            // Initial Data Fetch
+            const firstAd = Vybe.makeBannerAd();
+            if (firstAd) $("primaryAdMount")?.appendChild(firstAd);
+            fillSkels($("top-global"), 8);
+            fillSkels($("top-india"), 8);
+            spawnBatch(5);
+
+            const today = new Date().toISOString().split("T")[0];
+            try {
+                const [tAll, tTv, inMov, inTv, popMov] = await Promise.all([
+                    fetch(`${Vybe.API}/trending/all/week?api_key=${Vybe.KEY}`, { signal }).then((r) => r.json()),
+                    fetch(`${Vybe.API}/trending/tv/week?api_key=${Vybe.KEY}`, { signal }).then((r) => r.json()),
+                    fetch(`${Vybe.API}/discover/movie?api_key=${Vybe.KEY}&region=IN&with_origin_country=IN&primary_release_date.lte=${today}&sort_by=popularity.desc&vote_count.gte=3`, { signal }).then((r) => r.json()),
+                    fetch(`${Vybe.API}/discover/tv?api_key=${Vybe.KEY}&with_origin_country=IN&first_air_date.lte=${today}&sort_by=popularity.desc&vote_count.gte=3`, { signal }).then((r) => r.json()),
+                    fetch(`${Vybe.API}/movie/popular?api_key=${Vybe.KEY}`, { signal }).then((r) => r.json())
+                ]);
+                if (signal.aborted) return;
+
+                renderRail($("top-global"), (tTv.results || []).slice(0, 15), { ranked: true, inlineAd: true });
+                renderWideRail($("cinema-wide"), popMov.results || []);
+                renderRail($("top-india"), [...(inMov.results || []).slice(0, 11), ...(inTv.results || []).slice(0, 4)], { ranked: true, inlineAd: true });
+
+                const picks = (tAll.results || []).filter((x) => x.backdrop_path).slice(0, 4);
+                spotlight = await Promise.all(picks.map(async (item) => {
+                    const mt = item.media_type === "movie" ? "movie" : "tv";
+                    try {
+                        const d = await fetch(`${Vybe.API}/${mt}/${item.id}?api_key=${Vybe.KEY}&append_to_response=images,videos`, { signal }).then((r) => r.json());
+                        item.logo = d.images?.logos?.find((l) => l.iso_639_1 === "en") || d.images?.logos?.[0];
+                        const vids = d.videos?.results || [];
+                        item.trailer = (vids.find((v) => v.type === "Trailer" && v.site === "YouTube") || vids.find((v) => v.site === "YouTube"))?.key || "";
+                    } catch {}
+                    return item;
+                }));
+                if (signal.aborted) return;
+
+                const dots = $("stageDots"), hot = $("hotList");
+                const dFrag = document.createDocumentFragment();
+                const hFrag = document.createDocumentFragment();
+
+                spotlight.forEach((it, idx) => {
+                    const dot = document.createElement("button");
+                    dot.type = "button";
+                    dot.className = "stage-dot";
+                    dot.dataset.dot = String(idx);
+                    dot.setAttribute("aria-label", `Spotlight ${idx + 1}`);
+                    dFrag.appendChild(dot);
+
+                    const row = document.createElement("button");
+                    row.type = "button";
+                    row.className = "hot-item";
+                    row.dataset.idx = String(idx);
+                    const title = it.title || it.name || "Untitled";
+                    row.innerHTML = `<img src="${it.poster_path ? Vybe.IMG + "/w154" + it.poster_path : "default-poster.jpg"}" alt=""><div class="hot-info"><h3></h3><p></p></div><span class="hot-go"><i class="fas fa-play"></i></span>`;
+                    row.querySelector("img").alt = title;
+                    row.querySelector("h3").textContent = title;
+                    row.querySelector("p").textContent = `${it.media_type === "movie" ? "Film" : "Series"} · ★ ${it.vote_average ? it.vote_average.toFixed(1) : "HD"}`;
+                    hFrag.appendChild(row);
+                });
+
+                dots.innerHTML = ""; dots.appendChild(dFrag);
+                hot.innerHTML = ""; hot.appendChild(hFrag);
+                showSpotlight(0);
+                resetAuto();
+            } catch {}
+        }
+
+        (window.__VYBE_Q__ ||= []).push(["home", { mount, unmount }]);
+        window.Vybe?.boot?.("home");
+    </script>
+</body>
+</html>
