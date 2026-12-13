@@ -19,7 +19,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
 
-    <script src="feedback-popup.js" defer></script>
+    <script src="popup.js" defer></script>
     <script type="module" src="global-login-popup.js" defer></script>
 
     <script>
@@ -46,6 +46,7 @@
             --glass-shine: inset 0 1px 0 rgba(255, 255, 255, 0.2);
             --ease: cubic-bezier(0.22, 1, 0.36, 1);
             --pad: clamp(16px, 3.6vw, 48px);
+            --zoom-scale: 1;
         }
 
         *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -102,6 +103,7 @@
             backdrop-filter: blur(24px) saturate(180%);
             -webkit-backdrop-filter: blur(24px) saturate(180%);
             border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            transition: opacity 0.25s var(--ease), transform 0.25s var(--ease);
         }
         .brand { font-size: 1.36rem; font-weight: 800; letter-spacing: -0.04em; white-space: nowrap; }
         .brand span { color: var(--accent-bright); }
@@ -122,10 +124,15 @@
             font-size: 0.83rem;
             font-weight: 600;
             color: rgba(245, 245, 247, 0.72);
-            transition: background 0.2s ease, color 0.2s ease;
+            transition: background 0.22s var(--ease), color 0.22s var(--ease), box-shadow 0.22s var(--ease);
             white-space: nowrap;
         }
         .tv-nav-pill a:hover { color: #fff; background: rgba(255, 255, 255, 0.09); }
+        .tv-nav-pill a.active {
+            background: #fff;
+            color: #000;
+            box-shadow: 0 4px 14px rgba(255, 255, 255, 0.16);
+        }
 
         .header-right { display: flex; align-items: center; gap: 10px; }
         .search-capsule { position: relative; display: flex; align-items: center; }
@@ -180,8 +187,10 @@
             align-items: center;
             gap: 7px;
             white-space: nowrap;
+            transition: transform 0.2s var(--ease), box-shadow 0.2s ease;
         }
         .auth-pill.avatar-only { padding: 0; background: none; }
+        .auth-pill.active-profile { box-shadow: 0 0 0 2px var(--accent-bright); }
 
         .mobile-back-pill {
             display: none;
@@ -196,16 +205,87 @@
             gap: 6px;
         }
 
+        /* --- SEAMLESS SPA OVERLAY FOR PERSISTENT PLAYBACK ACROSS PAGES --- */
+        .dk-spa-viewport {
+            position: fixed;
+            inset: 0;
+            z-index: 850;
+            background: #000;
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+            transform: translate3d(0, 14px, 0);
+            transition: opacity 0.28s var(--ease), transform 0.28s var(--ease), visibility 0.28s ease;
+        }
+        .dk-spa-viewport.active {
+            opacity: 1;
+            visibility: visible;
+            pointer-events: auto;
+            transform: translate3d(0, 0, 0);
+        }
+        .dk-spa-frame {
+            width: 100%;
+            height: 100%;
+            border: none;
+            background: #000;
+            display: block;
+        }
+        .dk-spa-loader {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(0, 0, 0, 0.78);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            color: var(--accent-bright);
+            font-size: 1.6rem;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.18s ease;
+        }
+        .dk-spa-loader.visible { opacity: 1; }
+
         /* --- MAIN WATCH STAGE --- */
-        .watch-shell { max-width: 1460px; margin: 0 auto; padding: 20px var(--pad) 40px; }
+        .watch-shell {
+            max-width: 1460px;
+            margin: 0 auto;
+            padding: 20px var(--pad) 40px;
+            transition: opacity 0.24s var(--ease);
+        }
+        body.dk-spa-open {
+            overflow: hidden;
+            height: 100dvh;
+        }
+        body.dk-spa-open .watch-shell {
+            pointer-events: none;
+        }
+        body.dk-spa-open .watch-shell .details-block,
+        body.dk-spa-open .watch-shell .side-col,
+        body.dk-spa-open .watch-shell .related-section,
+        body.dk-spa-open .watch-shell .reviews-section,
+        body.dk-spa-open .watch-shell .ad-band {
+            opacity: 0;
+            visibility: hidden;
+        }
+
         .watch-grid { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 28px; align-items: start; }
         .main-col { display: flex; flex-direction: column; gap: 22px; min-width: 0; }
         .side-col { display: flex; flex-direction: column; gap: 20px; min-width: 0; position: sticky; top: 78px; }
+
+        /* Layout slot keeps 16:9 geometry intact while #video-wrapper morphs into mini-player */
+        .player-slot {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 16 / 9;
+        }
 
         /* --- CINEMA PLAYER & STREAM GATE --- */
         .player-box {
             position: relative;
             width: 100%;
+            height: 100%;
             aspect-ratio: 16 / 9;
             background: #050507;
             border-radius: 18px;
@@ -213,8 +293,290 @@
             border: 1px solid rgba(255, 255, 255, 0.12);
             box-shadow: 0 28px 64px rgba(0, 0, 0, 0.82);
             isolation: isolate;
+            touch-action: manipulation;
+            transition:
+                width 0.34s var(--ease),
+                height 0.34s var(--ease),
+                border-radius 0.3s var(--ease),
+                box-shadow 0.3s var(--ease),
+                transform 0.3s var(--ease),
+                opacity 0.24s ease;
         }
-        .player-box iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: none; background: #000; z-index: 1; }
+
+        /* Dedicated zoom stage inside player-box for YouTube-style 2-finger pinch-to-fill */
+        .player-zoom-stage {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            transform: scale(var(--zoom-scale));
+            transform-origin: center center;
+            transition: transform 0.28s var(--ease);
+            will-change: transform;
+        }
+        .player-zoom-stage.pinching {
+            transition: none;
+        }
+        .player-zoom-stage iframe {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            border: none;
+            background: #000;
+            z-index: 1;
+        }
+
+        /* Portrait touch enlargement when 2-finger spread is triggered in portrait mode */
+        .player-box.is-portrait-enlarged {
+            aspect-ratio: auto;
+            height: min(64dvh, 520px);
+        }
+
+        /* Non-intrusive edge touch rails for reliable two-finger pinch/extract over cross-origin iframes */
+        .dk-gesture-rail {
+            position: absolute;
+            z-index: 18;
+            touch-action: none;
+            background: transparent;
+            display: none;
+        }
+        .dk-gesture-rail-left { top: 0; left: 0; bottom: 56px; width: 26px; }
+        .dk-gesture-rail-right { top: 0; right: 0; bottom: 56px; width: 26px; }
+        .dk-gesture-rail-top { top: 0; left: 26px; right: 26px; height: 26px; }
+        @media (pointer: coarse) {
+            .dk-gesture-rail { display: block; }
+        }
+
+        /* Subtle drop-down button (only in normal non-fullscreen view, auto-hides cleanly) */
+        .dk-dropdown-btn {
+            position: absolute;
+            top: 12px;
+            left: 12px;
+            z-index: 22;
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            background: rgba(14, 14, 20, 0.72);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            color: #fff;
+            font-size: 0.84rem;
+            display: grid;
+            place-items: center;
+            opacity: 0;
+            transform: translateY(-4px);
+            transition: opacity 0.22s ease, transform 0.22s var(--ease), background 0.18s ease;
+        }
+        .player-box:hover .dk-dropdown-btn,
+        .player-box.hud-awake .dk-dropdown-btn,
+        .dk-dropdown-btn:focus-visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        .dk-dropdown-btn:hover { background: rgba(255, 255, 255, 0.2); }
+
+        /* YouTube-style Zoom Status Pill (fades away cleanly after gesture) */
+        .dk-zoom-pill {
+            position: absolute;
+            top: 16px;
+            left: 50%;
+            transform: translate3d(-50%, -8px, 0);
+            z-index: 990;
+            padding: 7px 15px;
+            border-radius: 999px;
+            background: rgba(14, 14, 20, 0.86);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            font-size: 0.76rem;
+            font-weight: 700;
+            letter-spacing: 0.01em;
+            color: #fff;
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.22s ease, transform 0.22s var(--ease);
+        }
+        .dk-zoom-pill.visible {
+            opacity: 1;
+            transform: translate3d(-50%, 0, 0);
+        }
+        .dk-zoom-pill i { color: var(--accent-bright); font-size: 0.72rem; }
+
+        /* --- PERSISTENT DROP-DOWN MINI-PLAYER --- */
+        .dk-mini-tap-shield {
+            display: none;
+            position: absolute;
+            inset: 0;
+            z-index: 30;
+            cursor: pointer;
+            background: transparent;
+        }
+        .dk-mini-bar {
+            display: none;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            background: rgba(18, 18, 24, 0.92);
+            backdrop-filter: blur(22px) saturate(180%);
+            -webkit-backdrop-filter: blur(22px) saturate(180%);
+            z-index: 35;
+        }
+        .dk-mini-info {
+            flex: 1;
+            min-width: 0;
+            text-align: left;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+        .dk-mini-title {
+            font-size: 0.82rem;
+            font-weight: 700;
+            color: #fff;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .dk-mini-sub {
+            font-size: 0.7rem;
+            font-weight: 600;
+            color: var(--muted);
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .dk-mini-sub .live-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: var(--ok);
+            flex-shrink: 0;
+        }
+        .dk-mini-actions {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-shrink: 0;
+        }
+        .dk-mini-btn {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.09);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            color: #fff;
+            font-size: 0.8rem;
+            display: grid;
+            place-items: center;
+            transition: background 0.18s ease, transform 0.18s var(--ease);
+        }
+        .dk-mini-btn:hover { background: rgba(255, 255, 255, 0.2); transform: scale(1.05); }
+        .dk-mini-btn.close-btn:hover { background: rgba(239, 68, 68, 0.35); border-color: rgba(239, 68, 68, 0.55); }
+
+        /* Desktop Mini-Player (Bottom-Right Floating Cinema Card) */
+        .player-box.is-mini {
+            position: fixed;
+            right: 22px;
+            bottom: 22px;
+            left: auto;
+            top: auto;
+            width: 356px;
+            height: auto;
+            aspect-ratio: auto;
+            z-index: 1050;
+            border-radius: 16px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 24px 56px rgba(0, 0, 0, 0.86), var(--glass-shine);
+            display: flex;
+            flex-direction: column;
+            pointer-events: auto;
+            background: #0c0c10;
+        }
+        .player-box.is-mini .player-zoom-stage {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 16 / 9;
+            height: auto;
+            transform: none !important;
+            overflow: hidden;
+        }
+        .player-box.is-mini .dk-mini-tap-shield { display: block; }
+        .player-box.is-mini .dk-mini-bar {
+            display: flex;
+            padding: 10px 12px;
+            border-top: 1px solid rgba(255, 255, 255, 0.08);
+        }
+        .player-box.is-mini .dk-dropdown-btn,
+        .player-box.is-mini .dk-gesture-rail,
+        .player-box.is-mini .dk-zoom-pill,
+        .player-box.is-mini .dk-autoplay-pill,
+        .player-box.is-mini .dk-break-notice {
+            display: none !important;
+        }
+        .player-box.is-mini-dismissed {
+            opacity: 0;
+            pointer-events: none;
+            transform: translateY(30px) scale(0.95);
+        }
+
+        /* --- AUTO-ROTATE LANDSCAPE FULLSCREEN (ZERO MINIMIZE BUTTON) --- */
+        html.is-landscape-fs,
+        html.is-landscape-fs body {
+            overflow: hidden !important;
+            height: 100dvh !important;
+            padding: 0 !important;
+        }
+        html.is-landscape-fs .tv-header,
+        html.is-landscape-fs .bottom-nav,
+        html.is-landscape-fs .global-bottom-fade,
+        html.is-landscape-fs .ambient-bg {
+            display: none !important;
+        }
+        .player-box.is-landscape-fs,
+        .player-box:fullscreen,
+        .player-box:-webkit-full-screen {
+            position: fixed !important;
+            inset: 0 !important;
+            width: 100vw !important;
+            height: 100dvh !important;
+            max-width: none !important;
+            max-height: none !important;
+            aspect-ratio: auto !important;
+            margin: 0 !important;
+            border: none !important;
+            border-radius: 0 !important;
+            z-index: 9500 !important;
+            background: #000 !important;
+            box-shadow: none !important;
+        }
+        /* Strictly remove/hide any dropdown or injected autorotate minimize button in fullscreen */
+        .player-box.is-landscape-fs .dk-dropdown-btn,
+        .player-box:fullscreen .dk-dropdown-btn,
+        .player-box:-webkit-full-screen .dk-dropdown-btn,
+        .player-box.is-landscape-fs [data-autorotate-minimize],
+        .player-box.is-landscape-fs .autorotate-minimize-btn,
+        .player-box.is-landscape-fs .fs-minimize-btn,
+        .player-box.is-landscape-fs .exit-fs-btn,
+        .player-box.is-landscape-fs #exit-fullscreen-btn,
+        .player-box.is-landscape-fs #autorotate-exit-btn,
+        .player-box:fullscreen [data-autorotate-minimize],
+        .player-box:fullscreen .autorotate-minimize-btn,
+        .player-box:fullscreen .fs-minimize-btn,
+        .player-box:fullscreen .exit-fs-btn {
+            display: none !important;
+            visibility: hidden !important;
+            opacity: 0 !important;
+            pointer-events: none !important;
+        }
 
         .dk-pill-notice {
             position: absolute;
@@ -414,7 +776,12 @@
         .pill-glass.icon-only { width: 40px; padding: 0; }
         .pill-glass.disabled { opacity: 0.3; pointer-events: none; }
         .pill-glass.in-list { background: rgba(52, 211, 153, 0.15); border-color: rgba(52, 211, 153, 0.45); color: var(--ok); }
+        .pill-glass.active-zoom { background: rgba(168, 85, 247, 0.24); border-color: var(--accent-bright); color: #fff; }
         .pill-glass.warn { color: #fca5a5; border-color: rgba(239, 68, 68, 0.35); background: rgba(239, 68, 68, 0.1); }
+        .touch-only-action { display: none; }
+        @media (pointer: coarse) {
+            .touch-only-action { display: inline-flex; }
+        }
 
         .synopsis { font-size: 0.94rem; line-height: 1.65; color: rgba(245, 245, 247, 0.82); max-width: 78ch; }
         .cast-line { font-size: 0.84rem; color: var(--muted); }
@@ -592,11 +959,41 @@
             .mobile-back-pill { display: inline-flex; }
             .tv-header { padding: 11px 16px; }
             .watch-shell { padding: 0 14px 24px; }
-            .player-box { border-radius: 0; border-inline: none; border-top: none; margin-inline: -14px; width: calc(100% + 28px); }
+            .player-slot { margin-inline: -14px; width: calc(100% + 28px); }
+            .player-box { border-radius: 0; border-inline: none; border-top: none; }
             .details-block { padding-top: 4px; }
             .pill-primary { flex: 1 1 100%; justify-content: center; }
             .rec-card { flex: 0 0 124px; width: 124px; }
             .c-input { font-size: 16px; }
+
+            /* Mobile Docked Drop-Down Mini-Player (Sits smoothly above bottom nav) */
+            .player-box.is-mini {
+                left: 12px;
+                right: 12px;
+                bottom: calc(82px + env(safe-area-inset-bottom, 0px));
+                width: auto;
+                height: 66px;
+                flex-direction: row;
+                align-items: center;
+                border-radius: 16px;
+                border: 1px solid rgba(255, 255, 255, 0.18);
+                margin-inline: 0;
+            }
+            .player-box.is-mini .player-zoom-stage {
+                width: 116px;
+                height: 100%;
+                aspect-ratio: auto;
+                flex-shrink: 0;
+                border-radius: 15px 0 0 15px;
+            }
+            .player-box.is-mini .dk-mini-bar {
+                flex: 1;
+                min-width: 0;
+                height: 100%;
+                padding: 0 10px 0 12px;
+                border-top: none;
+                border-left: 1px solid rgba(255, 255, 255, 0.08);
+            }
 
             /* Compact Mobile Gate */
             .dk-play-orb { width: 58px; height: 58px; font-size: 1.35rem; }
@@ -611,12 +1008,12 @@
             .bottom-nav {
                 display: flex;
                 position: fixed;
-                bottom: 14px;
+                bottom: calc(14px + env(safe-area-inset-bottom, 0px));
                 left: 50%;
                 transform: translateX(-50%);
                 width: min(92%, 420px);
                 height: 58px;
-                padding: 0 8px;
+                padding: 4px 6px;
                 border-radius: 999px;
                 background: rgba(24, 24, 30, 0.78);
                 backdrop-filter: blur(26px) saturate(190%);
@@ -625,9 +1022,24 @@
                 box-shadow: var(--glass-shine), 0 18px 40px rgba(0, 0, 0, 0.68);
                 z-index: 999;
             }
-            .bottom-nav-item { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; color: rgba(255, 255, 255, 0.56); font-size: 1.08rem; }
+            .bottom-nav-item {
+                flex: 1;
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                justify-content: center;
+                gap: 3px;
+                border-radius: 999px;
+                color: rgba(255, 255, 255, 0.56);
+                font-size: 1.04rem;
+                transition: color 0.22s var(--ease), background 0.22s var(--ease), transform 0.2s var(--ease);
+            }
             .bottom-nav-item span { font-size: 0.62rem; font-weight: 600; }
-            .bottom-nav-item.active { color: #fff; }
+            .bottom-nav-item.active {
+                color: #fff;
+                background: rgba(255, 255, 255, 0.12);
+                box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16);
+            }
             .global-bottom-fade { display: block; position: fixed; inset-inline: 0; bottom: 0; height: 84px; background: linear-gradient(0deg, rgba(0, 0, 0, 0.94), transparent); pointer-events: none; z-index: 990; }
         }
         @media (max-width: 420px) {
@@ -642,29 +1054,37 @@
         <img id="ambilight-bg" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="">
     </div>
 
-    <header class="tv-header">
-        <a href="index.html" class="brand">Drama<span>Kan</span></a>
+    <header class="tv-header" id="persistentHeader">
+        <a href="index.html" class="brand" data-spa-nav="home">Drama<span>Kan</span></a>
 
         <nav class="tv-nav-pill" aria-label="Main Navigation">
-            <a href="index.html">Home</a>
-            <a href="category.html?c=binge-worthy-series">TV Shows</a>
-            <a href="category.html?c=blockbuster-movies">Movies</a>
-            <a href="category.html?c=hit-anime">Anime</a>
-            <a href="category.html?c=best-of-asian-dramas">Asian</a>
-            <a href="mylist.html">My List</a>
+            <a href="index.html" class="active" data-spa-nav="home">Home</a>
+            <a href="category.html?c=binge-worthy-series" data-spa-nav="tv">TV Shows</a>
+            <a href="category.html?c=blockbuster-movies" data-spa-nav="movies">Movies</a>
+            <a href="category.html?c=hit-anime" data-spa-nav="anime">Anime</a>
+            <a href="category.html?c=best-of-asian-dramas" data-spa-nav="asian">Asian</a>
+            <a href="mylist.html" data-spa-nav="mylist">My List</a>
         </nav>
 
         <div class="header-right">
             <div class="search-capsule">
                 <i class="fas fa-search s-ico"></i>
                 <input id="searchInput" type="search" placeholder="Search" autocomplete="off" aria-label="Search titles">
-                <a href="filter.html" class="f-link" aria-label="Filter"><i class="fas fa-sliders-h"></i></a>
+                <a href="filter.html" class="f-link" data-spa-nav="browse" aria-label="Filter"><i class="fas fa-sliders-h"></i></a>
                 <div id="searchResults" class="search-dropdown"></div>
             </div>
-            <a href="login.html" class="auth-pill" id="topAuthBtn"><i class="fa-solid fa-user"></i> Sign In</a>
-            <a href="index.html" class="mobile-back-pill"><i class="fas fa-chevron-left"></i> Home</a>
+            <a href="login.html" class="auth-pill" id="topAuthBtn" data-spa-nav="profile"><i class="fa-solid fa-user"></i> Sign In</a>
+            <a href="index.html" class="mobile-back-pill" id="mobileBackHomeBtn" data-spa-nav="home"><i class="fas fa-chevron-left"></i> Home</a>
         </div>
     </header>
+
+    <!-- SEAMLESS SPA VIEWPORT FOR OTHER PAGES WHILE PLAYER CONTINUES IN MINI-MODE -->
+    <div id="dk-spa-viewport" class="dk-spa-viewport" aria-hidden="true">
+        <iframe id="dk-spa-frame" class="dk-spa-frame" title="DramaKan Page View"></iframe>
+        <div id="dk-spa-loader" class="dk-spa-loader" aria-hidden="true">
+            <i class="fas fa-circle-notch fa-spin"></i>
+        </div>
+    </div>
 
     <div id="shareToast" class="toast" role="status" aria-live="polite"></div>
 
@@ -672,102 +1092,142 @@
         <div class="watch-grid">
             <!-- LEFT: PLAYER + DETAILS + AD + REVIEWS -->
             <div class="main-col">
-                <section class="player-box" id="video-wrapper" aria-label="Video Player">
-                    <iframe id="video-player-iframe" title="DramaKan Video Player" src="" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="no-referrer" sandbox="allow-scripts allow-forms allow-presentation allow-same-origin"></iframe>
+                <div class="player-slot" id="player-slot">
+                    <section class="player-box" id="video-wrapper" aria-label="Video Player">
+                        <!-- Dedicated zoom stage for smooth YouTube-style 2-finger pinch/extract -->
+                        <div class="player-zoom-stage" id="player-zoom-stage">
+                            <iframe id="video-player-iframe" title="DramaKan Video Player" src="" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="no-referrer" sandbox="allow-scripts allow-forms allow-presentation allow-same-origin"></iframe>
+                        </div>
 
-                    <div id="dk-autoplay-pill" class="dk-pill-notice dk-autoplay-pill" aria-live="polite">
-                        <i class="fas fa-circle-play"></i><span id="dk-autoplay-pill-text">Starting video...</span>
-                    </div>
+                        <!-- Non-blocking touch rails for 2-finger pinch/extract on touch screens -->
+                        <div class="dk-gesture-rail dk-gesture-rail-left" data-pinch-zone aria-hidden="true"></div>
+                        <div class="dk-gesture-rail dk-gesture-rail-right" data-pinch-zone aria-hidden="true"></div>
+                        <div class="dk-gesture-rail dk-gesture-rail-top" data-pinch-zone aria-hidden="true"></div>
 
-                    <div id="dk-break-notice" class="dk-pill-notice dk-break-notice" aria-live="polite">
-                        <span class="dot"></span><span id="dk-break-notice-text">Short break in 5s</span>
-                    </div>
+                        <!-- Subtle drop-down to mini-player trigger (strictly hidden in fullscreen/autorotate) -->
+                        <button type="button" id="dk-dropdown-btn" class="dk-dropdown-btn" title="Minimize player" aria-label="Minimize player">
+                            <i class="fas fa-chevron-down"></i>
+                        </button>
 
-                    <div id="video-loading-spinner" class="player-spinner">
-                        <i class="fas fa-circle-notch fa-spin"></i>
-                        <span>Loading Stream...</span>
-                    </div>
+                        <!-- Transparent tap-to-expand overlay active only in mini-player mode -->
+                        <div id="dk-mini-tap-shield" class="dk-mini-tap-shield" role="button" tabindex="0" aria-label="Expand video player"></div>
 
-                    <!-- FIRST-PARTY PRE-ROLL & MID-ROLL GATE -->
-                    <div id="dk-stream-gate" class="dk-stream-gate">
-                        <div class="dk-gate-card" id="dk-gate-start">
-                            <div class="dk-ep-pill"><span class="live"></span><span id="dk-gate-ep-label">HD STREAM</span></div>
-                            <button type="button" class="dk-vip-cta" id="dk-open-plans-gate">
-                                <span class="crown"><i class="fas fa-crown"></i></span>
-                                <span>Go Ad-Free</span><span class="chip">₹29</span>
-                            </button>
-
-                            <div id="dk-gate-actions" style="display:flex;flex-direction:column;align-items:center;gap:12px;">
-                                <button type="button" class="dk-play-orb" id="dk-play-orb-btn" aria-label="Play Video"><i class="fas fa-play"></i></button>
-                                <button type="button" class="dk-unlock-pill" id="dk-play-pill-btn"><span>TAP TO PLAY</span><span class="ad-tag">1 VIDEO AD</span></button>
+                        <!-- Docked Mini-Player Info & Controls Bar -->
+                        <div id="dk-mini-bar" class="dk-mini-bar">
+                            <div id="dk-mini-info" class="dk-mini-info" role="button" tabindex="0" aria-label="Return to watch page">
+                                <div id="dk-mini-title" class="dk-mini-title">Now Playing</div>
+                                <div class="dk-mini-sub"><span class="live-dot"></span><span id="dk-mini-ep">Episode 1</span></div>
                             </div>
-
-                            <div id="dk-wait-box">
-                                <div class="timer-ring" id="dk-wait-timer">5</div>
-                                <div class="wait-hint" id="dk-wait-label">STARTING STREAM...</div>
-                            </div>
-
-                            <div id="dk-shield-box" class="dk-shield-box">
-                                <i class="fas fa-shield-halved" style="font-size:1.6rem;color:var(--gold);"></i>
-                                <h3>AdBlocker Detected</h3>
-                                <p>Pause your AdBlocker to watch free episodes, or upgrade to VIP from ₹29/month for zero ads.</p>
-                                <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;">
-                                    <button type="button" id="dk-shield-retry-btn" class="pill-primary" style="height:34px;padding:0 14px;font-size:0.78rem;"><i class="fas fa-rotate-right"></i> Retry</button>
-                                    <button type="button" id="dk-shield-vip-btn" class="dk-vip-cta"><span class="crown"><i class="fas fa-crown"></i></span><span>Go Ad-Free</span><span class="chip">₹29</span></button>
-                                </div>
+                            <div class="dk-mini-actions">
+                                <button type="button" id="dk-mini-expand-btn" class="dk-mini-btn" title="Return to player" aria-label="Expand player">
+                                    <i class="fas fa-chevron-up"></i>
+                                </button>
+                                <button type="button" id="dk-mini-close-btn" class="dk-mini-btn close-btn" title="Close player" aria-label="Close mini player">
+                                    <i class="fas fa-xmark"></i>
+                                </button>
                             </div>
                         </div>
 
-                        <!-- REEL VIDEO STAGE -->
-                        <div id="dk-reel-stage" class="dk-reel-stage">
-                            <video id="dk-reel-video" playsinline webkit-playsinline preload="auto"></video>
-                            <div class="dk-reel-top">
-                                <div class="dk-reel-badge"><span class="g" id="dk-reel-tag">AD</span><span id="dk-reel-timer">Starts in --s</span></div>
-                                <div style="display:flex;align-items:center;gap:8px;">
-                                    <button type="button" id="dk-reel-mute-btn" class="dk-reel-mute" aria-label="Mute"><i class="fas fa-volume-high"></i></button>
-                                    <button type="button" id="dk-open-plans-reel" class="dk-vip-cta"><span class="crown"><i class="fas fa-crown"></i></span><span>Ad-Free</span><span class="chip">₹29</span></button>
-                                </div>
-                            </div>
-                            <div class="dk-reel-bottom">
-                                <div style="display:flex;justify-content:space-between;align-items:center;">
-                                    <a id="dk-reel-visit-btn" href="#" target="_blank" rel="noopener noreferrer" class="dk-reel-btn" style="display:none;">Visit Sponsor <i class="fas fa-external-link-alt"></i></a>
-                                    <button type="button" id="dk-reel-skip-btn" class="dk-reel-btn" style="display:none;margin-left:auto;">Skip <i class="fas fa-forward"></i></button>
-                                </div>
-                                <div class="dk-reel-track"><div id="dk-reel-fill" class="dk-reel-fill"></div></div>
-                            </div>
+                        <!-- YouTube-style Zoom Status Pill -->
+                        <div id="dk-zoom-pill" class="dk-zoom-pill" aria-live="polite">
+                            <i class="fas fa-expand" id="dk-zoom-pill-icon"></i>
+                            <span id="dk-zoom-pill-text">Zoomed to fill</span>
                         </div>
 
-                        <!-- VIP DRAWER -->
-                        <div id="dk-vip-drawer" class="dk-vip-drawer">
-                            <h3 style="font-size:1.05rem;"><i class="fas fa-crown" style="color:var(--gold);margin-right:6px;"></i>Go Ad-Free Starting ₹29</h3>
-                            <div class="dk-vip-grid">
-                                <div class="dk-vip-card">
-                                    <div>
-                                        <div style="font-size:0.84rem;font-weight:800;">Plus VIP</div>
-                                        <div class="dk-vip-price">₹29 <small>/mo</small></div>
+                        <div id="dk-autoplay-pill" class="dk-pill-notice dk-autoplay-pill" aria-live="polite">
+                            <i class="fas fa-circle-play"></i><span id="dk-autoplay-pill-text">Starting video...</span>
+                        </div>
+
+                        <div id="dk-break-notice" class="dk-pill-notice dk-break-notice" aria-live="polite">
+                            <span class="dot"></span><span id="dk-break-notice-text">Short break in 5s</span>
+                        </div>
+
+                        <div id="video-loading-spinner" class="player-spinner">
+                            <i class="fas fa-circle-notch fa-spin"></i>
+                            <span>Loading Stream...</span>
+                        </div>
+
+                        <!-- FIRST-PARTY PRE-ROLL & MID-ROLL GATE -->
+                        <div id="dk-stream-gate" class="dk-stream-gate">
+                            <div class="dk-gate-card" id="dk-gate-start">
+                                <div class="dk-ep-pill"><span class="live"></span><span id="dk-gate-ep-label">HD STREAM</span></div>
+                                <button type="button" class="dk-vip-cta" id="dk-open-plans-gate">
+                                    <span class="crown"><i class="fas fa-crown"></i></span>
+                                    <span>Go Ad-Free</span><span class="chip">₹29</span>
+                                </button>
+
+                                <div id="dk-gate-actions" style="display:flex;flex-direction:column;align-items:center;gap:12px;">
+                                    <button type="button" class="dk-play-orb" id="dk-play-orb-btn" aria-label="Play Video"><i class="fas fa-play"></i></button>
+                                    <button type="button" class="dk-unlock-pill" id="dk-play-pill-btn"><span>TAP TO PLAY</span><span class="ad-tag">1 VIDEO AD</span></button>
+                                </div>
+
+                                <div id="dk-wait-box">
+                                    <div class="timer-ring" id="dk-wait-timer">5</div>
+                                    <div class="wait-hint" id="dk-wait-label">STARTING STREAM...</div>
+                                </div>
+
+                                <div id="dk-shield-box" class="dk-shield-box">
+                                    <i class="fas fa-shield-halved" style="font-size:1.6rem;color:var(--gold);"></i>
+                                    <h3>AdBlocker Detected</h3>
+                                    <p>Pause your AdBlocker to watch free episodes, or upgrade to VIP from ₹29/month for zero ads.</p>
+                                    <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;">
+                                        <button type="button" id="dk-shield-retry-btn" class="pill-primary" style="height:34px;padding:0 14px;font-size:0.78rem;"><i class="fas fa-rotate-right"></i> Retry</button>
+                                        <button type="button" id="dk-shield-vip-btn" class="dk-vip-cta"><span class="crown"><i class="fas fa-crown"></i></span><span>Go Ad-Free</span><span class="chip">₹29</span></button>
                                     </div>
-                                    <ul class="dk-vip-perks">
-                                        <li><i class="fas fa-check"></i> Zero Player Ads</li>
-                                        <li><i class="fas fa-check"></i> 1080p HD · 2 Profiles</li>
-                                    </ul>
-                                    <a href="subscription.html" class="dk-vip-btn">Choose Plus</a>
-                                </div>
-                                <div class="dk-vip-card featured">
-                                    <div>
-                                        <div style="font-size:0.84rem;font-weight:800;">Premium VIP</div>
-                                        <div class="dk-vip-price">₹49 <small>/mo</small></div>
-                                    </div>
-                                    <ul class="dk-vip-perks">
-                                        <li><i class="fas fa-check"></i> Zero Site &amp; Player Ads</li>
-                                        <li><i class="fas fa-check"></i> High Bitrate · 4 Profiles</li>
-                                    </ul>
-                                    <a href="subscription.html" class="dk-vip-btn">Get Premium</a>
                                 </div>
                             </div>
-                            <button type="button" id="dk-close-plans-btn" style="font-size:0.75rem;color:var(--muted);">Continue with free ad-supported playback</button>
+
+                            <!-- REEL VIDEO STAGE -->
+                            <div id="dk-reel-stage" class="dk-reel-stage">
+                                <video id="dk-reel-video" playsinline webkit-playsinline preload="auto"></video>
+                                <div class="dk-reel-top">
+                                    <div class="dk-reel-badge"><span class="g" id="dk-reel-tag">AD</span><span id="dk-reel-timer">Starts in --s</span></div>
+                                    <div style="display:flex;align-items:center;gap:8px;">
+                                        <button type="button" id="dk-reel-mute-btn" class="dk-reel-mute" aria-label="Mute"><i class="fas fa-volume-high"></i></button>
+                                        <button type="button" id="dk-open-plans-reel" class="dk-vip-cta"><span class="crown"><i class="fas fa-crown"></i></span><span>Ad-Free</span><span class="chip">₹29</span></button>
+                                    </div>
+                                </div>
+                                <div class="dk-reel-bottom">
+                                    <div style="display:flex;justify-content:space-between;align-items:center;">
+                                        <a id="dk-reel-visit-btn" href="#" target="_blank" rel="noopener noreferrer" class="dk-reel-btn" style="display:none;">Visit Sponsor <i class="fas fa-external-link-alt"></i></a>
+                                        <button type="button" id="dk-reel-skip-btn" class="dk-reel-btn" style="display:none;margin-left:auto;">Skip <i class="fas fa-forward"></i></button>
+                                    </div>
+                                    <div class="dk-reel-track"><div id="dk-reel-fill" class="dk-reel-fill"></div></div>
+                                </div>
+                            </div>
+
+                            <!-- VIP DRAWER -->
+                            <div id="dk-vip-drawer" class="dk-vip-drawer">
+                                <h3 style="font-size:1.05rem;"><i class="fas fa-crown" style="color:var(--gold);margin-right:6px;"></i>Go Ad-Free Starting ₹29</h3>
+                                <div class="dk-vip-grid">
+                                    <div class="dk-vip-card">
+                                        <div>
+                                            <div style="font-size:0.84rem;font-weight:800;">Plus VIP</div>
+                                            <div class="dk-vip-price">₹29 <small>/mo</small></div>
+                                        </div>
+                                        <ul class="dk-vip-perks">
+                                            <li><i class="fas fa-check"></i> Zero Player Ads</li>
+                                            <li><i class="fas fa-check"></i> 1080p HD · 2 Profiles</li>
+                                        </ul>
+                                        <a href="subscription.html" class="dk-vip-btn">Choose Plus</a>
+                                    </div>
+                                    <div class="dk-vip-card featured">
+                                        <div>
+                                            <div style="font-size:0.84rem;font-weight:800;">Premium VIP</div>
+                                            <div class="dk-vip-price">₹49 <small>/mo</small></div>
+                                        </div>
+                                        <ul class="dk-vip-perks">
+                                            <li><i class="fas fa-check"></i> Zero Site &amp; Player Ads</li>
+                                            <li><i class="fas fa-check"></i> High Bitrate · 4 Profiles</li>
+                                        </ul>
+                                        <a href="subscription.html" class="dk-vip-btn">Get Premium</a>
+                                    </div>
+                                </div>
+                                <button type="button" id="dk-close-plans-btn" style="font-size:0.75rem;color:var(--muted);">Continue with free ad-supported playback</button>
+                            </div>
                         </div>
-                    </div>
-                </section>
+                    </section>
+                </div>
 
                 <!-- TITLE, ACTIONS & OVERVIEW -->
                 <section class="details-block" aria-label="Show Details">
@@ -786,6 +1246,7 @@
                         <div class="action-bar skel" id="actions-row">
                             <button type="button" class="pill-glass icon-only disabled" id="btn-prev-ep" title="Previous Episode" aria-label="Previous Episode"><i class="fas fa-backward-step"></i></button>
                             <button type="button" class="pill-glass icon-only" id="btn-next-ep" title="Next Episode" aria-label="Next Episode"><i class="fas fa-forward-step"></i></button>
+                            <button type="button" class="pill-glass icon-only touch-only-action" id="btn-fit-screen" title="Zoom to fill screen" aria-label="Zoom to fill screen"><i class="fas fa-up-right-and-down-left-from-center"></i></button>
                             <button type="button" class="pill-primary" id="btn-download-popup"><i class="fas fa-download"></i> Download</button>
                             <button type="button" class="pill-glass icon-only" id="add-to-list-btn" title="My List" aria-label="My List"><i class="fas fa-plus"></i></button>
                             <button type="button" class="pill-glass icon-only" id="btn-share" title="Share" aria-label="Share"><i class="fas fa-arrow-up-from-bracket"></i></button>
@@ -962,13 +1423,13 @@
         </div>
     </div>
 
-    <!-- SINGLE MOBILE BOTTOM BAR (IDENTICAL TO INDEX & CATEGORY) -->
-    <nav class="bottom-nav" aria-label="Mobile Navigation">
-        <a href="index.html" class="bottom-nav-item"><i class="fa-solid fa-house"></i><span>Home</span></a>
-        <a href="category.html" class="bottom-nav-item"><i class="fa-solid fa-compass"></i><span>Browse</span></a>
-        <a href="updates.html" class="bottom-nav-item"><i class="fa-solid fa-bell"></i><span>Updates</span></a>
-        <a href="mylist.html" class="bottom-nav-item"><i class="fa-solid fa-bookmark"></i><span>My List</span></a>
-        <a href="login.html" class="bottom-nav-item" id="bottomAuthBtn"><i class="fa-solid fa-user"></i><span>Profile</span></a>
+    <!-- SINGLE MOBILE BOTTOM BAR (HOME KEPT ACTIVE ON WATCH PAGE) -->
+    <nav class="bottom-nav" id="persistentBottomNav" aria-label="Mobile Navigation">
+        <a href="index.html" class="bottom-nav-item active" data-spa-nav="home"><i class="fa-solid fa-house"></i><span>Home</span></a>
+        <a href="category.html" class="bottom-nav-item" data-spa-nav="browse"><i class="fa-solid fa-compass"></i><span>Browse</span></a>
+        <a href="updates.html" class="bottom-nav-item" data-spa-nav="updates"><i class="fa-solid fa-bell"></i><span>Updates</span></a>
+        <a href="mylist.html" class="bottom-nav-item" data-spa-nav="mylist"><i class="fa-solid fa-bookmark"></i><span>My List</span></a>
+        <a href="login.html" class="bottom-nav-item" id="bottomAuthBtn" data-spa-nav="profile"><i class="fa-solid fa-user"></i><span>Profile</span></a>
     </nav>
     <div class="global-bottom-fade" aria-hidden="true"></div>
 
@@ -995,15 +1456,17 @@
         const SKIP_AFTER = null;
         const DEFAULT_AVATAR = "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%238e8e93'><path d='M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 3a3 3 0 1 1 0 6 3 3 0 0 1 0-6zm0 14.2c-2.5 0-4.7-1.3-6-3.2 0-2 4-3.1 6-3.1s6 1.1 6 3.1c-1.3 1.9-3.5 3.2-6 3.2z'/></svg>";
 
-        const dramaId = new URLSearchParams(window.location.search).get("id");
+        let dramaId = new URLSearchParams(window.location.search).get("id");
         if (!dramaId) window.location.replace("index.html");
 
         let currentUser = null, isVipUser = false, activeData = null, activeImdbId = null, activeTmdbId = null;
+        let isMovieCurrent = false;
         let seasonsArr = [1], episodeRuntimes = {}, profileMyList = [], activeProfileIdx = 0;
         let cachedStream = { key: null, target: null, sourceId: null };
         let reelPreloadPromise = null, preloadedReel = null, reelPlaying = false, reelLock = false, reelMode = "preroll";
         let midRollId = null, midRollSecs = 0, midRollMarks = [], firedMarks = new Set();
         let fallbackTimer = null, breakTimer = null, pillTimer = null, toastTimer = null, pendingDownload = false;
+        let unsubComments = null, unsubHistory = null;
 
         let authDone = false, authResolve;
         const authReady = new Promise((r) => { authResolve = () => { if (!authDone) { authDone = true; r(); } }; });
@@ -1011,6 +1474,7 @@
         const $ = (id) => document.getElementById(id);
         const toast = (msg) => {
             const el = $("shareToast");
+            if (!el) return;
             el.textContent = msg;
             el.classList.add("show");
             clearTimeout(toastTimer);
@@ -1018,6 +1482,487 @@
         };
         const unlockKey = (s, e) => `dk_ep_unlocked_${dramaId}_s${s}_e${e}`;
         const isUnlocked = (s = window.currentSeason || 1, e = window.currentEpisode || 1) => isVipUser || sessionStorage.getItem(unlockKey(s, e)) === "true";
+
+        const watchUrlFor = (id) => `watch.html?id=${encodeURIComponent(id)}`;
+        let activeWatchUrl = `${window.location.pathname}${window.location.search}`;
+
+        // =========================================================================
+        // 1. PERSISTENT NAV, DROP-DOWN MINI-PLAYER & SMOOTH SPA PAGE TOGGLING
+        // =========================================================================
+        const videoWrapper = $("video-wrapper");
+        const zoomStage = $("player-zoom-stage");
+        const spaViewport = $("dk-spa-viewport");
+        const spaFrame = $("dk-spa-frame");
+        const spaLoader = $("dk-spa-loader");
+
+        let isMinimized = false;
+        let miniDismissed = false;
+        let currentSpaUrl = null;
+        let currentNavKey = "home";
+        let hudTimer = null;
+
+        function setActiveNav(navKey) {
+            currentNavKey = navKey || "home";
+            document.querySelectorAll(".tv-nav-pill a[data-spa-nav]").forEach((a) => {
+                a.classList.toggle("active", a.dataset.spaNav === currentNavKey);
+            });
+            document.querySelectorAll(".bottom-nav a[data-spa-nav]").forEach((a) => {
+                a.classList.toggle("active", a.dataset.spaNav === currentNavKey);
+            });
+            const topAuth = $("topAuthBtn");
+            if (topAuth) topAuth.classList.toggle("active-profile", currentNavKey === "profile");
+        }
+
+        function inferNavKey(urlStr) {
+            try {
+                const u = new URL(urlStr, window.location.origin);
+                const p = u.pathname.toLowerCase();
+                const c = (u.searchParams.get("c") || "").toLowerCase();
+                if (p.includes("mylist")) return "mylist";
+                if (p.includes("profile") || p.includes("login")) return "profile";
+                if (p.includes("updates")) return "updates";
+                if (p.includes("filter")) return "browse";
+                if (p.includes("category")) {
+                    if (c.includes("series")) return "tv";
+                    if (c.includes("movie")) return "movies";
+                    if (c.includes("anime")) return "anime";
+                    if (c.includes("asian")) return "asian";
+                    return "browse";
+                }
+                return "home";
+            } catch {
+                return "home";
+            }
+        }
+
+        function updateMiniPlayerMeta() {
+            const titleEl = $("dk-mini-title");
+            const epEl = $("dk-mini-ep");
+            if (titleEl) titleEl.textContent = activeData?.title || "Now Playing";
+            if (epEl) {
+                epEl.textContent = isMovieCurrent
+                    ? "Movie · Playing"
+                    : `S${window.currentSeason || 1} · Episode ${window.currentEpisode || 1}`;
+            }
+        }
+
+        function syncEmbeddedFrameChrome() {
+            try {
+                const docChild = spaFrame.contentDocument;
+                if (!docChild || !docChild.head) return;
+
+                if (!docChild.getElementById("dk-embedded-shell-style")) {
+                    const st = docChild.createElement("style");
+                    st.id = "dk-embedded-shell-style";
+                    st.textContent = `
+                        .tv-header, header.tv-header, .bottom-nav, .global-bottom-fade, #persistentBottomNav {
+                            display: none !important;
+                        }
+                        body {
+                            padding-top: 62px !important;
+                            padding-bottom: 164px !important;
+                        }
+                        @media (min-width: 961px) {
+                            body {
+                                padding-top: 64px !important;
+                                padding-bottom: 48px !important;
+                            }
+                        }
+                    `;
+                    docChild.head.appendChild(st);
+                }
+
+                // Intercept link clicks inside embedded page so Watch links expand back smoothly
+                if (!docChild.__dkSpaBound) {
+                    docChild.__dkSpaBound = true;
+                    docChild.addEventListener("click", (ev) => {
+                        const link = ev.target.closest("a[href]");
+                        if (!link) return;
+                        const href = link.getAttribute("href");
+                        if (!href || href.startsWith("#") || href.startsWith("javascript:") || link.target === "_blank") return;
+
+                        let target;
+                        try { target = new URL(href, spaFrame.contentWindow.location.href); } catch { return; }
+                        if (target.origin !== window.location.origin) return;
+
+                        if (target.pathname.toLowerCase().includes("watch.html")) {
+                            ev.preventDefault();
+                            const nextId = target.searchParams.get("id");
+                            if (nextId && String(nextId) !== String(dramaId)) {
+                                expandPlayer(false);
+                                loadDramaById(nextId, true);
+                            } else {
+                                expandPlayer(true);
+                            }
+                            return;
+                        }
+
+                        if (!target.pathname.toLowerCase().includes("subscription.html")) {
+                            ev.preventDefault();
+                            const rel = `${target.pathname}${target.search}${target.hash}`;
+                            navigateInShell(rel, inferNavKey(rel), true);
+                        }
+                    });
+                }
+            } catch {
+                // Cross-origin frame safeguard
+            }
+        }
+
+        spaFrame.addEventListener("load", () => {
+            spaLoader.classList.remove("visible");
+            syncEmbeddedFrameChrome();
+        });
+
+        function minimizePlayer(targetUrl = "index.html", navKey = null, pushHist = true) {
+            if (isLandscapeFs) exitLandscapeFullscreen();
+            if (isZoomFilled) setZoomFill(false, false);
+
+            updateMiniPlayerMeta();
+            isMinimized = true;
+            miniDismissed = false;
+            videoWrapper.classList.remove("is-mini-dismissed");
+            videoWrapper.classList.add("is-mini");
+            document.body.classList.add("dk-spa-open");
+            spaViewport.classList.add("active");
+            spaViewport.setAttribute("aria-hidden", "false");
+
+            const resolvedKey = navKey || inferNavKey(targetUrl);
+            setActiveNav(resolvedKey);
+
+            if (targetUrl && currentSpaUrl !== targetUrl) {
+                currentSpaUrl = targetUrl;
+                spaLoader.classList.add("visible");
+                spaFrame.src = targetUrl;
+            }
+
+            if (pushHist) {
+                try {
+                    history.pushState({ dkView: "spa", url: targetUrl, navKey: resolvedKey }, "", targetUrl);
+                } catch {}
+            }
+
+            window.dispatchEvent(new CustomEvent("dk:watch:minimize", { detail: { url: targetUrl, navKey: resolvedKey } }));
+        }
+
+        function expandPlayer(pushHist = true) {
+            if (!isMinimized && !document.body.classList.contains("dk-spa-open")) return;
+
+            isMinimized = false;
+            miniDismissed = false;
+            videoWrapper.classList.remove("is-mini", "is-mini-dismissed");
+            document.body.classList.remove("dk-spa-open");
+            spaViewport.classList.remove("active");
+            spaViewport.setAttribute("aria-hidden", "true");
+            setActiveNav("home");
+
+            if (pushHist) {
+                try {
+                    history.pushState({ dkView: "watch", dramaId }, "", activeWatchUrl);
+                } catch {}
+            }
+
+            window.dispatchEvent(new CustomEvent("dk:watch:expand", { detail: { dramaId } }));
+        }
+
+        function closeMiniPlayer() {
+            const iframe = $("video-player-iframe");
+            if (iframe) iframe.src = "";
+            stopMidRoll();
+            miniDismissed = true;
+            videoWrapper.classList.add("is-mini-dismissed");
+            window.dispatchEvent(new CustomEvent("dk:watch:close", { detail: { dramaId } }));
+
+            // If user closed mini-player while on another page, keep them smoothly on that page
+            if (currentSpaUrl && document.body.classList.contains("dk-spa-open")) {
+                setTimeout(() => {
+                    if (miniDismissed) videoWrapper.style.display = "none";
+                }, 260);
+            }
+        }
+
+        function navigateInShell(url, navKey = null, pushHist = true) {
+            // If universal JS router takes ownership later, emit event and defer cleanly
+            if (window.__DK_UNIVERSAL_NAV__) {
+                window.dispatchEvent(new CustomEvent("dk:watch:navigate", { detail: { url, navKey } }));
+                return;
+            }
+
+            const targetNav = navKey || inferNavKey(url);
+
+            // If mini-player was dismissed and user navigates, let them browse in shell smoothly
+            if (miniDismissed) {
+                setActiveNav(targetNav);
+                if (currentSpaUrl !== url) {
+                    currentSpaUrl = url;
+                    spaLoader.classList.add("visible");
+                    spaFrame.src = url;
+                }
+                if (pushHist) {
+                    try { history.pushState({ dkView: "spa", url, navKey: targetNav }, "", url); } catch {}
+                }
+                return;
+            }
+
+            // Keep video running in drop-down mini-player while switching pages
+            minimizePlayer(url, targetNav, pushHist);
+        }
+
+        // Bind all persistent header & mobile bottom nav links
+        document.querySelectorAll("[data-spa-nav]").forEach((el) => {
+            el.addEventListener("click", (e) => {
+                if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+                const href = el.getAttribute("href");
+                if (!href || href.startsWith("#")) return;
+                e.preventDefault();
+                navigateInShell(href, el.dataset.spaNav, true);
+            });
+        });
+
+        // Manual drop-down button on player
+        $("dk-dropdown-btn").addEventListener("click", (e) => {
+            e.stopPropagation();
+            minimizePlayer("index.html", "home", true);
+        });
+
+        // Expand back to Watch page from mini-player
+        const onMiniExpand = (e) => {
+            e?.stopPropagation();
+            if (miniDismissed) return;
+            videoWrapper.style.display = "";
+            expandPlayer(true);
+        };
+        $("dk-mini-tap-shield").addEventListener("click", onMiniExpand);
+        $("dk-mini-info").addEventListener("click", onMiniExpand);
+        $("dk-mini-expand-btn").addEventListener("click", onMiniExpand);
+        $("dk-mini-close-btn").addEventListener("click", (e) => {
+            e.stopPropagation();
+            closeMiniPlayer();
+        });
+
+        // Sync browser / Android back-forward navigation smoothly
+        try {
+            history.replaceState({ dkView: "watch", dramaId }, "", activeWatchUrl);
+        } catch {}
+        window.addEventListener("popstate", (ev) => {
+            const st = ev.state;
+            if (!st || st.dkView === "watch") {
+                if (!miniDismissed) expandPlayer(false);
+            } else if (st.dkView === "spa" && st.url) {
+                navigateInShell(st.url, st.navKey || inferNavKey(st.url), false);
+            }
+        });
+
+        // Wake player subtle drop-down chevron briefly on pointer/touch activity
+        const wakePlayerHud = () => {
+            if (isMinimized || isLandscapeFs) return;
+            videoWrapper.classList.add("hud-awake");
+            clearTimeout(hudTimer);
+            hudTimer = setTimeout(() => videoWrapper.classList.remove("hud-awake"), 2600);
+        };
+        videoWrapper.addEventListener("pointermove", wakePlayerHud, { passive: true });
+        videoWrapper.addEventListener("touchstart", wakePlayerHud, { passive: true });
+
+        // =========================================================================
+        // 2. YOUTUBE-STYLE TWO-FINGER PINCH / EXTRACT (DYNAMIC FIT-TO-SCREEN)
+        // =========================================================================
+        let isZoomFilled = false;
+        let zoomPillTimer = null;
+        let pinchActive = false;
+        let pinchStartDist = 0;
+        let pinchStartScale = 1;
+        let currentLiveScale = 1;
+
+        function computeFillScale() {
+            const rect = videoWrapper.getBoundingClientRect();
+            const w = Math.max(rect.width, 1);
+            const h = Math.max(rect.height, 1);
+            const boxRatio = w / h;
+            const videoRatio = 16 / 9;
+
+            let scale = 1.18;
+            if (boxRatio > videoRatio + 0.03) {
+                scale = boxRatio / videoRatio;
+            } else if (boxRatio < videoRatio - 0.03) {
+                scale = videoRatio / boxRatio;
+            } else {
+                // In portrait or exact 16:9, adapt dynamically to device screen ratio
+                const screenLong = Math.max(window.innerWidth, window.innerHeight);
+                const screenShort = Math.max(Math.min(window.innerWidth, window.innerHeight), 1);
+                const deviceRatio = screenLong / screenShort;
+                scale = deviceRatio > videoRatio ? deviceRatio / videoRatio : 1.22;
+            }
+            return Math.min(Math.max(Number(scale.toFixed(3)), 1.14), 1.65);
+        }
+
+        function showZoomPill(filled) {
+            const pill = $("dk-zoom-pill");
+            const txt = $("dk-zoom-pill-text");
+            const ico = $("dk-zoom-pill-icon");
+            if (!pill || !txt || !ico) return;
+
+            txt.textContent = filled ? "Zoomed to fill" : "Original";
+            ico.className = filled ? "fas fa-up-right-and-down-left-from-center" : "fas fa-compress";
+            pill.classList.add("visible");
+            clearTimeout(zoomPillTimer);
+            zoomPillTimer = setTimeout(() => pill.classList.remove("visible"), 1450);
+        }
+
+        function setZoomFill(filled, announce = true) {
+            isZoomFilled = Boolean(filled);
+            const isPortraitTouch = window.matchMedia("(pointer: coarse)").matches && window.innerHeight > window.innerWidth;
+
+            if (isZoomFilled) {
+                if (isPortraitTouch && !isLandscapeFs && !isMinimized) {
+                    videoWrapper.classList.add("is-portrait-enlarged");
+                }
+                const targetScale = computeFillScale();
+                currentLiveScale = targetScale;
+                zoomStage.classList.remove("pinching");
+                videoWrapper.style.setProperty("--zoom-scale", String(targetScale));
+            } else {
+                videoWrapper.classList.remove("is-portrait-enlarged");
+                currentLiveScale = 1;
+                zoomStage.classList.remove("pinching");
+                videoWrapper.style.setProperty("--zoom-scale", "1");
+            }
+
+            const fitBtn = $("btn-fit-screen");
+            if (fitBtn) {
+                fitBtn.classList.toggle("active-zoom", isZoomFilled);
+                fitBtn.innerHTML = isZoomFilled
+                    ? '<i class="fas fa-down-left-and-up-right-to-center"></i>'
+                    : '<i class="fas fa-up-right-and-down-left-from-center"></i>';
+            }
+
+            if (announce) showZoomPill(isZoomFilled);
+            window.dispatchEvent(new CustomEvent("dk:watch:zoomchange", { detail: { filled: isZoomFilled, scale: currentLiveScale } }));
+        }
+
+        const getTouchDistance = (t1, t2) => Math.hypot(t1.clientX - t2.clientX, t1.clientY - t2.clientY);
+
+        function onPinchStart(e) {
+            if (isMinimized || e.touches.length !== 2) return;
+            pinchActive = true;
+            pinchStartDist = Math.max(getTouchDistance(e.touches[0], e.touches[1]), 1);
+            pinchStartScale = isZoomFilled ? computeFillScale() : 1;
+            currentLiveScale = pinchStartScale;
+            zoomStage.classList.add("pinching");
+        }
+
+        function onPinchMove(e) {
+            if (!pinchActive || e.touches.length !== 2) return;
+            e.preventDefault();
+            const dist = getTouchDistance(e.touches[0], e.touches[1]);
+            const maxFill = computeFillScale();
+            const ratio = dist / pinchStartDist;
+            currentLiveScale = Math.min(Math.max(pinchStartScale * ratio, 0.94), maxFill * 1.08);
+            videoWrapper.style.setProperty("--zoom-scale", currentLiveScale.toFixed(3));
+        }
+
+        function onPinchEnd(e) {
+            if (!pinchActive) return;
+            if (e.touches.length >= 2) return;
+            pinchActive = false;
+            zoomStage.classList.remove("pinching");
+
+            const maxFill = computeFillScale();
+            const threshold = 1 + (maxFill - 1) * 0.42;
+            if (!isZoomFilled && currentLiveScale >= threshold) {
+                setZoomFill(true, true);
+            } else if (isZoomFilled && currentLiveScale <= threshold) {
+                setZoomFill(false, true);
+            } else {
+                // Snap back smoothly to current state
+                setZoomFill(isZoomFilled, false);
+            }
+        }
+
+        videoWrapper.addEventListener("touchstart", onPinchStart, { passive: true });
+        videoWrapper.addEventListener("touchmove", onPinchMove, { passive: false });
+        videoWrapper.addEventListener("touchend", onPinchEnd, { passive: true });
+        videoWrapper.addEventListener("touchcancel", onPinchEnd, { passive: true });
+
+        // Quick touch action bar toggle synced with the 2-finger gesture
+        $("btn-fit-screen")?.addEventListener("click", () => setZoomFill(!isZoomFilled, true));
+
+        // =========================================================================
+        // 3. CLEAN AUTO-ROTATE LANDSCAPE FULLSCREEN (ZERO MINIMIZE BUTTON)
+        // =========================================================================
+        let isLandscapeFs = false;
+        const isTouchDevice = () => window.matchMedia("(pointer: coarse)").matches || navigator.maxTouchPoints > 0;
+
+        function enterLandscapeFullscreen() {
+            if (isLandscapeFs || isMinimized) return;
+            const activeTag = document.activeElement?.tagName;
+            if (activeTag === "INPUT" || activeTag === "TEXTAREA") return;
+
+            isLandscapeFs = true;
+            document.documentElement.classList.add("is-landscape-fs");
+            videoWrapper.classList.remove("is-portrait-enlarged");
+            videoWrapper.classList.add("is-landscape-fs");
+
+            // Attempt native fullscreen silently without rendering any custom minimize button
+            try {
+                if (!document.fullscreenElement && videoWrapper.requestFullscreen) {
+                    videoWrapper.requestFullscreen().catch(() => {});
+                }
+            } catch {}
+
+            if (isZoomFilled) {
+                requestAnimationFrame(() => setZoomFill(true, false));
+            }
+            window.dispatchEvent(new CustomEvent("dk:watch:fullscreenchange", { detail: { active: true } }));
+        }
+
+        function exitLandscapeFullscreen() {
+            if (!isLandscapeFs) return;
+            isLandscapeFs = false;
+            document.documentElement.classList.remove("is-landscape-fs");
+            videoWrapper.classList.remove("is-landscape-fs");
+
+            try {
+                if (document.fullscreenElement && document.exitFullscreen) {
+                    document.exitFullscreen().catch(() => {});
+                }
+            } catch {}
+
+            if (isZoomFilled) {
+                requestAnimationFrame(() => setZoomFill(true, false));
+            }
+            window.dispatchEvent(new CustomEvent("dk:watch:fullscreenchange", { detail: { active: false } }));
+        }
+
+        function handleOrientationSync() {
+            if (!isTouchDevice() || isMinimized) return;
+            const landscape = window.matchMedia("(orientation: landscape)").matches && window.innerWidth > window.innerHeight && window.innerHeight <= 600;
+            if (landscape) {
+                enterLandscapeFullscreen();
+            } else {
+                exitLandscapeFullscreen();
+            }
+        }
+
+        if (screen.orientation && screen.orientation.addEventListener) {
+            screen.orientation.addEventListener("change", handleOrientationSync);
+        }
+        window.addEventListener("orientationchange", () => setTimeout(handleOrientationSync, 120));
+        window.addEventListener("resize", () => {
+            if (isZoomFilled && !isMinimized) {
+                const s = computeFillScale();
+                currentLiveScale = s;
+                videoWrapper.style.setProperty("--zoom-scale", String(s));
+            }
+            handleOrientationSync();
+        });
+        document.addEventListener("fullscreenchange", () => {
+            if (!document.fullscreenElement && isLandscapeFs && window.innerHeight > window.innerWidth) {
+                exitLandscapeFullscreen();
+            }
+            if (isZoomFilled && !isMinimized) {
+                requestAnimationFrame(() => setZoomFill(true, false));
+            }
+        });
 
         // Auto-collapse empty HilltopAds slots
         if (!document.documentElement.classList.contains("premium-ad-free-mode")) {
@@ -1131,9 +2076,20 @@
         // --- AUTH & PROFILE SYNC ---
         function updateMyListBtn() {
             const btn = $("add-to-list-btn");
+            if (!btn) return;
             const inL = profileMyList.some((x) => String(x.id) === String(dramaId));
             btn.classList.toggle("in-list", inL);
             btn.innerHTML = inL ? '<i class="fas fa-check"></i>' : '<i class="fas fa-plus"></i>';
+        }
+
+        function bindHistoryListener(uid, targetDramaId) {
+            if (unsubHistory) { unsubHistory(); unsubHistory = null; }
+            if (!uid || !targetDramaId) return;
+            unsubHistory = onSnapshot(doc(db, "users", uid, "history", String(targetDramaId)), (h) => {
+                if (!h.exists()) return;
+                const s = +h.data().season, e = +h.data().episode;
+                if (s && e && (s !== window.currentSeason || e !== window.currentEpisode)) window.loadEpisode?.(s, e, true, false);
+            }, () => {});
         }
 
         onAuthStateChanged(auth, async (user) => {
@@ -1180,17 +2136,14 @@
                         botBtn.href = "profile.html";
                         botBtn.innerHTML = emoji
                             ? `<div style="width:22px;height:22px;border-radius:50%;border:1px solid var(--accent-bright);display:grid;place-items:center;font-size:0.8rem;">${av}</div><span>Profile</span>`
-                            : `<img src="${av}" alt="Profile" style="width:22px;height:22px;border-radius:50%;object-fit:cover;border:1px solid var(--accent-bright);"><span>Profile</span>`;
+                            : `<img src="${av}" alt="Profile" style="width:22px;height:22px;border-radius:50%;object-fit:cover;border:1.5px solid var(--accent-bright);"><span>Profile</span>`;
                     }
                 });
 
-                onSnapshot(doc(db, "users", user.uid, "history", String(dramaId)), (h) => {
-                    if (!h.exists()) return;
-                    const s = +h.data().season, e = +h.data().episode;
-                    if (s && e && (s !== window.currentSeason || e !== window.currentEpisode)) window.loadEpisode?.(s, e, true, false);
-                }, () => {});
+                bindHistoryListener(user.uid, dramaId);
             } else {
                 isVipUser = false;
+                if (unsubHistory) { unsubHistory(); unsubHistory = null; }
                 if (cAv) cAv.src = DEFAULT_AVATAR;
                 $("video-loading-spinner").style.display = "none";
                 if (isUnlocked()) $("dk-stream-gate").style.display = "none";
@@ -1226,21 +2179,380 @@
             };
         }
 
-        // --- MAIN BOOT ---
-        (async () => {
+        // --- REEL & MID-ROLL ENGINE ---
+        const gate = $("dk-stream-gate"), gateStart = $("dk-gate-start"), gateActs = $("dk-gate-actions");
+        const waitBox = $("dk-wait-box"), shieldBox = $("dk-shield-box"), reelStage = $("dk-reel-stage"), reelVid = $("dk-reel-video"), vipDrawer = $("dk-vip-drawer");
+
+        const stopMidRoll = () => {
+            clearInterval(midRollId);
+            clearInterval(breakTimer);
+            const bn = $("dk-break-notice");
+            if (bn) bn.style.display = "none";
+            midRollSecs = 0;
+            midRollMarks = [];
+            firedMarks.clear();
+        };
+
+        const startMidRoll = (mins) => {
+            stopMidRoll();
+            if (isVipUser || !mins || mins <= 60) return;
+            midRollMarks = mins <= 95 ? [1500, 3000] : [1500, 3300, 5100];
+            midRollId = setInterval(() => {
+                if (isVipUser || document.hidden || reelPlaying || reelLock || gate.style.display === "flex") return;
+                midRollSecs++;
+                for (const m of midRollMarks) {
+                    if (!firedMarks.has(m) && midRollSecs === m - 15) preloadReel(true);
+                    if (!firedMarks.has(m) && midRollSecs >= m) {
+                        firedMarks.add(m);
+                        let w = 5;
+                        $("dk-break-notice").style.display = "inline-flex";
+                        $("dk-break-notice-text").textContent = `Ad break in ${w}s`;
+                        clearInterval(breakTimer);
+                        breakTimer = setInterval(() => {
+                            if (--w <= 0) {
+                                clearInterval(breakTimer);
+                                $("dk-break-notice").style.display = "none";
+                                gate.style.display = "flex";
+                                gateStart.style.display = "none";
+                                launchReel("midroll");
+                            } else {
+                                $("dk-break-notice-text").textContent = `Ad break in ${w}s`;
+                            }
+                        }, 1000);
+                        break;
+                    }
+                }
+            }, 1000);
+        };
+
+        function resetGate(s, e) {
+            clearInterval(fallbackTimer); clearInterval(breakTimer);
+            reelPlaying = reelLock = false; reelMode = "preroll";
+            reelVid.pause(); reelVid.removeAttribute("src"); reelVid.load();
+            $("dk-reel-fill").style.width = "0%"; $("dk-reel-skip-btn").style.display = "none";
+            reelStage.style.display = vipDrawer.style.display = waitBox.style.display = shieldBox.style.display = "none";
+            gateStart.style.display = gateActs.style.display = "flex";
+            $("dk-gate-ep-label").textContent = isMovieCurrent ? "HD MOVIE" : `S${s} · EP ${e}`;
+            gate.style.display = "flex";
+        }
+
+        const idCandidates = () => {
+            const custom = localStorage.getItem(`dramakan_custom_id_${dramaId}`)?.trim();
+            return [...new Set([custom, activeImdbId, activeTmdbId && String(activeTmdbId)].filter(Boolean))];
+        };
+
+        async function resolveStream(sParam, eParam) {
+            const cands = idCandidates(), key = `${dramaId}_${cands.join(",")}_${sParam}_${eParam}`;
+            if (cachedStream.key === key && cachedStream.target) return cachedStream;
+            for (const cid of cands) {
+                try {
+                    const r = await fetch(`${PROXY}/stream-gateway/nxsha/${cid}/${sParam}/${eParam}`);
+                    if (r.ok) { const j = await r.json(); if (j?.target) return (cachedStream = { key, target: j.target, sourceId: cid }); }
+                } catch {}
+            }
+            return null;
+        }
+
+        const runDownload = () => {
+            const url = isMovieCurrent
+                ? (activeImdbId ? `https://nxsha.space/dl/movie/${activeImdbId}` : "")
+                : `https://nxsha.space/dl/tv/${activeTmdbId}/${window.currentSeason}/${window.currentEpisode}`;
+            if (!url) return toast("Download unavailable for this title yet");
+            window.open(url, "_blank", "noopener,noreferrer");
+        };
+
+        async function finishReel() {
+            reelPlaying = reelLock = false; clearInterval(fallbackTimer);
+            reelVid.pause(); reelVid.removeAttribute("src"); reelVid.load();
+            reelStage.style.display = vipDrawer.style.display = gate.style.display = "none";
+            const iframe = $("video-player-iframe");
+
+            if (reelMode === "preroll") {
+                sessionStorage.setItem(unlockKey(window.currentSeason, window.currentEpisode), "true");
+                const res = await resolveStream(isMovieCurrent ? "movie" : window.currentSeason, isMovieCurrent ? "1" : window.currentEpisode);
+                if (res?.target) {
+                    mountAndAutoPlay(iframe, res.target, "Ad complete · Auto-starting video...");
+                    startMidRoll(episodeRuntimes[`${window.currentSeason}-${window.currentEpisode}`] || +activeData?.runtime || 45);
+                } else window.loadEpisode(window.currentSeason, window.currentEpisode, false, false);
+                if (pendingDownload) { pendingDownload = false; toast("Starting download..."); setTimeout(runDownload, 800); }
+            } else {
+                try { iframe.focus(); iframe.contentWindow?.postMessage("play", "*"); } catch {}
+            }
+        }
+
+        function runFallbackCountdown(mode) {
+            if (mode === "midroll") return finishReel();
+            gateStart.style.display = "flex"; reelStage.style.display = gateActs.style.display = shieldBox.style.display = "none"; waitBox.style.display = "flex";
+            let left = FALLBACK_SECS; $("dk-wait-timer").textContent = left; $("dk-wait-label").textContent = "STARTING HD STREAM...";
+            clearInterval(fallbackTimer);
+            fallbackTimer = setInterval(() => {
+                $("dk-wait-timer").textContent = Math.max(--left, 0);
+                if (left <= 0) { clearInterval(fallbackTimer); finishReel(); }
+            }, 1000);
+        }
+
+        async function launchReel(mode = "preroll") {
+            if (reelLock || reelPlaying) return;
+            reelLock = true; reelMode = mode;
+            let res = preloadedReel;
+            if (!res) {
+                if (mode === "preroll") { gateActs.style.display = shieldBox.style.display = "none"; waitBox.style.display = "flex"; $("dk-wait-timer").innerHTML = '<i class="fas fa-spinner fa-spin" style="font-size:1.1rem;"></i>'; $("dk-wait-label").textContent = "LOADING SPONSOR..."; }
+                res = await preloadReel();
+            }
+            if (res?.status !== "ready" || !res.data?.mediaUrl) {
+                reelLock = false;
+                if (res?.status === "blocked") { gateStart.style.display = "flex"; reelStage.style.display = waitBox.style.display = gateActs.style.display = "none"; shieldBox.style.display = "flex"; }
+                else runFallbackCountdown(mode);
+                return;
+            }
+            const ad = res.data; preloadedReel = reelPreloadPromise = null;
+            gateStart.style.display = "none"; reelStage.style.display = "flex";
+            $("dk-reel-tag").textContent = mode === "midroll" ? "MID-ROLL" : "AD";
+            if (reelVid.getAttribute("src") !== ad.mediaUrl) reelVid.src = ad.mediaUrl;
+            reelVid.muted = false; $("dk-reel-mute-btn").innerHTML = '<i class="fas fa-volume-high"></i>'; reelPlaying = true;
+
+            const visitBtn = $("dk-reel-visit-btn");
+            if (ad.clickThrough) {
+                visitBtn.href = ad.clickThrough; visitBtn.style.display = "inline-flex";
+                const onClk = () => fireBeacons(ad.clickTrackings);
+                visitBtn.onclick = onClk; reelVid.onclick = () => { onClk(); window.open(ad.clickThrough, "_blank", "noopener,noreferrer"); };
+            } else { visitBtn.style.display = "none"; reelVid.onclick = null; }
+
+            const f = { s: 0, q1: 0, q2: 0, q3: 0 };
+            reelVid.ontimeupdate = () => {
+                if (!reelVid.duration) return;
+                const c = reelVid.currentTime, d = reelVid.duration, pct = (c / d) * 100;
+                $("dk-reel-timer").textContent = `${mode === "midroll" ? "Resumes" : "Starts"} in ${Math.max(Math.ceil(d - c), 0)}s`;
+                $("dk-reel-fill").style.width = `${Math.min(pct, 100)}%`;
+                if (!f.s && c > 0.15) { f.s = 1; fireBeacons(ad.impressions); fireBeacons(ad.tracking?.start); }
+                if (!f.q1 && pct >= 25) { f.q1 = 1; fireBeacons(ad.tracking?.firstQuartile); }
+                if (!f.q2 && pct >= 50) { f.q2 = 1; fireBeacons(ad.tracking?.midpoint); }
+                if (!f.q3 && pct >= 75) { f.q3 = 1; fireBeacons(ad.tracking?.thirdQuartile); }
+                if (SKIP_AFTER !== null && c >= SKIP_AFTER) $("dk-reel-skip-btn").style.display = "inline-flex";
+            };
+            reelVid.onended = () => { fireBeacons(ad.tracking?.complete); finishReel(); };
+            reelVid.onerror = () => { reelPlaying = reelLock = false; runFallbackCountdown(mode); };
+            try { await reelVid.play(); } catch {
+                reelVid.muted = true; $("dk-reel-mute-btn").innerHTML = '<i class="fas fa-volume-xmark"></i>';
+                reelVid.play().catch(() => { reelPlaying = reelLock = false; runFallbackCountdown(mode); });
+            }
+        }
+
+        $("dk-play-orb-btn").addEventListener("click", () => launchReel("preroll"));
+        $("dk-play-pill-btn").addEventListener("click", () => launchReel("preroll"));
+        $("dk-reel-skip-btn").addEventListener("click", (e) => { e.stopPropagation(); finishReel(); });
+        $("dk-reel-mute-btn").addEventListener("click", (e) => { e.stopPropagation(); reelVid.muted = !reelVid.muted; e.currentTarget.innerHTML = reelVid.muted ? '<i class="fas fa-volume-xmark"></i>' : '<i class="fas fa-volume-high"></i>'; });
+        const openVip = (e) => { e?.stopPropagation(); if (reelPlaying && !reelVid.paused) reelVid.pause(); vipDrawer.style.display = "flex"; };
+        [$("dk-open-plans-gate"), $("dk-open-plans-reel"), $("dk-shield-vip-btn")].forEach((b) => b?.addEventListener("click", openVip));
+        $("dk-close-plans-btn").addEventListener("click", () => { vipDrawer.style.display = "none"; if (reelPlaying && reelVid.paused) reelVid.play().catch(() => {}); });
+        $("dk-shield-retry-btn").addEventListener("click", () => { shieldBox.style.display = "none"; preloadedReel = reelPreloadPromise = null; launchReel(reelMode); });
+
+        // --- STATIC UI EVENT BINDINGS (BOUND ONCE, SAFE ACROSS DRAMA SWITCHES) ---
+        const dd = $("custom-season-dropdown"), ddMenu = $("season-tray-menu"), ddLabel = $("season-tray-label");
+        const epListEl = $("episodes-list-container");
+
+        const syncSeasonUI = (s) => {
+            ddLabel.textContent = `Season ${s}`;
+            ddMenu.querySelectorAll(".season-opt").forEach((o) => o.classList.toggle("active", +o.dataset.v === +s));
+        };
+
+        $("season-tray-trigger").addEventListener("click", (e) => { e.stopPropagation(); dd.classList.toggle("open"); });
+        ddMenu.addEventListener("click", (e) => {
+            const opt = e.target.closest(".season-opt");
+            if (!opt) return;
+            dd.classList.remove("open");
+            window.renderEpisodeGrid(+opt.dataset.v);
+        });
+        document.addEventListener("click", (e) => { if (!dd.contains(e.target)) dd.classList.remove("open"); });
+
+        epListEl.addEventListener("click", (e) => {
+            const row = e.target.closest(".ep-row");
+            if (!row) return;
+            videoWrapper.scrollIntoView({ behavior: "smooth", block: "nearest" });
+            window.loadEpisode(+row.dataset.s, +row.dataset.e, false, true);
+        });
+
+        $("ui-recs").addEventListener("click", (e) => {
+            const b = e.target.closest(".rec-add");
+            if (b) {
+                e.preventDefault(); e.stopPropagation();
+                let list = [];
+                try { list = JSON.parse(localStorage.getItem("dramakan_mylist")) || []; } catch {}
+                const id = b.dataset.recId;
+                if (!list.some((x) => String(x.id) === id)) {
+                    list.push({ id, title: decodeURIComponent(b.dataset.recT), img: b.dataset.recI, link: `watch.html?id=${id}`, timestamp: Date.now() });
+                    localStorage.setItem("dramakan_mylist", JSON.stringify(list));
+                }
+                b.classList.add("active"); b.innerHTML = '<i class="fas fa-check"></i>';
+                toast("Added to My List");
+                return;
+            }
+            const a = e.target.closest("a[data-rec-watch]");
+            if (a && !e.metaKey && !e.ctrlKey) {
+                e.preventDefault();
+                loadDramaById(a.dataset.recWatch, true);
+                window.scrollTo({ top: 0, behavior: "smooth" });
+            }
+        });
+
+        $("add-to-list-btn").addEventListener("click", async () => {
+            if (!currentUser) return toast("Sign in to save to My List");
+            const idx = profileMyList.findIndex((i) => String(i.id) === String(dramaId));
+            if (idx > -1) { profileMyList.splice(idx, 1); toast("Removed from My List"); }
+            else { profileMyList.push({ id: String(dramaId), title: activeData.title, img: activeData.img, link: `watch.html?id=${dramaId}`, timestamp: Date.now() }); toast("Added to My List"); }
+            updateMyListBtn();
+            try {
+                const ref = doc(db, "users", currentUser.uid);
+                const s = await getDoc(ref);
+                if (s.exists()) {
+                    const d = s.data();
+                    if (d.profiles?.length) { d.profiles[activeProfileIdx].myList = profileMyList; await updateDoc(ref, { profiles: d.profiles }); }
+                    else await updateDoc(ref, { myList: profileMyList });
+                }
+            } catch {}
+        });
+
+        $("btn-prev-ep").addEventListener("click", () => {
+            if (window.currentEpisode > 1) window.loadEpisode(window.currentSeason, window.currentEpisode - 1, false, true);
+            else if (window.currentSeason > 1) window.loadEpisode(window.currentSeason - 1, seasonsArr[window.currentSeason - 2], false, true);
+        });
+        $("btn-next-ep").addEventListener("click", () => {
+            if (window.currentEpisode < (seasonsArr[window.currentSeason - 1] || 1)) window.loadEpisode(window.currentSeason, window.currentEpisode + 1, false, true);
+            else if (window.currentSeason < seasonsArr.length) window.loadEpisode(window.currentSeason + 1, 1, false, true);
+        });
+
+        $("btn-download-popup").addEventListener("click", () => isUnlocked() ? runDownload() : ($("downloadModal").style.display = "flex"));
+        $("btn-dl-premium").addEventListener("click", () => { window.location.href = "subscription.html"; });
+        $("btn-dl-ad").addEventListener("click", () => { $("downloadModal").style.display = "none"; pendingDownload = true; videoWrapper.scrollIntoView({ behavior: "smooth", block: "center" }); launchReel("preroll"); });
+
+        $("btn-share").addEventListener("click", async () => {
+            if (navigator.share) { try { await navigator.share({ title: `${activeData.title} — DramaKan`, url: location.href }); return; } catch {} }
+            $("share-card-poster").src = activeData.img || "default-poster.jpg";
+            $("share-card-title").textContent = activeData.title;
+            $("share-card-ep").textContent = isMovieCurrent ? "Full Movie" : `Season ${window.currentSeason} · Episode ${window.currentEpisode}`;
+            $("share-card-year").textContent = activeData.year || "HD";
+            $("share-card-url").value = location.href;
+            $("shareCardOverlay").style.display = "flex";
+        });
+        $("share-copy-link").addEventListener("click", () => navigator.clipboard.writeText(location.href).then(() => toast("Link copied")));
+
+        $("comment-form").addEventListener("submit", async (e) => {
+            e.preventDefault();
+            if (!currentUser) return toast("Sign in to post a review");
+            const txt = $("comment-text-input").value.trim();
+            if (!txt) return;
+            $("submit-comment-btn").disabled = true;
+            try {
+                await addDoc(collection(db, "dramas", dramaId, "comments"), { text: txt, userId: currentUser.uid, username: currentUser.displayName || "DramaFan", userAvatar: currentUser.photoURL || DEFAULT_AVATAR, timestamp: serverTimestamp() });
+                $("comment-text-input").value = "";
+            } catch { toast("Failed to post review"); }
+            $("submit-comment-btn").disabled = false;
+        });
+
+        function updateEpStates() {
+            epListEl.querySelectorAll(".ep-row").forEach((r) => {
+                const act = +r.dataset.s === window.currentSeason && +r.dataset.e === window.currentEpisode;
+                r.classList.toggle("active", act);
+                const sp = r.querySelector(".ep-meta span");
+                const m = episodeRuntimes[`${r.dataset.s}-${r.dataset.e}`] || 45;
+                sp.textContent = act ? `Now Playing · ${m} min` : `${m} min`;
+            });
+            const maxE = seasonsArr[window.currentSeason - 1] || 1;
+            $("btn-prev-ep").classList.toggle("disabled", window.currentEpisode <= 1 && window.currentSeason <= 1);
+            $("btn-next-ep").classList.toggle("disabled", window.currentEpisode >= maxE && window.currentSeason >= seasonsArr.length);
+        }
+
+        window.renderEpisodeGrid = async (sNum) => {
+            window.currentSeason = +sNum;
+            syncSeasonUI(window.currentSeason);
+            epListEl.innerHTML = '<div style="padding:18px;text-align:center;color:var(--muted);font-size:0.84rem;"><i class="fas fa-circle-notch fa-spin"></i> Loading...</div>';
+            let count = seasonsArr[window.currentSeason - 1] || 1, epsData = null;
+            if (!isMovieCurrent && activeTmdbId) {
+                try {
+                    const r = await fetch(`${PROXY}/3/tv/${activeTmdbId}/season/${window.currentSeason}`);
+                    if (r.ok) { const j = await r.json(); if (j.episodes?.length) { epsData = j.episodes; count = seasonsArr[window.currentSeason - 1] = epsData.length; } }
+                } catch {}
+            }
+            const frag = document.createDocumentFragment();
+            for (let i = 1; i <= count; i++) {
+                const info = epsData?.[i - 1];
+                let title = isMovieCurrent ? "Full Movie" : `Episode ${i}`;
+                if (info?.name && !new RegExp(`^Episode\\s*${i}$`, "i").test(info.name.trim())) title = isMovieCurrent ? info.name.trim() : `${i}. ${info.name.trim()}`;
+                const mins = info?.runtime ? +info.runtime : (+activeData?.runtime || (isMovieCurrent ? 115 : 45));
+                episodeRuntimes[`${window.currentSeason}-${i}`] = mins;
+
+                const btn = document.createElement("button");
+                btn.type = "button"; btn.className = "ep-row";
+                btn.dataset.s = window.currentSeason; btn.dataset.e = i;
+                btn.innerHTML = `<div class="ep-badge">${isMovieCurrent ? '<i class="fas fa-play"></i>' : i}</div><div class="ep-meta"><h4></h4><span>${mins} min</span></div>`;
+                btn.querySelector("h4").textContent = title;
+                frag.appendChild(btn);
+            }
+            epListEl.innerHTML = ""; epListEl.appendChild(frag);
+            updateEpStates();
+        };
+
+        window.loadEpisode = async (season, ep, fromCloud = false, userClick = false) => {
+            const s = +season, e = +ep;
+            if (seasonsArr.length > 1 && window.currentSeason !== s) await window.renderEpisodeGrid(s);
+            window.currentSeason = s; window.currentEpisode = e;
+            updateMiniPlayerMeta();
+            await authReady;
+
+            const iframe = $("video-player-iframe"), sP = isMovieCurrent ? "movie" : s, eP = isMovieCurrent ? "1" : e;
+            if (!isUnlocked(s, e)) {
+                stopMidRoll(); iframe.src = ""; resetGate(s, e);
+                preloadReel(true); resolveStream(sP, eP);
+                if (userClick) launchReel("preroll");
+            } else {
+                gate.style.display = "none";
+                const res = await resolveStream(sP, eP);
+                if (res?.target) {
+                    mountAndAutoPlay(iframe, res.target, userClick ? `Starting ${isMovieCurrent ? "Movie" : `Episode ${e}`}...` : "");
+                    startMidRoll(episodeRuntimes[`${s}-${e}`] || +activeData?.runtime || 45);
+                } else toast("Stream unavailable — try Wrong Show? to switch ID");
+            }
+
+            updateEpStates();
+            localStorage.setItem(`dramakan_ep_${dramaId}`, `${s}-${e}`);
+            try {
+                const h = JSON.parse(localStorage.getItem("dramakan_history")) || {};
+                h[dramaId] = { id: dramaId, title: activeData.title, img: activeData.img, link: `watch.html?id=${dramaId}`, timestamp: Date.now(), season: s, episode: e, backdrop_path: activeData.backdrop_path };
+                localStorage.setItem("dramakan_history", JSON.stringify(h));
+            } catch {}
+            if (currentUser && !fromCloud) {
+                setDoc(doc(db, "users", currentUser.uid, "history", String(dramaId)), { id: dramaId, dramaId, title: activeData.title, img: activeData.img, link: `watch.html?id=${dramaId}`, season: s, episode: e, timestamp: Date.now() }, { merge: true }).catch(() => {});
+            }
+            document.title = isMovieCurrent ? `Watch ${activeData.title} — DramaKan` : `${activeData.title} · Ep ${e} — DramaKan`;
+        };
+
+        // --- MAIN DRAMA LOADER (SUPPORTS INITIAL BOOT + SEAMLESS IN-SHELL SHOW SWITCHING) ---
+        async function loadDramaById(nextId, pushUrl = false) {
+            dramaId = String(nextId);
+            activeWatchUrl = watchUrlFor(dramaId);
+            cachedStream = { key: null, target: null, sourceId: null };
+            episodeRuntimes = {};
+            miniDismissed = false;
+            videoWrapper.style.display = "";
+            setActiveNav("home");
+
+            if (pushUrl) {
+                try { history.pushState({ dkView: "watch", dramaId }, "", activeWatchUrl); } catch {}
+            }
+
             try {
                 const snap = await getDoc(doc(db, "dramas", dramaId));
                 activeData = snap.exists() ? { ...snap.data(), id: dramaId } : await fetchFromTmdb(dramaId);
                 activeTmdbId = activeData.tmdbId || dramaId;
                 const candImdb = activeData.imdbId || activeData.imdb_id || (String(activeData.imdb || "").startsWith("tt") ? activeData.imdb : "");
                 activeImdbId = candImdb && String(candImdb).startsWith("tt") ? String(candImdb).trim() : null;
-                const isMovie = Boolean(activeData.type?.toLowerCase().includes("movie"));
-                const mt = isMovie ? "movie" : "tv";
+                isMovieCurrent = Boolean(activeData.type?.toLowerCase().includes("movie"));
+                const mt = isMovieCurrent ? "movie" : "tv";
 
                 const tasks = [];
                 if (activeTmdbId && !String(activeTmdbId).startsWith("tt")) {
                     if (!activeImdbId) tasks.push(fetch(`${PROXY}/3/${mt}/${activeTmdbId}/external_ids`).then((r) => r.ok ? r.json() : null).then((d) => { if (d?.imdb_id) activeImdbId = activeData.imdbId = d.imdb_id; }).catch(() => {}));
-                    if (isMovie && !activeData.runtime) tasks.push(fetch(`${PROXY}/3/movie/${activeTmdbId}`).then((r) => r.ok ? r.json() : null).then((d) => { if (d?.runtime) activeData.runtime = d.runtime; }).catch(() => {}));
+                    if (isMovieCurrent && !activeData.runtime) tasks.push(fetch(`${PROXY}/3/movie/${activeTmdbId}`).then((r) => r.ok ? r.json() : null).then((d) => { if (d?.runtime) activeData.runtime = d.runtime; }).catch(() => {}));
                     tasks.push(fetch(`${PROXY}/3/${mt}/${activeTmdbId}/similar?page=1`).then((r) => r.ok ? r.json() : null).then((d) => { activeData.similar = d?.results || []; }).catch(() => {}));
                 }
                 await Promise.all(tasks);
@@ -1250,17 +2562,23 @@
                 $("ui-synopsis").textContent = activeData.synopsis || "No overview available.";
                 $("ui-year").textContent = activeData.year || "New";
                 const totalEps = activeData.totalEps || (activeData.seasons || [1]).reduce((a, b) => a + b, 0);
-                $("ui-eps").textContent = isMovie ? "Movie" : `${totalEps} Episodes`;
+                $("ui-eps").textContent = isMovieCurrent ? "Movie" : `${totalEps} Episodes`;
                 const ratingVal = parseFloat(activeData.vote_average || (!String(activeData.imdb || "").startsWith("tt") ? activeData.imdb : ""));
                 $("ui-tmdb-score").textContent = Number.isFinite(ratingVal) ? `${Math.round(ratingVal * 10)}% Match` : "New";
 
-                if (activeData.actors?.length) $("ui-cast-inline-names").textContent = activeData.actors.join(", ");
-                else $("hero-cast-inline").style.display = "none";
+                if (activeData.actors?.length) {
+                    $("hero-cast-inline").style.display = "";
+                    $("ui-cast-inline-names").textContent = activeData.actors.join(", ");
+                } else {
+                    $("hero-cast-inline").style.display = "none";
+                }
 
                 const bgSrc = activeData.backdrop_path ? `${PROXY}/image/t/p/w300${activeData.backdrop_path}` : activeData.img;
                 const gateSrc = activeData.backdrop_path ? `${PROXY}/image/t/p/w780${activeData.backdrop_path}` : activeData.img;
                 if (bgSrc) { $("ambilight-bg").onload = () => $("ambilight-bg").classList.add("loaded"); $("ambilight-bg").src = bgSrc; }
                 if (gateSrc) $("dk-stream-gate").style.backgroundImage = `url('${gateSrc}')`;
+
+                updateMyListBtn();
 
                 // Render More Like This horizontal poster rail
                 const recsEl = $("ui-recs");
@@ -1273,7 +2591,7 @@
                         const poster = `${PROXY}/image/t/p/w342${r.poster_path}`;
                         const card = document.createElement("div");
                         card.className = "rec-card";
-                        card.innerHTML = `<a href="watch.html?id=${encodeURIComponent(r.id)}"><div class="rec-poster"><img src="${poster}" alt="" loading="lazy"></div><div class="rec-title"></div><div class="rec-sub"></div></a><button type="button" class="rec-add" data-rec-id="${r.id}" data-rec-t="${encodeURIComponent(title)}" data-rec-i="${poster}" aria-label="Add to My List"><i class="fas fa-plus"></i></button>`;
+                        card.innerHTML = `<a href="watch.html?id=${encodeURIComponent(r.id)}" data-rec-watch="${encodeURIComponent(r.id)}"><div class="rec-poster"><img src="${poster}" alt="" loading="lazy"></div><div class="rec-title"></div><div class="rec-sub"></div></a><button type="button" class="rec-add" data-rec-id="${r.id}" data-rec-t="${encodeURIComponent(title)}" data-rec-i="${poster}" aria-label="Add to My List"><i class="fas fa-plus"></i></button>`;
                         card.querySelector("img").alt = title;
                         card.querySelector(".rec-title").textContent = title;
                         card.querySelector(".rec-sub").textContent = r.vote_average ? `★ ${r.vote_average.toFixed(1)}` : "HD";
@@ -1283,39 +2601,6 @@
                 } else {
                     recsEl.innerHTML = '<p style="color:var(--muted);font-size:0.86rem;">No similar titles found.</p>';
                 }
-
-                recsEl.addEventListener("click", (e) => {
-                    const b = e.target.closest(".rec-add");
-                    if (!b) return;
-                    e.preventDefault(); e.stopPropagation();
-                    let list = [];
-                    try { list = JSON.parse(localStorage.getItem("dramakan_mylist")) || []; } catch {}
-                    const id = b.dataset.recId;
-                    if (!list.some((x) => String(x.id) === id)) {
-                        list.push({ id, title: decodeURIComponent(b.dataset.recT), img: b.dataset.recI, link: `watch.html?id=${id}`, timestamp: Date.now() });
-                        localStorage.setItem("dramakan_mylist", JSON.stringify(list));
-                    }
-                    b.classList.add("active"); b.innerHTML = '<i class="fas fa-check"></i>';
-                    toast("Added to My List");
-                });
-
-                // Main My List Button
-                $("add-to-list-btn").addEventListener("click", async () => {
-                    if (!currentUser) return toast("Sign in to save to My List");
-                    const idx = profileMyList.findIndex((i) => String(i.id) === String(dramaId));
-                    if (idx > -1) { profileMyList.splice(idx, 1); toast("Removed from My List"); }
-                    else { profileMyList.push({ id: String(dramaId), title: activeData.title, img: activeData.img, link: `watch.html?id=${dramaId}`, timestamp: Date.now() }); toast("Added to My List"); }
-                    updateMyListBtn();
-                    try {
-                        const ref = doc(db, "users", currentUser.uid);
-                        const s = await getDoc(ref);
-                        if (s.exists()) {
-                            const d = s.data();
-                            if (d.profiles?.length) { d.profiles[activeProfileIdx].myList = profileMyList; await updateDoc(ref, { profiles: d.profiles }); }
-                            else await updateDoc(ref, { myList: profileMyList });
-                        }
-                    } catch {}
-                });
 
                 // Seasons & Episodes
                 seasonsArr = activeData.seasons || [activeData.totalEps || 1];
@@ -1330,299 +2615,21 @@
                 } catch {}
                 window.currentSeason = initS; window.currentEpisode = initE;
 
-                const dd = $("custom-season-dropdown"), ddMenu = $("season-tray-menu"), ddLabel = $("season-tray-label");
-                const syncSeasonUI = (s) => {
-                    ddLabel.textContent = `Season ${s}`;
-                    ddMenu.querySelectorAll(".season-opt").forEach((o) => o.classList.toggle("active", +o.dataset.v === +s));
-                };
                 if (seasonsArr.length > 1) {
                     dd.style.display = "block";
                     ddMenu.innerHTML = seasonsArr.map((cnt, i) => `<div class="season-opt ${i + 1 === initS ? "active" : ""}" data-v="${i + 1}"><span>Season ${i + 1}</span><span>${cnt} Eps</span></div>`).join("");
-                    $("season-tray-trigger").addEventListener("click", (e) => { e.stopPropagation(); dd.classList.toggle("open"); });
-                    ddMenu.addEventListener("click", (e) => {
-                        const opt = e.target.closest(".season-opt");
-                        if (!opt) return;
-                        dd.classList.remove("open");
-                        window.renderEpisodeGrid(+opt.dataset.v);
-                    });
-                    document.addEventListener("click", (e) => { if (!dd.contains(e.target)) dd.classList.remove("open"); });
+                } else {
+                    dd.style.display = "none";
+                    ddMenu.innerHTML = "";
                 }
-
-                const epListEl = $("episodes-list-container");
-                epListEl.addEventListener("click", (e) => {
-                    const row = e.target.closest(".ep-row");
-                    if (!row) return;
-                    $("video-wrapper").scrollIntoView({ behavior: "smooth", block: "nearest" });
-                    window.loadEpisode(+row.dataset.s, +row.dataset.e, false, true);
-                });
-
-                window.renderEpisodeGrid = async (sNum) => {
-                    window.currentSeason = +sNum;
-                    syncSeasonUI(window.currentSeason);
-                    epListEl.innerHTML = '<div style="padding:18px;text-align:center;color:var(--muted);font-size:0.84rem;"><i class="fas fa-circle-notch fa-spin"></i> Loading...</div>';
-                    let count = seasonsArr[window.currentSeason - 1] || 1, epsData = null;
-                    if (!isMovie && activeTmdbId) {
-                        try {
-                            const r = await fetch(`${PROXY}/3/tv/${activeTmdbId}/season/${window.currentSeason}`);
-                            if (r.ok) { const j = await r.json(); if (j.episodes?.length) { epsData = j.episodes; count = seasonsArr[window.currentSeason - 1] = epsData.length; } }
-                        } catch {}
-                    }
-                    const frag = document.createDocumentFragment();
-                    for (let i = 1; i <= count; i++) {
-                        const info = epsData?.[i - 1];
-                        let title = isMovie ? "Full Movie" : `Episode ${i}`;
-                        if (info?.name && !new RegExp(`^Episode\\s*${i}$`, "i").test(info.name.trim())) title = isMovie ? info.name.trim() : `${i}. ${info.name.trim()}`;
-                        const mins = info?.runtime ? +info.runtime : (+activeData.runtime || (isMovie ? 115 : 45));
-                        episodeRuntimes[`${window.currentSeason}-${i}`] = mins;
-
-                        const btn = document.createElement("button");
-                        btn.type = "button"; btn.className = "ep-row";
-                        btn.dataset.s = window.currentSeason; btn.dataset.e = i;
-                        btn.innerHTML = `<div class="ep-badge">${isMovie ? '<i class="fas fa-play"></i>' : i}</div><div class="ep-meta"><h4></h4><span>${mins} min</span></div>`;
-                        btn.querySelector("h4").textContent = title;
-                        frag.appendChild(btn);
-                    }
-                    epListEl.innerHTML = ""; epListEl.appendChild(frag);
-                    updateEpStates();
-                };
-
-                function updateEpStates() {
-                    epListEl.querySelectorAll(".ep-row").forEach((r) => {
-                        const act = +r.dataset.s === window.currentSeason && +r.dataset.e === window.currentEpisode;
-                        r.classList.toggle("active", act);
-                        const sp = r.querySelector(".ep-meta span");
-                        const m = episodeRuntimes[`${r.dataset.s}-${r.dataset.e}`] || 45;
-                        sp.textContent = act ? `Now Playing · ${m} min` : `${m} min`;
-                    });
-                    const maxE = seasonsArr[window.currentSeason - 1] || 1;
-                    $("btn-prev-ep").classList.toggle("disabled", window.currentEpisode <= 1 && window.currentSeason <= 1);
-                    $("btn-next-ep").classList.toggle("disabled", window.currentEpisode >= maxE && window.currentSeason >= seasonsArr.length);
-                }
-
-                // --- REEL & MID-ROLL ENGINE ---
-                const gate = $("dk-stream-gate"), gateStart = $("dk-gate-start"), gateActs = $("dk-gate-actions");
-                const waitBox = $("dk-wait-box"), shieldBox = $("dk-shield-box"), reelStage = $("dk-reel-stage"), reelVid = $("dk-reel-video"), vipDrawer = $("dk-vip-drawer");
-
-                const stopMidRoll = () => { clearInterval(midRollId); clearInterval(breakTimer); $("dk-break-notice").style.display = "none"; midRollSecs = 0; midRollMarks = []; firedMarks.clear(); };
-                const startMidRoll = (mins) => {
-                    stopMidRoll();
-                    if (isVipUser || !mins || mins <= 60) return;
-                    midRollMarks = mins <= 95 ? [1500, 3000] : [1500, 3300, 5100];
-                    midRollId = setInterval(() => {
-                        if (isVipUser || document.hidden || reelPlaying || reelLock || gate.style.display === "flex") return;
-                        midRollSecs++;
-                        for (const m of midRollMarks) {
-                            if (!firedMarks.has(m) && midRollSecs === m - 15) preloadReel(true);
-                            if (!firedMarks.has(m) && midRollSecs >= m) {
-                                firedMarks.add(m);
-                                let w = 5;
-                                $("dk-break-notice").style.display = "inline-flex";
-                                $("dk-break-notice-text").textContent = `Ad break in ${w}s`;
-                                clearInterval(breakTimer);
-                                breakTimer = setInterval(() => {
-                                    if (--w <= 0) { clearInterval(breakTimer); $("dk-break-notice").style.display = "none"; gate.style.display = "flex"; gateStart.style.display = "none"; launchReel("midroll"); }
-                                    else $("dk-break-notice-text").textContent = `Ad break in ${w}s`;
-                                }, 1000);
-                                break;
-                            }
-                        }
-                    }, 1000);
-                };
-
-                function resetGate(s, e) {
-                    clearInterval(fallbackTimer); clearInterval(breakTimer);
-                    reelPlaying = reelLock = false; reelMode = "preroll";
-                    reelVid.pause(); reelVid.removeAttribute("src"); reelVid.load();
-                    $("dk-reel-fill").style.width = "0%"; $("dk-reel-skip-btn").style.display = "none";
-                    reelStage.style.display = vipDrawer.style.display = waitBox.style.display = shieldBox.style.display = "none";
-                    gateStart.style.display = gateActs.style.display = "flex";
-                    $("dk-gate-ep-label").textContent = isMovie ? "HD MOVIE" : `S${s} · EP ${e}`;
-                    gate.style.display = "flex";
-                }
-
-                async function finishReel() {
-                    reelPlaying = reelLock = false; clearInterval(fallbackTimer);
-                    reelVid.pause(); reelVid.removeAttribute("src"); reelVid.load();
-                    reelStage.style.display = vipDrawer.style.display = gate.style.display = "none";
-                    const iframe = $("video-player-iframe");
-
-                    if (reelMode === "preroll") {
-                        sessionStorage.setItem(unlockKey(window.currentSeason, window.currentEpisode), "true");
-                        const res = await resolveStream(isMovie ? "movie" : window.currentSeason, isMovie ? "1" : window.currentEpisode);
-                        if (res?.target) {
-                            mountAndAutoPlay(iframe, res.target, "Ad complete · Auto-starting video...");
-                            startMidRoll(episodeRuntimes[`${window.currentSeason}-${window.currentEpisode}`] || +activeData.runtime || 45);
-                        } else window.loadEpisode(window.currentSeason, window.currentEpisode, false, false);
-                        if (pendingDownload) { pendingDownload = false; toast("Starting download..."); setTimeout(runDownload, 800); }
-                    } else {
-                        try { iframe.focus(); iframe.contentWindow?.postMessage("play", "*"); } catch {}
-                    }
-                }
-
-                function runFallbackCountdown(mode) {
-                    if (mode === "midroll") return finishReel();
-                    gateStart.style.display = "flex"; reelStage.style.display = gateActs.style.display = shieldBox.style.display = "none"; waitBox.style.display = "flex";
-                    let left = FALLBACK_SECS; $("dk-wait-timer").textContent = left; $("dk-wait-label").textContent = "STARTING HD STREAM...";
-                    clearInterval(fallbackTimer);
-                    fallbackTimer = setInterval(() => {
-                        $("dk-wait-timer").textContent = Math.max(--left, 0);
-                        if (left <= 0) { clearInterval(fallbackTimer); finishReel(); }
-                    }, 1000);
-                }
-
-                async function launchReel(mode = "preroll") {
-                    if (reelLock || reelPlaying) return;
-                    reelLock = true; reelMode = mode;
-                    let res = preloadedReel;
-                    if (!res) {
-                        if (mode === "preroll") { gateActs.style.display = shieldBox.style.display = "none"; waitBox.style.display = "flex"; $("dk-wait-timer").innerHTML = '<i class="fas fa-spinner fa-spin" style="font-size:1.1rem;"></i>'; $("dk-wait-label").textContent = "LOADING SPONSOR..."; }
-                        res = await preloadReel();
-                    }
-                    if (res?.status !== "ready" || !res.data?.mediaUrl) {
-                        reelLock = false;
-                        if (res?.status === "blocked") { gateStart.style.display = "flex"; reelStage.style.display = waitBox.style.display = gateActs.style.display = "none"; shieldBox.style.display = "flex"; }
-                        else runFallbackCountdown(mode);
-                        return;
-                    }
-                    const ad = res.data; preloadedReel = reelPreloadPromise = null;
-                    gateStart.style.display = "none"; reelStage.style.display = "flex";
-                    $("dk-reel-tag").textContent = mode === "midroll" ? "MID-ROLL" : "AD";
-                    if (reelVid.getAttribute("src") !== ad.mediaUrl) reelVid.src = ad.mediaUrl;
-                    reelVid.muted = false; $("dk-reel-mute-btn").innerHTML = '<i class="fas fa-volume-high"></i>'; reelPlaying = true;
-
-                    const visitBtn = $("dk-reel-visit-btn");
-                    if (ad.clickThrough) {
-                        visitBtn.href = ad.clickThrough; visitBtn.style.display = "inline-flex";
-                        const onClk = () => fireBeacons(ad.clickTrackings);
-                        visitBtn.onclick = onClk; reelVid.onclick = () => { onClk(); window.open(ad.clickThrough, "_blank", "noopener,noreferrer"); };
-                    } else { visitBtn.style.display = "none"; reelVid.onclick = null; }
-
-                    const f = { s: 0, q1: 0, q2: 0, q3: 0 };
-                    reelVid.ontimeupdate = () => {
-                        if (!reelVid.duration) return;
-                        const c = reelVid.currentTime, d = reelVid.duration, pct = (c / d) * 100;
-                        $("dk-reel-timer").textContent = `${mode === "midroll" ? "Resumes" : "Starts"} in ${Math.max(Math.ceil(d - c), 0)}s`;
-                        $("dk-reel-fill").style.width = `${Math.min(pct, 100)}%`;
-                        if (!f.s && c > 0.15) { f.s = 1; fireBeacons(ad.impressions); fireBeacons(ad.tracking?.start); }
-                        if (!f.q1 && pct >= 25) { f.q1 = 1; fireBeacons(ad.tracking?.firstQuartile); }
-                        if (!f.q2 && pct >= 50) { f.q2 = 1; fireBeacons(ad.tracking?.midpoint); }
-                        if (!f.q3 && pct >= 75) { f.q3 = 1; fireBeacons(ad.tracking?.thirdQuartile); }
-                        if (SKIP_AFTER !== null && c >= SKIP_AFTER) $("dk-reel-skip-btn").style.display = "inline-flex";
-                    };
-                    reelVid.onended = () => { fireBeacons(ad.tracking?.complete); finishReel(); };
-                    reelVid.onerror = () => { reelPlaying = reelLock = false; runFallbackCountdown(mode); };
-                    try { await reelVid.play(); } catch {
-                        reelVid.muted = true; $("dk-reel-mute-btn").innerHTML = '<i class="fas fa-volume-xmark"></i>';
-                        reelVid.play().catch(() => { reelPlaying = reelLock = false; runFallbackCountdown(mode); });
-                    }
-                }
-
-                $("dk-play-orb-btn").addEventListener("click", () => launchReel("preroll"));
-                $("dk-play-pill-btn").addEventListener("click", () => launchReel("preroll"));
-                $("dk-reel-skip-btn").addEventListener("click", (e) => { e.stopPropagation(); finishReel(); });
-                $("dk-reel-mute-btn").addEventListener("click", (e) => { e.stopPropagation(); reelVid.muted = !reelVid.muted; e.currentTarget.innerHTML = reelVid.muted ? '<i class="fas fa-volume-xmark"></i>' : '<i class="fas fa-volume-high"></i>'; });
-                const openVip = (e) => { e?.stopPropagation(); if (reelPlaying && !reelVid.paused) reelVid.pause(); vipDrawer.style.display = "flex"; };
-                [$("dk-open-plans-gate"), $("dk-open-plans-reel"), $("dk-shield-vip-btn")].forEach((b) => b?.addEventListener("click", openVip));
-                $("dk-close-plans-btn").addEventListener("click", () => { vipDrawer.style.display = "none"; if (reelPlaying && reelVid.paused) reelVid.play().catch(() => {}); });
-                $("dk-shield-retry-btn").addEventListener("click", () => { shieldBox.style.display = "none"; preloadedReel = reelPreloadPromise = null; launchReel(reelMode); });
-
-                // --- STREAM RESOLUTION & EPISODE DISPATCH ---
-                const idCandidates = () => {
-                    const custom = localStorage.getItem(`dramakan_custom_id_${dramaId}`)?.trim();
-                    return [...new Set([custom, activeImdbId, activeTmdbId && String(activeTmdbId)].filter(Boolean))];
-                };
-                async function resolveStream(sParam, eParam) {
-                    const cands = idCandidates(), key = `${cands.join(",")}_${sParam}_${eParam}`;
-                    if (cachedStream.key === key && cachedStream.target) return cachedStream;
-                    for (const cid of cands) {
-                        try {
-                            const r = await fetch(`${PROXY}/stream-gateway/nxsha/${cid}/${sParam}/${eParam}`);
-                            if (r.ok) { const j = await r.json(); if (j?.target) return (cachedStream = { key, target: j.target, sourceId: cid }); }
-                        } catch {}
-                    }
-                    return null;
-                }
-
-                window.loadEpisode = async (season, ep, fromCloud = false, userClick = false) => {
-                    const s = +season, e = +ep;
-                    if (seasonsArr.length > 1 && window.currentSeason !== s) await window.renderEpisodeGrid(s);
-                    window.currentSeason = s; window.currentEpisode = e;
-                    await authReady;
-
-                    const iframe = $("video-player-iframe"), sP = isMovie ? "movie" : s, eP = isMovie ? "1" : e;
-                    if (!isUnlocked(s, e)) {
-                        stopMidRoll(); iframe.src = ""; resetGate(s, e);
-                        preloadReel(true); resolveStream(sP, eP);
-                        if (userClick) launchReel("preroll");
-                    } else {
-                        gate.style.display = "none";
-                        const res = await resolveStream(sP, eP);
-                        if (res?.target) {
-                            mountAndAutoPlay(iframe, res.target, userClick ? `Starting ${isMovie ? "Movie" : `Episode ${e}`}...` : "");
-                            startMidRoll(episodeRuntimes[`${s}-${e}`] || +activeData.runtime || 45);
-                        } else toast("Stream unavailable — try Wrong Show? to switch ID");
-                    }
-
-                    updateEpStates();
-                    localStorage.setItem(`dramakan_ep_${dramaId}`, `${s}-${e}`);
-                    try {
-                        const h = JSON.parse(localStorage.getItem("dramakan_history")) || {};
-                        h[dramaId] = { id: dramaId, title: activeData.title, img: activeData.img, link: `watch.html?id=${dramaId}`, timestamp: Date.now(), season: s, episode: e, backdrop_path: activeData.backdrop_path };
-                        localStorage.setItem("dramakan_history", JSON.stringify(h));
-                    } catch {}
-                    if (currentUser && !fromCloud) {
-                        setDoc(doc(db, "users", currentUser.uid, "history", String(dramaId)), { id: dramaId, dramaId, title: activeData.title, img: activeData.img, link: `watch.html?id=${dramaId}`, season: s, episode: e, timestamp: Date.now() }, { merge: true }).catch(() => {});
-                    }
-                    document.title = isMovie ? `Watch ${activeData.title} — DramaKan` : `${activeData.title} · Ep ${e} — DramaKan`;
-                };
 
                 await window.renderEpisodeGrid(initS);
                 window.loadEpisode(initS, initE, false, false);
 
-                $("btn-prev-ep").addEventListener("click", () => {
-                    if (window.currentEpisode > 1) window.loadEpisode(window.currentSeason, window.currentEpisode - 1, false, true);
-                    else if (window.currentSeason > 1) window.loadEpisode(window.currentSeason - 1, seasonsArr[window.currentSeason - 2], false, true);
-                });
-                $("btn-next-ep").addEventListener("click", () => {
-                    if (window.currentEpisode < (seasonsArr[window.currentSeason - 1] || 1)) window.loadEpisode(window.currentSeason, window.currentEpisode + 1, false, true);
-                    else if (window.currentSeason < seasonsArr.length) window.loadEpisode(window.currentSeason + 1, 1, false, true);
-                });
+                if (currentUser) bindHistoryListener(currentUser.uid, dramaId);
 
-                // Download, Share, Comments
-                const runDownload = () => {
-                    const url = isMovie ? (activeImdbId ? `https://nxsha.space/dl/movie/${activeImdbId}` : "") : `https://nxsha.space/dl/tv/${activeTmdbId}/${window.currentSeason}/${window.currentEpisode}`;
-                    if (!url) return toast("Download unavailable for this title yet");
-                    window.open(url, "_blank", "noopener,noreferrer");
-                };
-                $("btn-download-popup").addEventListener("click", () => isUnlocked() ? runDownload() : ($("downloadModal").style.display = "flex"));
-                $("btn-dl-premium").addEventListener("click", () => { window.location.href = "subscription.html"; });
-                $("btn-dl-ad").addEventListener("click", () => { $("downloadModal").style.display = "none"; pendingDownload = true; $("video-wrapper").scrollIntoView({ behavior: "smooth", block: "center" }); launchReel("preroll"); });
-
-                $("btn-share").addEventListener("click", async () => {
-                    if (navigator.share) { try { await navigator.share({ title: `${activeData.title} — DramaKan`, url: location.href }); return; } catch {} }
-                    $("share-card-poster").src = activeData.img || "default-poster.jpg";
-                    $("share-card-title").textContent = activeData.title;
-                    $("share-card-ep").textContent = isMovie ? "Full Movie" : `Season ${window.currentSeason} · Episode ${window.currentEpisode}`;
-                    $("share-card-year").textContent = activeData.year || "HD";
-                    $("share-card-url").value = location.href;
-                    $("shareCardOverlay").style.display = "flex";
-                });
-                $("share-copy-link").addEventListener("click", () => navigator.clipboard.writeText(location.href).then(() => toast("Link copied")));
-
-                $("comment-form").addEventListener("submit", async (e) => {
-                    e.preventDefault();
-                    if (!currentUser) return toast("Sign in to post a review");
-                    const txt = $("comment-text-input").value.trim();
-                    if (!txt) return;
-                    $("submit-comment-btn").disabled = true;
-                    try {
-                        await addDoc(collection(db, "dramas", dramaId, "comments"), { text: txt, userId: currentUser.uid, username: currentUser.displayName || "DramaFan", userAvatar: currentUser.photoURL || DEFAULT_AVATAR, timestamp: serverTimestamp() });
-                        $("comment-text-input").value = "";
-                    } catch { toast("Failed to post review"); }
-                    $("submit-comment-btn").disabled = false;
-                });
-
-                onSnapshot(query(collection(db, "dramas", dramaId, "comments"), orderBy("timestamp", "desc")), (snap) => {
+                if (unsubComments) { unsubComments(); unsubComments = null; }
+                unsubComments = onSnapshot(query(collection(db, "dramas", dramaId, "comments"), orderBy("timestamp", "desc")), (snap) => {
                     const list = $("comments-list");
                     list.innerHTML = "";
                     if (snap.empty) { list.innerHTML = '<p style="color:var(--muted);font-size:0.86rem;">No reviews yet. Be the first to comment.</p>'; return; }
@@ -1640,9 +2647,14 @@
                     list.appendChild(frag);
                 });
             } catch (err) {
-                $("main-content").innerHTML = `<div style="min-height:60vh;display:grid;place-items:center;text-align:center;"><div class="panel-clean" style="max-width:420px;"><h2 style="margin-bottom:8px;">Unable to Load Title</h2><p style="color:var(--muted);font-size:0.88rem;margin-bottom:18px;">${err.message || "Check your connection and try again."}</p><div style="display:flex;gap:10px;justify-content:center;"><button type="button" class="pill-primary" onclick="location.reload()">Retry</button><a href="index.html" class="pill-glass">Home</a></div></div></div>`;
+                const main = $("main-content");
+                main.innerHTML = `<div style="min-height:60vh;display:grid;place-items:center;text-align:center;"><div class="panel-clean" style="max-width:420px;"><h2 style="margin-bottom:8px;">Unable to Load Title</h2><p style="color:var(--muted);font-size:0.88rem;margin-bottom:18px;">${err.message || "Check your connection and try again."}</p><div style="display:flex;gap:10px;justify-content:center;"><button type="button" class="pill-primary" id="dk-retry-load-btn">Retry</button><a href="index.html" class="pill-glass">Home</a></div></div></div>`;
+                $("dk-retry-load-btn")?.addEventListener("click", () => location.reload());
             }
-        })();
+        }
+
+        // Initial Boot
+        loadDramaById(dramaId, false);
 
         // --- STREAM ASSISTANT & REPORT MODAL ---
         const switchTab = (mode) => {
@@ -1653,7 +2665,7 @@
         const openAssistant = (tab) => {
             const ov = localStorage.getItem(`dramakan_custom_id_${dramaId}`) || "";
             $("modal-active-stream-id").textContent = ov || activeImdbId || activeTmdbId || dramaId;
-            $("modal-ep-badge").textContent = activeData?.type?.toLowerCase().includes("movie") ? "Movie" : `S${window.currentSeason || 1} · E${window.currentEpisode || 1}`;
+            $("modal-ep-badge").textContent = isMovieCurrent ? "Movie" : `S${window.currentSeason || 1} · E${window.currentEpisode || 1}`;
             $("customStreamIdInput").value = ov;
             $("btn-reset-custom-id").style.display = ov ? "inline" : "none";
             switchTab(tab);
@@ -1737,6 +2749,14 @@
                         a.innerHTML = `<img src="${x.poster_path ? PROXY + "/image/t/p/w92" + x.poster_path : "default-poster.jpg"}" alt=""><div><div class="search-row-t"></div><div class="search-row-s"></div></div>`;
                         a.querySelector(".search-row-t").textContent = x.title || x.name;
                         a.querySelector(".search-row-s").textContent = `${x.media_type.toUpperCase()} · ${(x.release_date || x.first_air_date || "").slice(0, 4)}`;
+                        a.addEventListener("click", (ev) => {
+                            if (ev.metaKey || ev.ctrlKey) return;
+                            ev.preventDefault();
+                            sBox.style.display = "none";
+                            sInp.value = "";
+                            expandPlayer(false);
+                            loadDramaById(x.id, true);
+                        });
                         sBox.appendChild(a);
                     });
                     sBox.style.display = "block";
@@ -1744,6 +2764,31 @@
             }, 260);
         });
         document.addEventListener("click", (e) => { if (sInp && !sInp.contains(e.target) && !sBox.contains(e.target)) sBox.style.display = "none"; });
+
+        // =========================================================================
+        // 4. PUBLIC BRIDGE FOR UPCOMING UNIVERSAL JS FILE
+        // =========================================================================
+        window.DKWatchShell = {
+            get isMinimized() { return isMinimized; },
+            get isZoomFilled() { return isZoomFilled; },
+            get isLandscapeFs() { return isLandscapeFs; },
+            getCurrentMedia: () => ({
+                dramaId,
+                title: activeData?.title || "",
+                season: window.currentSeason || 1,
+                episode: window.currentEpisode || 1,
+                isMovie: isMovieCurrent,
+                poster: activeData?.img || "",
+                backdrop: activeData?.backdrop_path || ""
+            }),
+            minimize: (url, navKey) => minimizePlayer(url, navKey, true),
+            expand: () => expandPlayer(true),
+            closeMiniPlayer,
+            navigate: (url, navKey) => navigateInShell(url, navKey, true),
+            setActiveNav,
+            setZoomFill: (filled) => setZoomFill(filled, true),
+            loadDrama: (id) => loadDramaById(id, true)
+        };
     </script>
 </body>
 </html>

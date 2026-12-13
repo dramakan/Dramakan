@@ -43,43 +43,7 @@
         body.w-land-fs #vybe-view {
             transform: none !important;
             animation: none !important;
-            z-index: 100040 !important;
         }
-        body.w-land-fs .w-player {
-            position: fixed !important;
-            inset: 0 !important;
-            width: 100vw !important;
-            height: 100dvh !important;
-            max-height: 100dvh !important;
-            aspect-ratio: auto !important;
-            border-radius: 0 !important;
-            border: none !important;
-            margin: 0 !important;
-            z-index: 100050 !important;
-            background: #000 !important;
-            box-shadow: none !important;
-        }
-        .w-fs-exit {
-            position: absolute;
-            top: max(12px, env(safe-area-inset-top, 12px));
-            right: max(14px, env(safe-area-inset-right, 14px));
-            z-index: 1020;
-            width: 34px;
-            height: 34px;
-            border-radius: 50%;
-            background: rgba(10, 10, 14, 0.72);
-            backdrop-filter: blur(12px);
-            -webkit-backdrop-filter: blur(12px);
-            border: 1px solid rgba(255, 255, 255, 0.18);
-            color: #fff;
-            font-size: 0.85rem;
-            display: none;
-            place-items: center;
-            opacity: 0.78;
-            transition: opacity 0.2s ease, transform 0.2s var(--ease);
-        }
-        body.w-land-fs .w-fs-exit { display: grid; }
-        .w-fs-exit:active { transform: scale(0.9); }
 
         /* --- CINEMA LIGHTS-OFF FOCUS MODE --- */
         body.w-lights-off #vybe-view { z-index: 10005; }
@@ -113,9 +77,6 @@
             transition: z-index 0s;
         }
         body.w-lights-off .w-cinema-unit { z-index: 950; }
-        body.w-lights-off .w-player {
-            box-shadow: 0 0 0 1px var(--border-hi), 0 36px 90px rgba(0, 0, 0, 0.96), 0 0 70px -18px rgba(242, 185, 75, 0.24);
-        }
 
         /* Ambient Backdrop Tint */
         .w-ambient {
@@ -167,186 +128,25 @@
         .w-main { display: flex; flex-direction: column; gap: 16px; min-width: 0; max-width: 100%; }
         .w-side { display: flex; flex-direction: column; gap: 16px; min-width: 0; max-width: 100%; position: sticky; top: calc(var(--top-h) + 12px); }
 
-        /* --- GLASS-BEZELED CINEMA PLAYER --- */
-        .w-player {
+        /* --- RESPONSIVE PLAYER SLOT (RESERVES EXACT GEOMETRY FOR PERSISTENT PORTAL) --- */
+        .w-player-slot {
             position: relative;
             width: 100%;
             aspect-ratio: 16 / 9;
             max-height: 76dvh;
             border-radius: 26px;
-            overflow: hidden;
             background: #040406;
-            border: 1px solid var(--border-hi);
-            box-shadow: var(--shine), 0 28px 60px -18px rgba(0, 0, 0, 0.88);
-            isolation: isolate;
-            transition: box-shadow 0.35s ease;
+            transition: aspect-ratio 0.28s var(--ease), max-height 0.28s var(--ease), margin 0.28s var(--ease), width 0.28s var(--ease), border-radius 0.28s var(--ease);
         }
-        .w-player iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: none; background: #000; z-index: 1; }
-
-        .w-notice {
-            position: absolute;
-            z-index: 985;
-            padding: 7px 14px;
-            border-radius: 999px;
-            background: rgba(12, 12, 16, 0.88);
-            backdrop-filter: blur(14px);
-            -webkit-backdrop-filter: blur(14px);
-            border: 1px solid var(--border-hi);
-            font-size: 0.74rem;
-            font-weight: 700;
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
+        .w-player-slot.is-enlarged {
+            width: calc(100% + 32px);
+            margin-inline: -16px;
+            aspect-ratio: 16 / 10.6;
+            max-height: 72dvh;
+            border-radius: 0;
         }
-        .w-auto-pill { bottom: 16px; left: 50%; transform: translate3d(-50%, 10px, 0); opacity: 0; pointer-events: none; transition: opacity 0.24s ease, transform 0.24s var(--ease); }
-        .w-auto-pill.visible { opacity: 1; transform: translate3d(-50%, 0, 0); }
-        .w-auto-pill i { color: var(--yellow); }
-        .w-break-pill { top: 14px; left: 14px; display: none; }
-        .w-break-pill .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--yellow); }
 
-        .w-spinner {
-            position: absolute;
-            inset: 0;
-            z-index: 1005;
-            background: rgba(8, 8, 10, 0.88);
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            gap: 10px;
-            font-size: 0.85rem;
-            font-weight: 600;
-            color: var(--muted);
-        }
-        .w-spinner i { font-size: 1.85rem; color: var(--yellow); }
-
-        /* --- STREAM GATE & VAST REEL --- */
-        .w-gate {
-            position: absolute;
-            inset: 0;
-            z-index: 1000;
-            background: #08080a center / cover no-repeat;
-            display: none;
-            align-items: center;
-            justify-content: center;
-            padding: 16px;
-        }
-        .w-gate::before {
-            content: "";
-            position: absolute;
-            inset: 0;
-            background: radial-gradient(circle, rgba(12, 12, 16, 0.35) 0%, rgba(6, 6, 8, 0.92) 100%);
-            backdrop-filter: blur(8px);
-            -webkit-backdrop-filter: blur(8px);
-        }
-        .w-gate-inner { position: relative; z-index: 2; width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; text-align: center; }
-        .w-gate-acts { display: flex; flex-direction: column; align-items: center; gap: 12px; }
-
-        .w-live-pill {
-            position: absolute;
-            top: 0;
-            left: 0;
-            padding: 6px 12px;
-            border-radius: 999px;
-            background: rgba(12, 12, 16, 0.78);
-            border: 1px solid var(--border-hi);
-            font-size: 0.7rem;
-            font-weight: 800;
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-        }
-        .w-live-pill .live { width: 7px; height: 7px; border-radius: 50%; background: #34d399; }
-
-        .w-vip-cta {
-            display: inline-flex;
-            align-items: center;
-            gap: 7px;
-            padding: 5px 12px 5px 6px;
-            border-radius: 999px;
-            background: rgba(17, 17, 21, 0.88);
-            border: 1px solid var(--border-hi);
-            color: var(--text);
-            font-size: 0.73rem;
-            font-weight: 800;
-            white-space: nowrap;
-            transition: transform 0.2s var(--spring), border-color 0.2s ease;
-        }
-        .w-vip-cta:hover { transform: scale(1.04); border-color: var(--yellow); }
-        .w-vip-cta .crown { width: 22px; height: 22px; border-radius: 50%; background: var(--vybe-grad); color: var(--ink); display: grid; place-items: center; font-size: 0.64rem; }
-        .w-vip-cta .chip { background: var(--yellow); color: var(--ink); font-size: 0.63rem; font-weight: 800; padding: 2px 6px; border-radius: 999px; }
-        .w-gate-inner > .w-vip-cta { position: absolute; top: 0; right: 0; }
-
-        .w-play-orb {
-            width: 76px;
-            height: 76px;
-            border-radius: 50%;
-            background: var(--vybe-grad);
-            color: var(--ink);
-            font-size: 1.65rem;
-            padding-left: 5px;
-            display: grid;
-            place-items: center;
-            box-shadow: 0 16px 38px rgba(239, 176, 56, 0.48);
-            transition: transform 0.24s var(--spring);
-        }
-        .w-play-orb:hover { transform: scale(1.08); }
-        .w-unlock-pill {
-            padding: 8px 18px;
-            border-radius: 999px;
-            background: rgba(14, 14, 18, 0.84);
-            border: 1px solid var(--border-hi);
-            font-size: 0.75rem;
-            font-weight: 800;
-            letter-spacing: 0.05em;
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-        }
-        .w-unlock-pill .ad-tag { background: rgba(242, 185, 75, 0.18); color: var(--yellow); padding: 2px 7px; border-radius: 6px; font-size: 0.62rem; }
-
-        .w-wait-box { display: none; flex-direction: column; align-items: center; gap: 10px; }
-        .w-timer-ring { width: 62px; height: 62px; border-radius: 50%; border: 3px solid var(--yellow); display: grid; place-items: center; font-family: 'Bricolage Grotesque', sans-serif; font-size: 1.4rem; font-weight: 800; background: rgba(8, 8, 10, 0.78); }
-        .w-wait-hint { font-size: 0.74rem; font-weight: 800; color: var(--yellow); letter-spacing: 0.06em; }
-
-        .w-shield-box { display: none; flex-direction: column; align-items: center; gap: 10px; max-width: 380px; padding: 18px; border-radius: 20px; background: rgba(17, 17, 21, 0.94); border: 1px solid rgba(239, 68, 68, 0.45); }
-        .w-shield-box i.s-ico { font-size: 1.5rem; color: var(--yellow); }
-        .w-shield-box h3 { font-size: 0.96rem; }
-        .w-shield-box p { font-size: 0.78rem; color: var(--muted); line-height: 1.45; }
-        .w-shield-acts { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
-
-        .w-reel { position: absolute; inset: 0; z-index: 12; background: #000; display: none; }
-        .w-reel video { width: 100%; height: 100%; object-fit: contain; cursor: pointer; }
-        .w-reel-top { position: absolute; top: 12px; inset-inline: 12px; z-index: 16; display: flex; justify-content: space-between; align-items: center; gap: 8px; pointer-events: none; }
-        .w-reel-top > * { pointer-events: auto; }
-        .w-reel-ctrls { display: flex; align-items: center; gap: 8px; }
-        .w-reel-badge { padding: 5px 12px; border-radius: 999px; background: rgba(8, 8, 10, 0.84); border: 1px solid var(--border-hi); font-size: 0.73rem; font-weight: 700; display: inline-flex; align-items: center; gap: 7px; }
-        .w-reel-badge .g { background: var(--yellow); color: var(--ink); padding: 1px 6px; border-radius: 5px; font-size: 0.62rem; font-weight: 800; }
-        .w-reel-mute { width: 32px; height: 32px; border-radius: 50%; background: rgba(8, 8, 10, 0.82); border: 1px solid var(--border-hi); display: grid; place-items: center; font-size: 0.82rem; }
-        .w-reel-bottom { position: absolute; bottom: 0; inset-inline: 0; z-index: 16; padding: 16px 14px 12px; background: linear-gradient(0deg, rgba(0, 0, 0, 0.92), transparent); display: flex; flex-direction: column; gap: 8px; }
-        .w-reel-row { display: flex; justify-content: space-between; align-items: center; }
-        .w-reel-btn { padding: 6px 13px; border-radius: 999px; background: rgba(242, 185, 75, 0.16); border: 1px solid var(--border-hi); font-size: 0.74rem; font-weight: 800; display: inline-flex; align-items: center; gap: 6px; }
-        .w-reel-btn:hover { background: var(--vybe-grad); color: var(--ink); border-color: transparent; }
-        .w-skip-right { margin-left: auto; }
-        .w-reel-track { height: 3.5px; border-radius: 99px; background: rgba(255, 255, 255, 0.22); overflow: hidden; }
-        .w-reel-fill { height: 100%; width: 0%; background: var(--vybe-grad); transition: width 0.2s linear; }
-
-        .w-vip-drawer { position: absolute; inset: 0; z-index: 25; background: rgba(10, 10, 13, 0.96); display: none; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 16px; text-align: center; overflow-y: auto; }
-        .w-vip-drawer h3 { font-size: 1.08rem; }
-        .w-vip-drawer h3 i { color: var(--yellow); margin-right: 6px; }
-        .w-vip-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: 100%; max-width: 520px; }
-        .w-vip-card { background: var(--s1); border: 1px solid var(--border); border-radius: 18px; padding: 14px; text-align: left; display: flex; flex-direction: column; justify-content: space-between; gap: 8px; }
-        .w-vip-card.featured { border-color: var(--border-hi); background: var(--glass-hi); }
-        .w-vip-name { font-size: 0.85rem; font-weight: 800; }
-        .w-vip-price { font-family: 'Bricolage Grotesque', sans-serif; font-size: 1.3rem; font-weight: 800; color: var(--yellow); }
-        .w-vip-price small { font-size: 0.72rem; color: var(--muted); font-weight: 500; }
-        .w-vip-perks { list-style: none; font-size: 0.73rem; color: rgba(244, 242, 238, 0.82); display: flex; flex-direction: column; gap: 4px; }
-        .w-vip-perks i { color: #34d399; margin-right: 5px; }
-        .w-vip-btn { padding: 8px; border-radius: 999px; background: var(--text); color: var(--ink); font-size: 0.76rem; font-weight: 800; text-align: center; display: block; }
-        .w-vip-card.featured .w-vip-btn { background: var(--vybe-grad); }
-        .w-vip-dismiss { font-size: 0.75rem; color: var(--muted); }
-
-        /* --- PRECISION GLASS CONTROL DECK (ZERO AWKWARD WRAPPING) --- */
+        /* --- PRECISION GLASS CONTROL DECK --- */
         .w-deck {
             border-radius: 22px;
             padding: 10px 12px;
@@ -435,7 +235,7 @@
         .w-tool-btn .t-lbl { display: none; }
         .w-tool-btn.has-desk-lbl .t-lbl { display: inline; }
 
-        /* Smart Alternate Match Banner (Eliminates Movie/TV Collisions) */
+        /* Smart Alternate Match Banner */
         .w-alt-match {
             display: flex;
             align-items: center;
@@ -811,9 +611,8 @@
 
         @media (max-width: 960px) {
             .w-wrap { padding: 4px 16px 28px; }
-            .w-player { border-radius: 20px; }
+            .w-player-slot { border-radius: 20px; }
 
-            /* Symmetrical Native Mobile Control Deck (ZERO Orphan Wrapping) */
             .w-deck {
                 border-radius: 22px;
                 padding: 12px;
@@ -855,15 +654,6 @@
             .w-alt-match { flex-direction: column; align-items: stretch; gap: 8px; padding: 12px; }
             .w-alt-btn { width: 100%; height: 36px; }
 
-            .w-play-orb { width: 58px; height: 58px; font-size: 1.3rem; }
-            .w-unlock-pill { padding: 6px 13px; font-size: 0.7rem; }
-            .w-vip-cta { font-size: 0.66rem; padding: 4px 9px 4px 6px; }
-            .w-vip-cta .crown { width: 18px; height: 18px; font-size: 0.56rem; }
-            .w-vip-grid { grid-template-columns: 1fr; max-height: 126px; overflow-y: auto; }
-            .w-vip-perks { display: none; }
-            .w-vip-card { flex-direction: row; align-items: center; padding: 9px 12px; }
-            .w-vip-btn { padding: 7px 12px; white-space: nowrap; }
-
             .w-modal-bg { align-items: flex-end; padding: 0; }
             .w-modal-card {
                 width: 100%;
@@ -876,11 +666,10 @@
         }
 
         @media (max-height: 660px) and (max-width: 960px) {
-            .w-player { max-height: 62dvh; }
+            .w-player-slot { max-height: 62dvh; }
         }
         @media (max-width: 420px) {
             .w-chips { grid-template-columns: 1fr; }
-            .w-vip-cta .chip { display: none; }
         }
     </style>
 
@@ -893,11 +682,11 @@
         })();
     </script>
 
-    <script src="feedback-popup.js" defer></script>
+    <script src="popup.js" defer></script>
     <script type="module" src="vybe.js"></script>
 </head>
 <body>
-    <main id="vybe-view" data-page="watch">
+    <main id="vybe-view" data-page="watch" data-nav="home">
         <div class="w-ambient" aria-hidden="true">
             <img id="ambilight-bg" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="">
         </div>
@@ -905,103 +694,10 @@
 
         <div class="w-wrap" id="main-content">
             <div class="w-bento" id="watchBento">
-                <!-- LEFT: CINEMA UNIT (PLAYER + DECK) + DETAILS -->
+                <!-- LEFT: CINEMA UNIT (PERSISTENT PLAYER SLOT + DECK) + DETAILS -->
                 <div class="w-main">
                     <div class="w-cinema-unit">
-                        <section class="w-player" id="video-wrapper" aria-label="Video Player">
-                            <iframe id="video-player-iframe" title="VYBE Video Player" src="" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="no-referrer" sandbox="allow-scripts allow-forms allow-presentation allow-same-origin"></iframe>
-
-                            <button type="button" id="w-fs-exit-btn" class="w-fs-exit" aria-label="Exit Fullscreen" title="Exit Fullscreen"><i class="fas fa-compress"></i></button>
-
-                            <div id="dk-autoplay-pill" class="w-notice w-auto-pill" aria-live="polite">
-                                <i class="fas fa-circle-play"></i><span id="dk-autoplay-pill-text">Starting video...</span>
-                            </div>
-                            <div id="dk-break-notice" class="w-notice w-break-pill" aria-live="polite">
-                                <span class="dot"></span><span id="dk-break-notice-text">Ad break in 5s</span>
-                            </div>
-
-                            <div id="video-loading-spinner" class="w-spinner">
-                                <i class="fas fa-circle-notch fa-spin"></i>
-                                <span>Loading stream...</span>
-                            </div>
-
-                            <div id="dk-stream-gate" class="w-gate">
-                                <div class="w-gate-inner" id="dk-gate-start">
-                                    <div class="w-live-pill"><span class="live"></span><span id="dk-gate-ep-label">HD STREAM</span></div>
-                                    <button type="button" class="w-vip-cta" id="dk-open-plans-gate">
-                                        <span class="crown"><i class="fas fa-crown"></i></span>
-                                        <span>Go Ad-Free</span><span class="chip">₹29</span>
-                                    </button>
-
-                                    <div id="dk-gate-actions" class="w-gate-acts">
-                                        <button type="button" class="w-play-orb" id="dk-play-orb-btn" aria-label="Play Video"><i class="fas fa-play"></i></button>
-                                        <button type="button" class="w-unlock-pill" id="dk-play-pill-btn"><span>TAP TO PLAY</span><span class="ad-tag">1 VIDEO AD</span></button>
-                                    </div>
-
-                                    <div id="dk-wait-box" class="w-wait-box">
-                                        <div class="w-timer-ring" id="dk-wait-timer">5</div>
-                                        <div class="w-wait-hint" id="dk-wait-label">STARTING STREAM...</div>
-                                    </div>
-
-                                    <div id="dk-shield-box" class="w-shield-box">
-                                        <i class="fas fa-shield-halved s-ico"></i>
-                                        <h3>AdBlocker Detected</h3>
-                                        <p>Pause your AdBlocker to watch free episodes, or upgrade to VIP from ₹29/month for zero ads.</p>
-                                        <div class="w-shield-acts">
-                                            <button type="button" id="dk-shield-retry-btn" class="v-btn v-btn-primary w-sm-btn"><i class="fas fa-rotate-right"></i> Retry</button>
-                                            <button type="button" id="dk-shield-vip-btn" class="w-vip-cta"><span class="crown"><i class="fas fa-crown"></i></span><span>Go Ad-Free</span><span class="chip">₹29</span></button>
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <div id="dk-reel-stage" class="w-reel">
-                                    <video id="dk-reel-video" playsinline webkit-playsinline preload="auto"></video>
-                                    <div class="w-reel-top">
-                                        <div class="w-reel-badge"><span class="g" id="dk-reel-tag">AD</span><span id="dk-reel-timer">Starts in --s</span></div>
-                                        <div class="w-reel-ctrls">
-                                            <button type="button" id="dk-reel-mute-btn" class="w-reel-mute" aria-label="Mute"><i class="fas fa-volume-high"></i></button>
-                                            <button type="button" id="dk-open-plans-reel" class="w-vip-cta"><span class="crown"><i class="fas fa-crown"></i></span><span>Ad-Free</span><span class="chip">₹29</span></button>
-                                        </div>
-                                    </div>
-                                    <div class="w-reel-bottom">
-                                        <div class="w-reel-row">
-                                            <a id="dk-reel-visit-btn" href="#" target="_blank" rel="noopener noreferrer" class="w-reel-btn" hidden>Visit Sponsor <i class="fas fa-external-link-alt"></i></a>
-                                            <button type="button" id="dk-reel-skip-btn" class="w-reel-btn w-skip-right" hidden>Skip <i class="fas fa-forward"></i></button>
-                                        </div>
-                                        <div class="w-reel-track"><div id="dk-reel-fill" class="w-reel-fill"></div></div>
-                                    </div>
-                                </div>
-
-                                <div id="dk-vip-drawer" class="w-vip-drawer">
-                                    <h3><i class="fas fa-crown"></i> Go Ad-Free Starting ₹29</h3>
-                                    <div class="w-vip-grid">
-                                        <div class="w-vip-card">
-                                            <div>
-                                                <div class="w-vip-name">Plus VIP</div>
-                                                <div class="w-vip-price">₹29 <small>/mo</small></div>
-                                            </div>
-                                            <ul class="w-vip-perks">
-                                                <li><i class="fas fa-check"></i> Zero Player Ads</li>
-                                                <li><i class="fas fa-check"></i> 1080p HD · 2 Profiles</li>
-                                            </ul>
-                                            <a href="subscription.html" class="w-vip-btn">Choose Plus</a>
-                                        </div>
-                                        <div class="w-vip-card featured">
-                                            <div>
-                                                <div class="w-vip-name">Premium VIP</div>
-                                                <div class="w-vip-price">₹49 <small>/mo</small></div>
-                                            </div>
-                                            <ul class="w-vip-perks">
-                                                <li><i class="fas fa-check"></i> Zero Site &amp; Player Ads</li>
-                                                <li><i class="fas fa-check"></i> High Bitrate · 4 Profiles</li>
-                                            </ul>
-                                            <a href="subscription.html" class="w-vip-btn">Get Premium</a>
-                                        </div>
-                                    </div>
-                                    <button type="button" id="dk-close-plans-btn" class="w-vip-dismiss">Continue with free ad-supported playback</button>
-                                </div>
-                            </div>
-                        </section>
+                        <section class="w-player-slot" id="video-slot" aria-label="Video Player"></section>
 
                         <!-- PRECISION SYMMETRICAL CONTROL DECK -->
                         <div class="w-deck v-glass w-skel" id="actions-row">
@@ -1246,6 +942,890 @@
         const SKIP_AFTER = null;
         const DEFAULT_AVATAR = "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%238c8986'><path d='M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 3a3 3 0 1 1 0 6 3 3 0 0 1 0-6zm0 14.2c-2.5 0-4.7-1.3-6-3.2 0-2 4-3.1 6-3.1s6 1.1 6 3.1c-1.3 1.9-3.5 3.2-6 3.2z'/></svg>";
 
+        // =========================================================================
+        // PERSISTENT ZERO-RELOAD PLAYER PORTAL (SURVIVES SPA PAGE TRANSITIONS)
+        // =========================================================================
+        const PORTAL_CSS = `
+            #vybe-player-portal {
+                position: absolute;
+                top: 0;
+                left: 0;
+                width: 0;
+                height: 0;
+                z-index: 25;
+                display: flex;
+                flex-direction: column;
+                border-radius: 26px;
+                overflow: hidden;
+                background: #040406;
+                border: 1px solid var(--border-hi, rgba(242, 185, 75, 0.28));
+                box-shadow: var(--shine, inset 0 1px 0 rgba(255,255,255,0.08)), 0 28px 60px -18px rgba(0, 0, 0, 0.88);
+                isolation: isolate;
+                transition: border-radius 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.3s ease, opacity 0.22s ease;
+            }
+            #vybe-player-portal[data-mode="hidden"] {
+                position: fixed !important;
+                top: -9999px !important;
+                left: -9999px !important;
+                width: 1px !important;
+                height: 1px !important;
+                opacity: 0 !important;
+                pointer-events: none !important;
+                border: none !important;
+                box-shadow: none !important;
+            }
+            #vybe-player-portal.is-enlarged[data-mode="docked"] {
+                border-radius: 0 !important;
+                border-inline: none !important;
+            }
+            body.w-lights-off #vybe-player-portal[data-mode="docked"] {
+                z-index: 960;
+                box-shadow: 0 0 0 1px var(--border-hi, rgba(242, 185, 75, 0.35)), 0 36px 90px rgba(0, 0, 0, 0.96), 0 0 70px -18px rgba(242, 185, 75, 0.24);
+            }
+
+            /* AUTO-LANDSCAPE FULLSCREEN (ZERO FLOATING MINIMIZE BUTTON) */
+            body.w-land-fs #vybe-player-portal[data-mode="docked"] {
+                position: fixed !important;
+                inset: 0 !important;
+                top: 0 !important;
+                left: 0 !important;
+                width: 100vw !important;
+                height: 100dvh !important;
+                max-height: 100dvh !important;
+                border-radius: 0 !important;
+                border: none !important;
+                margin: 0 !important;
+                z-index: 100050 !important;
+                background: #000 !important;
+                box-shadow: none !important;
+            }
+
+            /* PERSISTENT DROP-DOWN MINI-PLAYER (DESKTOP FLOATING PIP) */
+            #vybe-player-portal[data-mode="mini"] {
+                position: fixed !important;
+                top: auto !important;
+                left: auto !important;
+                right: 22px !important;
+                bottom: 22px !important;
+                width: 368px !important;
+                height: auto !important;
+                z-index: 99980 !important;
+                border-radius: 22px !important;
+                background: rgba(14, 14, 18, 0.92) !important;
+                backdrop-filter: blur(24px) saturate(150%);
+                -webkit-backdrop-filter: blur(24px) saturate(150%);
+                border: 1px solid var(--border-hi, rgba(242, 185, 75, 0.32)) !important;
+                box-shadow: 0 24px 60px rgba(0, 0, 0, 0.85), 0 0 0 1px rgba(255, 255, 255, 0.06) inset !important;
+                animation: vpMiniDropIn 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+                touch-action: none;
+            }
+            @keyframes vpMiniDropIn {
+                from { opacity: 0; transform: translate3d(0, 22px, 0) scale(0.94); }
+                to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+            }
+
+            .vp-stage {
+                position: relative;
+                width: 100%;
+                height: 100%;
+                flex: 1 1 auto;
+                min-height: 0;
+                background: #000;
+                overflow: hidden;
+            }
+            #vybe-player-portal[data-mode="mini"] .vp-stage {
+                aspect-ratio: 16 / 9;
+                height: auto;
+                flex: 0 0 auto;
+            }
+
+            .vp-zoom-layer {
+                position: absolute;
+                inset: 0;
+                width: 100%;
+                height: 100%;
+                transform-origin: center center;
+                will-change: transform;
+                transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+            }
+            .vp-zoom-layer.pinching {
+                transition: none !important;
+            }
+            .vp-zoom-layer iframe {
+                position: absolute;
+                inset: 0;
+                width: 100%;
+                height: 100%;
+                border: none;
+                background: #000;
+                z-index: 1;
+            }
+
+            /* INVISIBLE TOUCH GESTURE RAILS (ALLOWS 2-FINGER PINCH EVEN OVER CROSS-ORIGIN IFRAME) */
+            .vp-gesture-rail {
+                position: absolute;
+                z-index: 6;
+                pointer-events: none;
+                touch-action: none;
+                background: transparent;
+            }
+            @media (pointer: coarse) {
+                #vybe-player-portal[data-mode="docked"] .vp-gesture-rail {
+                    pointer-events: auto;
+                }
+            }
+            .vp-rail-top { top: 0; left: 0; right: 0; height: 28px; }
+            .vp-rail-left { top: 28px; bottom: 58px; left: 0; width: 22px; }
+            .vp-rail-right { top: 28px; bottom: 58px; right: 0; width: 22px; }
+            body.w-land-fs .vp-rail-left,
+            body.w-land-fs .vp-rail-right {
+                width: max(36px, calc((100vw - 100dvh * 16 / 9) / 2 + 12px));
+                bottom: 68px;
+            }
+            #vybe-player-portal[data-mode="mini"] .vp-gesture-rail {
+                display: none !important;
+            }
+
+            /* YOUTUBE-STYLE ZOOM HUD PILL */
+            .vp-zoom-pill {
+                position: absolute;
+                top: max(14px, env(safe-area-inset-top, 14px));
+                left: 50%;
+                transform: translate3d(-50%, -8px, 0);
+                z-index: 1040;
+                padding: 7px 15px;
+                border-radius: 999px;
+                background: rgba(10, 10, 14, 0.86);
+                backdrop-filter: blur(14px);
+                -webkit-backdrop-filter: blur(14px);
+                border: 1px solid rgba(242, 185, 75, 0.34);
+                color: #f4f2ee;
+                font-size: 0.76rem;
+                font-weight: 800;
+                letter-spacing: 0.02em;
+                display: inline-flex;
+                align-items: center;
+                gap: 7px;
+                opacity: 0;
+                pointer-events: none;
+                transition: opacity 0.22s ease, transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+                white-space: nowrap;
+            }
+            .vp-zoom-pill.visible {
+                opacity: 1;
+                transform: translate3d(-50%, 0, 0);
+            }
+            .vp-zoom-pill i { color: var(--yellow, #f2b94b); font-size: 0.74rem; }
+
+            /* MINI-PLAYER GLASS BAR */
+            .vp-mini-bar {
+                display: none;
+                align-items: center;
+                gap: 10px;
+                padding: 10px 12px;
+                min-width: 0;
+                cursor: pointer;
+                user-select: none;
+                -webkit-user-select: none;
+            }
+            #vybe-player-portal[data-mode="mini"] .vp-mini-bar {
+                display: flex;
+            }
+            .vp-mini-meta {
+                flex: 1;
+                min-width: 0;
+                display: flex;
+                flex-direction: column;
+                gap: 2px;
+            }
+            .vp-mini-title {
+                font-size: 0.84rem;
+                font-weight: 800;
+                color: var(--text, #f4f2ee);
+                white-space: nowrap;
+                overflow: hidden;
+                text-overflow: ellipsis;
+            }
+            .vp-mini-sub {
+                font-size: 0.72rem;
+                font-weight: 700;
+                color: var(--yellow, #f2b94b);
+                display: inline-flex;
+                align-items: center;
+                gap: 6px;
+                white-space: nowrap;
+                overflow: hidden;
+                text-overflow: ellipsis;
+            }
+            .vp-mini-dot {
+                width: 6px;
+                height: 6px;
+                border-radius: 50%;
+                background: #34d399;
+                flex-shrink: 0;
+            }
+            .vp-mini-acts {
+                display: inline-flex;
+                align-items: center;
+                gap: 6px;
+                flex-shrink: 0;
+            }
+            .vp-mini-btn {
+                width: 32px;
+                height: 32px;
+                border-radius: 50%;
+                background: rgba(255, 255, 255, 0.08);
+                border: 1px solid rgba(255, 255, 255, 0.12);
+                color: var(--text, #f4f2ee);
+                font-size: 0.78rem;
+                display: grid;
+                place-items: center;
+                transition: background 0.16s ease, color 0.16s ease, transform 0.16s ease;
+            }
+            .vp-mini-btn:hover { background: var(--vybe-grad, linear-gradient(135deg, #f2b94b, #f07d38)); color: #08080a; border-color: transparent; }
+            .vp-mini-btn:active { transform: scale(0.9); }
+
+            /* STREAM OVERLAYS INSIDE PORTAL */
+            #vybe-player-portal .w-notice {
+                position: absolute;
+                z-index: 985;
+                padding: 7px 14px;
+                border-radius: 999px;
+                background: rgba(12, 12, 16, 0.88);
+                backdrop-filter: blur(14px);
+                -webkit-backdrop-filter: blur(14px);
+                border: 1px solid var(--border-hi, rgba(242, 185, 75, 0.28));
+                font-size: 0.74rem;
+                font-weight: 700;
+                display: inline-flex;
+                align-items: center;
+                gap: 8px;
+            }
+            #vybe-player-portal .w-auto-pill { bottom: 16px; left: 50%; transform: translate3d(-50%, 10px, 0); opacity: 0; pointer-events: none; transition: opacity 0.24s ease, transform 0.24s var(--ease, ease); }
+            #vybe-player-portal .w-auto-pill.visible { opacity: 1; transform: translate3d(-50%, 0, 0); }
+            #vybe-player-portal .w-auto-pill i { color: var(--yellow, #f2b94b); }
+            #vybe-player-portal .w-break-pill { top: 14px; left: 14px; display: none; }
+            #vybe-player-portal .w-break-pill .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--yellow, #f2b94b); }
+
+            #vybe-player-portal .w-spinner {
+                position: absolute;
+                inset: 0;
+                z-index: 1005;
+                background: rgba(8, 8, 10, 0.88);
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                justify-content: center;
+                gap: 10px;
+                font-size: 0.85rem;
+                font-weight: 600;
+                color: var(--muted, #9a9690);
+            }
+            #vybe-player-portal .w-spinner i { font-size: 1.85rem; color: var(--yellow, #f2b94b); }
+
+            #vybe-player-portal .w-gate {
+                position: absolute;
+                inset: 0;
+                z-index: 1000;
+                background: #08080a center / cover no-repeat;
+                display: none;
+                align-items: center;
+                justify-content: center;
+                padding: 16px;
+            }
+            #vybe-player-portal .w-gate::before {
+                content: "";
+                position: absolute;
+                inset: 0;
+                background: radial-gradient(circle, rgba(12, 12, 16, 0.35) 0%, rgba(6, 6, 8, 0.92) 100%);
+                backdrop-filter: blur(8px);
+                -webkit-backdrop-filter: blur(8px);
+            }
+            #vybe-player-portal .w-gate-inner { position: relative; z-index: 2; width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; text-align: center; }
+            #vybe-player-portal .w-gate-acts { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+            #vybe-player-portal .w-live-pill {
+                position: absolute;
+                top: 0;
+                left: 0;
+                padding: 6px 12px;
+                border-radius: 999px;
+                background: rgba(12, 12, 16, 0.78);
+                border: 1px solid var(--border-hi, rgba(242, 185, 75, 0.28));
+                font-size: 0.7rem;
+                font-weight: 800;
+                display: inline-flex;
+                align-items: center;
+                gap: 6px;
+            }
+            #vybe-player-portal .w-live-pill .live { width: 7px; height: 7px; border-radius: 50%; background: #34d399; }
+            #vybe-player-portal .w-vip-cta {
+                display: inline-flex;
+                align-items: center;
+                gap: 7px;
+                padding: 5px 12px 5px 6px;
+                border-radius: 999px;
+                background: rgba(17, 17, 21, 0.88);
+                border: 1px solid var(--border-hi, rgba(242, 185, 75, 0.28));
+                color: var(--text, #f4f2ee);
+                font-size: 0.73rem;
+                font-weight: 800;
+                white-space: nowrap;
+                transition: transform 0.2s var(--spring, ease), border-color 0.2s ease;
+            }
+            #vybe-player-portal .w-vip-cta:hover { transform: scale(1.04); border-color: var(--yellow, #f2b94b); }
+            #vybe-player-portal .w-vip-cta .crown { width: 22px; height: 22px; border-radius: 50%; background: var(--vybe-grad, linear-gradient(135deg, #f2b94b, #f07d38)); color: var(--ink, #08080a); display: grid; place-items: center; font-size: 0.64rem; }
+            #vybe-player-portal .w-vip-cta .chip { background: var(--yellow, #f2b94b); color: var(--ink, #08080a); font-size: 0.63rem; font-weight: 800; padding: 2px 6px; border-radius: 999px; }
+            #vybe-player-portal .w-gate-inner > .w-vip-cta { position: absolute; top: 0; right: 0; }
+            #vybe-player-portal .w-play-orb {
+                width: 76px;
+                height: 76px;
+                border-radius: 50%;
+                background: var(--vybe-grad, linear-gradient(135deg, #f2b94b, #f07d38));
+                color: var(--ink, #08080a);
+                font-size: 1.65rem;
+                padding-left: 5px;
+                display: grid;
+                place-items: center;
+                box-shadow: 0 16px 38px rgba(239, 176, 56, 0.48);
+                transition: transform 0.24s var(--spring, ease);
+            }
+            #vybe-player-portal .w-play-orb:hover { transform: scale(1.08); }
+            #vybe-player-portal .w-unlock-pill {
+                padding: 8px 18px;
+                border-radius: 999px;
+                background: rgba(14, 14, 18, 0.84);
+                border: 1px solid var(--border-hi, rgba(242, 185, 75, 0.28));
+                font-size: 0.75rem;
+                font-weight: 800;
+                letter-spacing: 0.05em;
+                display: inline-flex;
+                align-items: center;
+                gap: 8px;
+            }
+            #vybe-player-portal .w-unlock-pill .ad-tag { background: rgba(242, 185, 75, 0.18); color: var(--yellow, #f2b94b); padding: 2px 7px; border-radius: 6px; font-size: 0.62rem; }
+            #vybe-player-portal .w-wait-box { display: none; flex-direction: column; align-items: center; gap: 10px; }
+            #vybe-player-portal .w-timer-ring { width: 62px; height: 62px; border-radius: 50%; border: 3px solid var(--yellow, #f2b94b); display: grid; place-items: center; font-family: 'Bricolage Grotesque', sans-serif; font-size: 1.4rem; font-weight: 800; background: rgba(8, 8, 10, 0.78); }
+            #vybe-player-portal .w-wait-hint { font-size: 0.74rem; font-weight: 800; color: var(--yellow, #f2b94b); letter-spacing: 0.06em; }
+            #vybe-player-portal .w-shield-box { display: none; flex-direction: column; align-items: center; gap: 10px; max-width: 380px; padding: 18px; border-radius: 20px; background: rgba(17, 17, 21, 0.94); border: 1px solid rgba(239, 68, 68, 0.45); }
+            #vybe-player-portal .w-shield-box i.s-ico { font-size: 1.5rem; color: var(--yellow, #f2b94b); }
+            #vybe-player-portal .w-shield-box h3 { font-size: 0.96rem; }
+            #vybe-player-portal .w-shield-box p { font-size: 0.78rem; color: var(--muted, #9a9690); line-height: 1.45; }
+            #vybe-player-portal .w-shield-acts { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+
+            #vybe-player-portal .w-reel { position: absolute; inset: 0; z-index: 12; background: #000; display: none; }
+            #vybe-player-portal .w-reel video { width: 100%; height: 100%; object-fit: contain; cursor: pointer; }
+            #vybe-player-portal .w-reel-top { position: absolute; top: 12px; inset-inline: 12px; z-index: 16; display: flex; justify-content: space-between; align-items: center; gap: 8px; pointer-events: none; }
+            #vybe-player-portal .w-reel-top > * { pointer-events: auto; }
+            #vybe-player-portal .w-reel-ctrls { display: flex; align-items: center; gap: 8px; }
+            #vybe-player-portal .w-reel-badge { padding: 5px 12px; border-radius: 999px; background: rgba(8, 8, 10, 0.84); border: 1px solid var(--border-hi, rgba(242, 185, 75, 0.28)); font-size: 0.73rem; font-weight: 700; display: inline-flex; align-items: center; gap: 7px; }
+            #vybe-player-portal .w-reel-badge .g { background: var(--yellow, #f2b94b); color: var(--ink, #08080a); padding: 1px 6px; border-radius: 5px; font-size: 0.62rem; font-weight: 800; }
+            #vybe-player-portal .w-reel-mute { width: 32px; height: 32px; border-radius: 50%; background: rgba(8, 8, 10, 0.82); border: 1px solid var(--border-hi, rgba(242, 185, 75, 0.28)); display: grid; place-items: center; font-size: 0.82rem; }
+            #vybe-player-portal .w-reel-bottom { position: absolute; bottom: 0; inset-inline: 0; z-index: 16; padding: 16px 14px 12px; background: linear-gradient(0deg, rgba(0, 0, 0, 0.92), transparent); display: flex; flex-direction: column; gap: 8px; }
+            #vybe-player-portal .w-reel-row { display: flex; justify-content: space-between; align-items: center; }
+            #vybe-player-portal .w-reel-btn { padding: 6px 13px; border-radius: 999px; background: rgba(242, 185, 75, 0.16); border: 1px solid var(--border-hi, rgba(242, 185, 75, 0.28)); font-size: 0.74rem; font-weight: 800; display: inline-flex; align-items: center; gap: 6px; }
+            #vybe-player-portal .w-reel-btn:hover { background: var(--vybe-grad, linear-gradient(135deg, #f2b94b, #f07d38)); color: var(--ink, #08080a); border-color: transparent; }
+            #vybe-player-portal .w-skip-right { margin-left: auto; }
+            #vybe-player-portal .w-reel-track { height: 3.5px; border-radius: 99px; background: rgba(255, 255, 255, 0.22); overflow: hidden; }
+            #vybe-player-portal .w-reel-fill { height: 100%; width: 0%; background: var(--vybe-grad, linear-gradient(135deg, #f2b94b, #f07d38)); transition: width 0.2s linear; }
+
+            #vybe-player-portal .w-vip-drawer { position: absolute; inset: 0; z-index: 25; background: rgba(10, 10, 13, 0.96); display: none; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 16px; text-align: center; overflow-y: auto; }
+            #vybe-player-portal .w-vip-drawer h3 { font-size: 1.08rem; }
+            #vybe-player-portal .w-vip-drawer h3 i { color: var(--yellow, #f2b94b); margin-right: 6px; }
+            #vybe-player-portal .w-vip-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: 100%; max-width: 520px; }
+            #vybe-player-portal .w-vip-card { background: var(--s1, #111115); border: 1px solid var(--border, rgba(255,255,255,0.08)); border-radius: 18px; padding: 14px; text-align: left; display: flex; flex-direction: column; justify-content: space-between; gap: 8px; }
+            #vybe-player-portal .w-vip-card.featured { border-color: var(--border-hi, rgba(242, 185, 75, 0.34)); background: var(--glass-hi, rgba(242, 185, 75, 0.08)); }
+            #vybe-player-portal .w-vip-name { font-size: 0.85rem; font-weight: 800; }
+            #vybe-player-portal .w-vip-price { font-family: 'Bricolage Grotesque', sans-serif; font-size: 1.3rem; font-weight: 800; color: var(--yellow, #f2b94b); }
+            #vybe-player-portal .w-vip-price small { font-size: 0.72rem; color: var(--muted, #9a9690); font-weight: 500; }
+            #vybe-player-portal .w-vip-perks { list-style: none; font-size: 0.73rem; color: rgba(244, 242, 238, 0.82); display: flex; flex-direction: column; gap: 4px; }
+            #vybe-player-portal .w-vip-perks i { color: #34d399; margin-right: 5px; }
+            #vybe-player-portal .w-vip-btn { padding: 8px; border-radius: 999px; background: var(--text, #f4f2ee); color: var(--ink, #08080a); font-size: 0.76rem; font-weight: 800; text-align: center; display: block; }
+            #vybe-player-portal .w-vip-card.featured .w-vip-btn { background: var(--vybe-grad, linear-gradient(135deg, #f2b94b, #f07d38)); }
+            #vybe-player-portal .w-vip-dismiss { font-size: 0.75rem; color: var(--muted, #9a9690); }
+
+            /* MOBILE COMPACT DROP-DOWN MINI-PLAYER BAR (FLOATS CLEANLY ABOVE BOTTOM DOCK) */
+            @media (max-width: 960px) {
+                #vybe-player-portal[data-mode="docked"] { border-radius: 20px; }
+                #vybe-player-portal[data-mode="mini"] {
+                    left: 12px !important;
+                    right: 12px !important;
+                    bottom: calc(var(--dock-h, 72px) + env(safe-area-inset-bottom, 0px) + 14px) !important;
+                    width: auto !important;
+                    height: 68px !important;
+                    flex-direction: row !important;
+                    align-items: center !important;
+                    border-radius: 18px !important;
+                    padding-right: 4px;
+                }
+                #vybe-player-portal[data-mode="mini"] .vp-stage {
+                    width: 118px !important;
+                    height: 68px !important;
+                    aspect-ratio: auto !important;
+                    flex: 0 0 118px !important;
+                    border-radius: 17px 0 0 17px;
+                }
+                #vybe-player-portal[data-mode="mini"] .vp-mini-bar {
+                    flex: 1 1 auto;
+                    height: 100%;
+                    padding: 6px 8px 6px 10px;
+                }
+                body.vybe-mini-active #vybe-view {
+                    padding-bottom: 84px;
+                }
+
+                #vybe-player-portal .w-play-orb { width: 58px; height: 58px; font-size: 1.3rem; }
+                #vybe-player-portal .w-unlock-pill { padding: 6px 13px; font-size: 0.7rem; }
+                #vybe-player-portal .w-vip-cta { font-size: 0.66rem; padding: 4px 9px 4px 6px; }
+                #vybe-player-portal .w-vip-cta .crown { width: 18px; height: 18px; font-size: 0.56rem; }
+                #vybe-player-portal .w-vip-grid { grid-template-columns: 1fr; max-height: 126px; overflow-y: auto; }
+                #vybe-player-portal .w-vip-perks { display: none; }
+                #vybe-player-portal .w-vip-card { flex-direction: row; align-items: center; padding: 9px 12px; }
+                #vybe-player-portal .w-vip-btn { padding: 7px 12px; white-space: nowrap; }
+            }
+            @media (max-width: 420px) {
+                #vybe-player-portal .w-vip-cta .chip { display: none; }
+            }
+        `;
+
+        function ensurePortalController() {
+            if (!document.getElementById("vybe-portal-persistent-styles")) {
+                const st = document.createElement("style");
+                st.id = "vybe-portal-persistent-styles";
+                st.textContent = PORTAL_CSS;
+                document.head.appendChild(st);
+            }
+
+            if (window.__VYBE_PORTAL__) return window.__VYBE_PORTAL__;
+
+            const el = document.createElement("section");
+            el.id = "vybe-player-portal";
+            el.dataset.mode = "hidden";
+            el.setAttribute("aria-label", "VYBE Video Player");
+            el.innerHTML = `
+                <div class="vp-stage" id="video-wrapper">
+                    <div class="vp-zoom-layer" id="vp-zoom-layer">
+                        <iframe id="video-player-iframe" title="VYBE Video Player" src="" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="no-referrer" sandbox="allow-scripts allow-forms allow-presentation allow-same-origin"></iframe>
+                    </div>
+
+                    <div class="vp-gesture-rail vp-rail-top" aria-hidden="true"></div>
+                    <div class="vp-gesture-rail vp-rail-left" aria-hidden="true"></div>
+                    <div class="vp-gesture-rail vp-rail-right" aria-hidden="true"></div>
+
+                    <div id="vp-zoom-pill" class="vp-zoom-pill" aria-live="polite">
+                        <i class="fas fa-expand"></i><span id="vp-zoom-pill-text">Zoomed to fill</span>
+                    </div>
+
+                    <div id="dk-autoplay-pill" class="w-notice w-auto-pill" aria-live="polite">
+                        <i class="fas fa-circle-play"></i><span id="dk-autoplay-pill-text">Starting video...</span>
+                    </div>
+                    <div id="dk-break-notice" class="w-notice w-break-pill" aria-live="polite">
+                        <span class="dot"></span><span id="dk-break-notice-text">Ad break in 5s</span>
+                    </div>
+
+                    <div id="video-loading-spinner" class="w-spinner">
+                        <i class="fas fa-circle-notch fa-spin"></i>
+                        <span>Loading stream...</span>
+                    </div>
+
+                    <div id="dk-stream-gate" class="w-gate">
+                        <div class="w-gate-inner" id="dk-gate-start">
+                            <div class="w-live-pill"><span class="live"></span><span id="dk-gate-ep-label">HD STREAM</span></div>
+                            <button type="button" class="w-vip-cta" id="dk-open-plans-gate">
+                                <span class="crown"><i class="fas fa-crown"></i></span>
+                                <span>Go Ad-Free</span><span class="chip">₹29</span>
+                            </button>
+
+                            <div id="dk-gate-actions" class="w-gate-acts">
+                                <button type="button" class="w-play-orb" id="dk-play-orb-btn" aria-label="Play Video"><i class="fas fa-play"></i></button>
+                                <button type="button" class="w-unlock-pill" id="dk-play-pill-btn"><span>TAP TO PLAY</span><span class="ad-tag">1 VIDEO AD</span></button>
+                            </div>
+
+                            <div id="dk-wait-box" class="w-wait-box">
+                                <div class="w-timer-ring" id="dk-wait-timer">5</div>
+                                <div class="w-wait-hint" id="dk-wait-label">STARTING STREAM...</div>
+                            </div>
+
+                            <div id="dk-shield-box" class="w-shield-box">
+                                <i class="fas fa-shield-halved s-ico"></i>
+                                <h3>AdBlocker Detected</h3>
+                                <p>Pause your AdBlocker to watch free episodes, or upgrade to VIP from ₹29/month for zero ads.</p>
+                                <div class="w-shield-acts">
+                                    <button type="button" id="dk-shield-retry-btn" class="v-btn v-btn-primary w-sm-btn"><i class="fas fa-rotate-right"></i> Retry</button>
+                                    <button type="button" id="dk-shield-vip-btn" class="w-vip-cta"><span class="crown"><i class="fas fa-crown"></i></span><span>Go Ad-Free</span><span class="chip">₹29</span></button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div id="dk-reel-stage" class="w-reel">
+                            <video id="dk-reel-video" playsinline webkit-playsinline preload="auto"></video>
+                            <div class="w-reel-top">
+                                <div class="w-reel-badge"><span class="g" id="dk-reel-tag">AD</span><span id="dk-reel-timer">Starts in --s</span></div>
+                                <div class="w-reel-ctrls">
+                                    <button type="button" id="dk-reel-mute-btn" class="w-reel-mute" aria-label="Mute"><i class="fas fa-volume-high"></i></button>
+                                    <button type="button" id="dk-open-plans-reel" class="w-vip-cta"><span class="crown"><i class="fas fa-crown"></i></span><span>Ad-Free</span><span class="chip">₹29</span></button>
+                                </div>
+                            </div>
+                            <div class="w-reel-bottom">
+                                <div class="w-reel-row">
+                                    <a id="dk-reel-visit-btn" href="#" target="_blank" rel="noopener noreferrer" class="w-reel-btn" hidden>Visit Sponsor <i class="fas fa-external-link-alt"></i></a>
+                                    <button type="button" id="dk-reel-skip-btn" class="w-reel-btn w-skip-right" hidden>Skip <i class="fas fa-forward"></i></button>
+                                </div>
+                                <div class="w-reel-track"><div id="dk-reel-fill" class="w-reel-fill"></div></div>
+                            </div>
+                        </div>
+
+                        <div id="dk-vip-drawer" class="w-vip-drawer">
+                            <h3><i class="fas fa-crown"></i> Go Ad-Free Starting ₹29</h3>
+                            <div class="w-vip-grid">
+                                <div class="w-vip-card">
+                                    <div>
+                                        <div class="w-vip-name">Plus VIP</div>
+                                        <div class="w-vip-price">₹29 <small>/mo</small></div>
+                                    </div>
+                                    <ul class="w-vip-perks">
+                                        <li><i class="fas fa-check"></i> Zero Player Ads</li>
+                                        <li><i class="fas fa-check"></i> 1080p HD · 2 Profiles</li>
+                                    </ul>
+                                    <a href="subscription.html" class="w-vip-btn">Choose Plus</a>
+                                </div>
+                                <div class="w-vip-card featured">
+                                    <div>
+                                        <div class="w-vip-name">Premium VIP</div>
+                                        <div class="w-vip-price">₹49 <small>/mo</small></div>
+                                    </div>
+                                    <ul class="w-vip-perks">
+                                        <li><i class="fas fa-check"></i> Zero Site &amp; Player Ads</li>
+                                        <li><i class="fas fa-check"></i> High Bitrate · 4 Profiles</li>
+                                    </ul>
+                                    <a href="subscription.html" class="w-vip-btn">Get Premium</a>
+                                </div>
+                            </div>
+                            <button type="button" id="dk-close-plans-btn" class="w-vip-dismiss">Continue with free ad-supported playback</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="vp-mini-bar" id="vp-mini-bar" role="region" aria-label="Mini Player Controls">
+                    <div class="vp-mini-meta" id="vp-mini-expand-area">
+                        <div class="vp-mini-title" id="vp-mini-title">Now Playing</div>
+                        <div class="vp-mini-sub"><span class="vp-mini-dot"></span><span id="vp-mini-sub">HD Stream</span></div>
+                    </div>
+                    <div class="vp-mini-acts">
+                        <button type="button" class="vp-mini-btn" id="vp-mini-expand-btn" aria-label="Return to Watch Page" title="Expand"><i class="fas fa-arrow-up-right-from-square"></i></button>
+                        <button type="button" class="vp-mini-btn" id="vp-mini-close-btn" aria-label="Close Mini Player" title="Close"><i class="fas fa-xmark"></i></button>
+                    </div>
+                </div>
+            `;
+            document.body.appendChild(el);
+
+            const stage = el.querySelector("#video-wrapper");
+            const zoomLayer = el.querySelector("#vp-zoom-layer");
+            const zoomPill = el.querySelector("#vp-zoom-pill");
+            const zoomPillText = el.querySelector("#vp-zoom-pill-text");
+            const miniBar = el.querySelector("#vp-mini-bar");
+            const miniTitleEl = el.querySelector("#vp-mini-title");
+            const miniSubEl = el.querySelector("#vp-mini-sub");
+            const iframe = el.querySelector("#video-player-iframe");
+
+            let activeSlot = null;
+            let slotRO = null;
+            let zoomHudTimer = null;
+            let isZoomFilled = false;
+            let currentScale = 1;
+
+            const state = {
+                activePlayback: false,
+                mode: "hidden",
+                dramaId: "",
+                title: "",
+                subtitle: "",
+                watchUrl: "",
+                season: 1,
+                episode: 1,
+                isMovie: false,
+                streamTarget: "",
+                sourceId: ""
+            };
+
+            const computeFillScale = () => {
+                const vw = window.innerWidth || screen.width || 16;
+                const vh = window.innerHeight || screen.height || 9;
+                const screenAspect = vw / Math.max(vh, 1);
+                const videoAspect = 16 / 9;
+                let ratio = screenAspect >= videoAspect
+                    ? (screenAspect / videoAspect)
+                    : (videoAspect / screenAspect);
+                if (ratio < 1.12) ratio = 1.18;
+                return Math.min(Number(ratio.toFixed(3)), 1.9);
+            };
+
+            const showZoomHud = (filled) => {
+                zoomPillText.textContent = filled ? "Zoomed to fill" : "Original";
+                zoomPill.querySelector("i").className = filled ? "fas fa-up-right-and-down-left-from-center" : "fas fa-down-left-and-up-right-to-center";
+                zoomPill.classList.add("visible");
+                clearTimeout(zoomHudTimer);
+                zoomHudTimer = setTimeout(() => zoomPill.classList.remove("visible"), 1450);
+            };
+
+            const applyZoom = (filled, silent = false) => {
+                isZoomFilled = Boolean(filled);
+                const inFullscreen = document.body.classList.contains("w-land-fs") || Boolean(document.fullscreenElement);
+
+                if (inFullscreen) {
+                    currentScale = isZoomFilled ? computeFillScale() : 1;
+                    zoomLayer.classList.remove("pinching");
+                    zoomLayer.style.transform = currentScale > 1 ? `scale(${currentScale})` : "";
+                    activeSlot?.classList.remove("is-enlarged");
+                    el.classList.remove("is-enlarged");
+                } else if (state.mode === "docked" && window.innerWidth <= 960) {
+                    activeSlot?.classList.toggle("is-enlarged", isZoomFilled);
+                    el.classList.toggle("is-enlarged", isZoomFilled);
+                    currentScale = isZoomFilled ? 1.14 : 1;
+                    zoomLayer.classList.remove("pinching");
+                    zoomLayer.style.transform = currentScale > 1 ? `scale(${currentScale})` : "";
+                    requestAnimationFrame(() => api.syncPosition());
+                    setTimeout(() => api.syncPosition(), 300);
+                } else {
+                    currentScale = isZoomFilled ? computeFillScale() : 1;
+                    zoomLayer.classList.remove("pinching");
+                    zoomLayer.style.transform = currentScale > 1 ? `scale(${currentScale})` : "";
+                }
+
+                if (!silent) {
+                    showZoomHud(isZoomFilled);
+                    if (navigator.vibrate) {
+                        try { navigator.vibrate(isZoomFilled ? 12 : 9); } catch {}
+                    }
+                }
+            };
+
+            // Dedicated Two-Finger Pinch-to-Zoom Gesture (Mobile & Touch Devices)
+            let pinchActive = false;
+            let pinchStartDist = 0;
+            let pinchStartScale = 1;
+            let pinchLastRatio = 1;
+            const touchDist = (t1, t2) => Math.hypot(t1.clientX - t2.clientX, t1.clientY - t2.clientY);
+
+            stage.addEventListener("touchstart", (e) => {
+                if (state.mode !== "docked" || e.touches.length !== 2) return;
+                pinchActive = true;
+                pinchStartDist = Math.max(touchDist(e.touches[0], e.touches[1]), 1);
+                pinchStartScale = currentScale;
+                pinchLastRatio = 1;
+                zoomLayer.classList.add("pinching");
+            }, { passive: true });
+
+            stage.addEventListener("touchmove", (e) => {
+                if (!pinchActive || e.touches.length !== 2) return;
+                e.preventDefault();
+                const dist = touchDist(e.touches[0], e.touches[1]);
+                const ratio = dist / pinchStartDist;
+                pinchLastRatio = ratio;
+                const maxScale = computeFillScale() * 1.08;
+                const live = Math.min(Math.max(pinchStartScale * ratio, 0.92), maxScale);
+                zoomLayer.style.transform = `scale(${live.toFixed(3)})`;
+            }, { passive: false });
+
+            const finishPinch = () => {
+                if (!pinchActive) return;
+                pinchActive = false;
+                zoomLayer.classList.remove("pinching");
+                if (pinchLastRatio > 1.08) applyZoom(true);
+                else if (pinchLastRatio < 0.92) applyZoom(false);
+                else applyZoom(isZoomFilled, true);
+            };
+            stage.addEventListener("touchend", finishPinch, { passive: true });
+            stage.addEventListener("touchcancel", finishPinch, { passive: true });
+
+            // VisualViewport Fallback (Catches Two-Finger Pinch Ripple Inside Fullscreen Iframe)
+            let lastVVScale = window.visualViewport?.scale || 1;
+            window.visualViewport?.addEventListener("resize", () => {
+                if (state.mode !== "docked") return;
+                const inFS = document.body.classList.contains("w-land-fs") || Boolean(document.fullscreenElement);
+                if (!inFS) return;
+                const s = window.visualViewport.scale;
+                if (s > lastVVScale + 0.08 && !isZoomFilled) applyZoom(true);
+                else if (s < lastVVScale - 0.08 && isZoomFilled) applyZoom(false);
+                lastVVScale = s;
+            });
+
+            // Swipe-Down to Dismiss Mini-Player on Mobile
+            let swipeStartY = 0;
+            let swipeDeltaY = 0;
+            let swipingMini = false;
+            miniBar.addEventListener("touchstart", (e) => {
+                if (state.mode !== "mini" || e.touches.length !== 1) return;
+                swipeStartY = e.touches[0].clientY;
+                swipeDeltaY = 0;
+                swipingMini = true;
+                el.style.transition = "none";
+            }, { passive: true });
+
+            miniBar.addEventListener("touchmove", (e) => {
+                if (!swipingMini || state.mode !== "mini") return;
+                const dy = e.touches[0].clientY - swipeStartY;
+                if (dy > 0) {
+                    swipeDeltaY = dy;
+                    el.style.transform = `translate3d(0, ${dy}px, 0)`;
+                    el.style.opacity = String(Math.max(0.25, 1 - dy / 140));
+                }
+            }, { passive: true });
+
+            miniBar.addEventListener("touchend", () => {
+                if (!swipingMini) return;
+                swipingMini = false;
+                el.style.transition = "";
+                if (swipeDeltaY > 56) {
+                    el.style.transform = "";
+                    el.style.opacity = "";
+                    api.close();
+                } else {
+                    el.style.transform = "";
+                    el.style.opacity = "";
+                }
+            }, { passive: true });
+
+            // Mini-Player Navigation & Close Actions
+            const returnToWatch = () => {
+                if (!state.watchUrl) return;
+                if (window.Vybe?.navigate) window.Vybe.navigate(state.watchUrl);
+                else location.href = state.watchUrl;
+            };
+
+            el.querySelector("#vp-mini-expand-area").addEventListener("click", returnToWatch);
+            el.querySelector("#vp-mini-expand-btn").addEventListener("click", (e) => {
+                e.stopPropagation();
+                returnToWatch();
+            });
+            el.querySelector("#vp-mini-close-btn").addEventListener("click", (e) => {
+                e.stopPropagation();
+                api.close();
+            });
+
+            const emitMode = () => {
+                document.body.classList.toggle("vybe-mini-active", state.mode === "mini");
+                window.dispatchEvent(new CustomEvent("vybe:player-mode", {
+                    detail: {
+                        mode: state.mode,
+                        active: state.activePlayback,
+                        dramaId: state.dramaId,
+                        watchUrl: state.watchUrl
+                    }
+                }));
+            };
+
+            const api = {
+                el,
+                state,
+                syncPosition() {
+                    if (state.mode !== "docked" || !activeSlot || !activeSlot.isConnected) return;
+                    if (document.body.classList.contains("w-land-fs")) return;
+                    const rect = activeSlot.getBoundingClientRect();
+                    if (rect.width < 10 || rect.height < 10) return;
+                    el.style.top = `${Math.round(rect.top + window.scrollY)}px`;
+                    el.style.left = `${Math.round(rect.left + window.scrollX)}px`;
+                    el.style.width = `${Math.round(rect.width)}px`;
+                    el.style.height = `${Math.round(rect.height)}px`;
+                },
+                dockTo(slotEl) {
+                    activeSlot = slotEl;
+                    state.mode = "docked";
+                    el.dataset.mode = "docked";
+                    el.style.transform = "";
+                    el.style.opacity = "";
+                    applyZoom(false, true);
+                    api.syncPosition();
+
+                    slotRO?.disconnect();
+                    slotRO = new ResizeObserver(() => api.syncPosition());
+                    slotRO.observe(slotEl);
+                    slotRO.observe(document.body);
+
+                    requestAnimationFrame(() => api.syncPosition());
+                    setTimeout(() => api.syncPosition(), 120);
+                    setTimeout(() => api.syncPosition(), 340);
+                    emitMode();
+                },
+                enterMini() {
+                    slotRO?.disconnect();
+                    activeSlot = null;
+                    applyZoom(false, true);
+                    el.classList.remove("is-enlarged");
+                    el.style.top = "";
+                    el.style.left = "";
+                    el.style.width = "";
+                    el.style.height = "";
+                    state.mode = "mini";
+                    el.dataset.mode = "mini";
+                    miniTitleEl.textContent = state.title || "Now Playing";
+                    miniSubEl.textContent = state.subtitle || (state.isMovie ? "Full Movie" : `S${state.season} · E${state.episode}`);
+                    emitMode();
+                },
+                close() {
+                    slotRO?.disconnect();
+                    activeSlot = null;
+                    applyZoom(false, true);
+                    el.classList.remove("is-enlarged");
+                    state.activePlayback = false;
+                    state.streamTarget = "";
+                    state.sourceId = "";
+                    state.dramaId = "";
+                    state.mode = "hidden";
+                    el.dataset.mode = "hidden";
+                    const v = el.querySelector("#dk-reel-video");
+                    if (v) { v.pause(); v.removeAttribute("src"); v.load(); }
+                    if (iframe) iframe.src = "about:blank";
+                    emitMode();
+                },
+                updateMeta(meta) {
+                    Object.assign(state, meta);
+                    miniTitleEl.textContent = state.title || "Now Playing";
+                    miniSubEl.textContent = state.subtitle || (state.isMovie ? "Full Movie" : `S${state.season} · E${state.episode}`);
+                },
+                setZoom: applyZoom,
+                recalcZoomIfFilled() {
+                    if (isZoomFilled) applyZoom(true, true);
+                },
+                getState() {
+                    return { ...state };
+                },
+                minimize() {
+                    if (state.activePlayback) api.enterMini();
+                }
+            };
+
+            window.addEventListener("resize", () => {
+                api.syncPosition();
+                api.recalcZoomIfFilled();
+            }, { passive: true });
+
+            window.__VYBE_PORTAL__ = api;
+            window.VybePlayer = {
+                getState: api.getState,
+                minimize: api.minimize,
+                close: api.close,
+                syncPosition: api.syncPosition,
+                setZoom: api.setZoom
+            };
+            return api;
+        }
+
+        // Keep Home Active in Mobile Dock & PC Sidebar
+        function syncHomeNavActive(Vybe) {
+            try { Vybe?.setActiveNav?.("home"); } catch {}
+            const navContainers = document.querySelectorAll(".v-dock, .v-rail");
+            navContainers.forEach((nav) => {
+                const links = [...nav.querySelectorAll("a, button")];
+                const homeEl = links.find((n) => {
+                    const href = (n.getAttribute("href") || "").toLowerCase();
+                    const dn = (n.dataset.nav || n.dataset.page || "").toLowerCase();
+                    return dn === "home" || dn === "index" || href.endsWith("index.html") || href === "/" || href.endsWith("vybe.html");
+                });
+                if (!homeEl) return;
+                links.forEach((n) => n.classList.toggle("active", n === homeEl));
+            });
+        }
+
         let cleanups = [];
 
         function unmount() {
@@ -1253,26 +1833,60 @@
             if (document.fullscreenElement) document.exitFullscreen?.().catch(() => {});
             cleanups.forEach((fn) => { try { fn(); } catch {} });
             cleanups = [];
+
+            const portal = window.__VYBE_PORTAL__;
+            if (portal) {
+                if (portal.state.activePlayback && portal.state.streamTarget) {
+                    portal.enterMini();
+                } else {
+                    portal.close();
+                }
+            }
         }
 
         async function mount(root, Vybe) {
-            unmount();
+            // Abort previous mount listeners cleanly without killing active portal playback
+            document.body.classList.remove("w-lights-off", "w-land-fs");
+            cleanups.forEach((fn) => { try { fn(); } catch {} });
+            cleanups = [];
+
+            syncHomeNavActive(Vybe);
+            requestAnimationFrame(() => syncHomeNavActive(Vybe));
 
             const params = new URLSearchParams(location.search);
             const dramaId = (params.get("id") || "").trim();
             const typeHintRaw = (params.get("type") || params.get("t") || "").toLowerCase();
             if (!dramaId) return Vybe.navigate("index.html");
 
+            const portal = ensurePortalController();
+            const portalEl = portal.el;
+            const videoSlot = root.querySelector("#video-slot");
+
+            const returningToSameShow = Boolean(
+                portal.state.activePlayback &&
+                portal.state.dramaId === dramaId &&
+                portal.state.streamTarget
+            );
+
+            // If switching from a different show in mini-player, reset previous stream cleanly
+            if (!returningToSameShow && portal.state.activePlayback) {
+                portal.close();
+            }
+
+            portal.dockTo(videoSlot);
+
             const ac = new AbortController();
             const { signal } = ac;
-            const $ = (id) => root.querySelector(`#${id}`);
+            const $ = (id) => root.querySelector(`#${id}`) || portalEl.querySelector(`#${id}`);
             const WORKER_REEL = `${Vybe.PROXY}/dk-reel`;
 
             let currentUser = null, isVipUser = Vybe.isVip(), activeData = null, activeImdbId = null, activeTmdbId = null;
             let activeTrailerKey = "", alternateMatch = null, preferSource = localStorage.getItem(`vybe_src_pref_${dramaId}`) || "tmdb";
             let seasonsArr = [1], episodeRuntimes = {}, profileMyList = [], activeProfileIdx = 0;
             let currentSeason = 1, currentEpisode = 1;
-            let cachedStream = { key: null, target: null, sourceId: null };
+            let cachedStream = returningToSameShow
+                ? { key: null, target: portal.state.streamTarget, sourceId: portal.state.sourceId }
+                : { key: null, target: null, sourceId: null };
             let reelPreloadPromise = null, preloadedReel = null, reelPlaying = false, reelLock = false, reelMode = "preroll";
             let midRollId = null, midRollSecs = 0, midRollMarks = [], firedMarks = new Set();
             let fallbackTimer = null, breakTimer = null, pillTimer = null, pendingDownload = false;
@@ -1288,18 +1902,18 @@
                 clearInterval(breakTimer);
                 clearTimeout(pillTimer);
                 const v = $("dk-reel-video");
-                if (v) { v.pause(); v.removeAttribute("src"); v.load(); }
-                const f = $("video-player-iframe");
-                if (f) f.src = "about:blank";
+                if (v && !portal.state.activePlayback) {
+                    v.pause();
+                    v.removeAttribute("src");
+                    v.load();
+                }
             });
 
             const unlockKey = (s, e) => `dk_ep_unlocked_${dramaId}_s${s}_e${e}`;
             const isUnlocked = (s = currentSeason, e = currentEpisode) => isVipUser || sessionStorage.getItem(unlockKey(s, e)) === "true";
 
-            // Auto-Fullscreen on Mobile Landscape Rotation (Native API + Instant Viewport Fallback)
-            const playerBox = $("video-wrapper");
-            let manualLandExit = false;
-
+            // Auto-Fullscreen on Mobile Landscape Rotation (Clean — No Floating Minimize Button)
+            const playerBox = portalEl;
             const isPhoneDevice = () =>
                 window.matchMedia("(pointer: coarse)").matches ||
                 /Android|iPhone|iPod|Mobile/i.test(navigator.userAgent);
@@ -1311,30 +1925,25 @@
             };
 
             const syncAutoLandscapeFS = () => {
-                if (!playerBox || !isPhoneDevice()) return;
+                if (!playerBox || !isPhoneDevice() || portal.state.mode !== "docked") return;
                 const inLandscape = isLandscapeNow();
                 const typing = Boolean(document.activeElement?.matches("input, textarea"));
                 const modalOpen = Boolean(root.querySelector(".w-modal-bg.open"));
 
                 if (inLandscape && !typing && !modalOpen) {
-                    if (manualLandExit) return;
                     document.body.classList.add("w-land-fs");
                     if (!document.fullscreenElement) {
                         const req = playerBox.requestFullscreen || playerBox.webkitRequestFullscreen;
                         if (req) Promise.resolve(req.call(playerBox)).catch(() => {});
                     }
+                    portal.recalcZoomIfFilled();
                 } else {
-                    if (!inLandscape) manualLandExit = false;
                     document.body.classList.remove("w-land-fs");
                     if (document.fullscreenElement) document.exitFullscreen?.().catch(() => {});
+                    portal.setZoom(false, true);
+                    requestAnimationFrame(() => portal.syncPosition());
                 }
             };
-
-            $("w-fs-exit-btn")?.addEventListener("click", () => {
-                manualLandExit = true;
-                document.body.classList.remove("w-land-fs");
-                if (document.fullscreenElement) document.exitFullscreen?.().catch(() => {});
-            }, { signal });
 
             const landMq = window.matchMedia("(orientation: landscape)");
             screen.orientation?.addEventListener?.("change", syncAutoLandscapeFS);
@@ -1366,6 +1975,8 @@
                 e.currentTarget.innerHTML = on
                     ? '<i class="fas fa-compress"></i><span class="t-lbl">Normal</span>'
                     : '<i class="fas fa-expand"></i><span class="t-lbl">Wide</span>';
+                requestAnimationFrame(() => portal.syncPosition());
+                setTimeout(() => portal.syncPosition(), 310);
             }, { signal });
 
             $("ep-view-toggle")?.addEventListener("click", (e) => {
@@ -1389,7 +2000,12 @@
                         const r = n.getBoundingClientRect();
                         return r.width >= 50 && r.height >= 40;
                     });
-                    const mo = new MutationObserver(() => { if (hasAd()) band.style.display = "flex"; });
+                    const mo = new MutationObserver(() => {
+                        if (hasAd()) {
+                            band.style.display = "flex";
+                            portal.syncPosition();
+                        }
+                    });
                     mo.observe(st, { childList: true, subtree: true });
                     const t = setTimeout(() => { if (!hasAd()) band.style.display = "none"; }, 7500);
                     cleanups.push(() => { mo.disconnect(); clearTimeout(t); });
@@ -1499,10 +2115,20 @@
                 }));
             }
 
+            if (returningToSameShow) {
+                $("video-loading-spinner").style.display = "none";
+                $("dk-stream-gate").style.display = "none";
+            } else {
+                $("video-loading-spinner").style.display = "flex";
+            }
+
             const authTimeout = setTimeout(() => {
                 if (!authDone && !signal.aborted) {
                     $("video-loading-spinner").style.display = "none";
-                    if (!isUnlocked()) { $("dk-stream-gate").style.display = "flex"; preloadReel(); }
+                    if (!returningToSameShow && !isUnlocked()) {
+                        $("dk-stream-gate").style.display = "flex";
+                        preloadReel();
+                    }
                     authResolve();
                 }
             }, 3200);
@@ -1541,7 +2167,7 @@
                     }
 
                     $("video-loading-spinner").style.display = "none";
-                    if (isUnlocked()) $("dk-stream-gate").style.display = "none";
+                    if (returningToSameShow || isUnlocked()) $("dk-stream-gate").style.display = "none";
                     else { $("dk-stream-gate").style.display = "flex"; preloadReel(); }
                     authResolve();
 
@@ -1569,7 +2195,7 @@
                     isVipUser = false;
                     if (cAv) cAv.src = DEFAULT_AVATAR;
                     $("video-loading-spinner").style.display = "none";
-                    if (isUnlocked()) $("dk-stream-gate").style.display = "none";
+                    if (returningToSameShow || isUnlocked()) $("dk-stream-gate").style.display = "none";
                     else { $("dk-stream-gate").style.display = "flex"; preloadReel(); }
                     authResolve();
                 }
@@ -1577,7 +2203,7 @@
             cleanups.push(() => { unsubAuth?.(); unsubUser?.(); unsubHist?.(); });
 
             // =========================================================================
-            // SMART ZERO-MISMATCH TMDB / IMDB RESOLVER (FIXES OLD MOVIES & COLLISIONS)
+            // SMART ZERO-MISMATCH TMDB / IMDB RESOLVER
             // =========================================================================
             function normalizeTmdbRecord(d, mt, fallbackId) {
                 const seasons = mt === "tv" && Array.isArray(d.seasons)
@@ -1646,13 +2272,11 @@
             }
 
             async function resolveTitleRecord(id) {
-                // 1. Direct IMDb ID (tt...) — always resolve cleanly via /find
                 if (/^tt\d+$/i.test(id)) {
                     const rec = await findByImdbId(id);
                     if (rec) { rec.imdbId = id; return rec; }
                 }
 
-                // 2. Check Firestore custom catalog first (and auto-verify/link TMDB ID via IMDb ID if available)
                 const snap = await fs.getDoc(fs.doc(db, "dramas", id)).catch(() => null);
                 if (snap?.exists()) {
                     const raw = { ...snap.data(), id };
@@ -1676,7 +2300,6 @@
                     return raw;
                 }
 
-                // 3. Explicit URL Type Hint (?type=movie or ?type=tv)
                 if (typeHintRaw === "movie" || typeHintRaw === "m") {
                     const m = await fetchTmdbDetail("movie", id);
                     if (m) return m;
@@ -1685,13 +2308,11 @@
                     if (t) return t;
                 }
 
-                // 4. Dual Fetch (Solves Classic Movie vs TV Numeric TMDB ID Collisions!)
                 const [tvRec, movRec] = await Promise.all([fetchTmdbDetail("tv", id), fetchTmdbDetail("movie", id)]);
                 if (movRec && !tvRec) return movRec;
                 if (tvRec && !movRec) return tvRec;
                 if (!movRec && !tvRec) throw new Error("Title unavailable on TMDB");
 
-                // Both Movie & TV exist for this exact ID — pick smartest match & expose 1-tap switcher
                 const hint = getLocalHint();
                 let pick = null;
                 if (hint.title) {
@@ -1720,8 +2341,8 @@
 
                 const isMovie = Boolean(activeData.type?.toLowerCase().includes("movie"));
                 const mt = isMovie ? "movie" : "tv";
+                const watchHref = `vybewatch.html?id=${encodeURIComponent(dramaId)}&type=${mt}`;
 
-                // Fill any missing external_ids, runtime, genres, trailer, or similar titles
                 const tasks = [];
                 if (activeTmdbId && !/^tt/i.test(String(activeTmdbId))) {
                     if (!activeImdbId) tasks.push(fetch(`${Vybe.API}/${mt}/${activeTmdbId}/external_ids?api_key=${Vybe.KEY}`, { signal }).then((r) => r.ok ? r.json() : null).then((d) => { if (d?.imdb_id) activeImdbId = activeData.imdbId = d.imdb_id; }).catch(() => {}));
@@ -1740,12 +2361,12 @@
                 await Promise.all(tasks);
                 if (signal.aborted) return;
 
-                // Show 1-Tap Alternate Match Banner if Movie & TV Collided on Same ID
                 if (alternateMatch) {
                     const altType = alternateMatch.type === "Movie" ? "movie" : "tv";
                     $("altMatchText").textContent = `Looking for the ${alternateMatch.type} "${alternateMatch.title}"${alternateMatch.year ? ` (${alternateMatch.year})` : ""}?`;
                     $("altMatchBtn").textContent = `Switch to ${alternateMatch.type}`;
                     $("altMatchBtn").addEventListener("click", () => {
+                        portal.close();
                         Vybe.navigate(`vybewatch.html?id=${encodeURIComponent(alternateMatch.tmdbId)}&type=${altType}`, true);
                     }, { signal });
                     $("altMatchBanner").hidden = false;
@@ -1781,6 +2402,8 @@
                 if (bgSrc) { const ab = $("ambilight-bg"); ab.onload = () => ab.classList.add("loaded"); ab.src = bgSrc; }
                 if (gateSrc) $("dk-stream-gate").style.backgroundImage = `url('${gateSrc}')`;
 
+                portal.syncPosition();
+
                 // Trailer Lightbox
                 $("btn-trailer")?.addEventListener("click", () => {
                     if (!activeTrailerKey) return;
@@ -1788,7 +2411,7 @@
                     $("trailerModal").classList.add("open");
                 }, { signal });
 
-                // More Like This Rail (Passes &type= so similar clicks NEVER collide!)
+                // More Like This Rail
                 const recsEl = $("ui-recs");
                 const mySet = Vybe.savedIds();
                 const sims = (activeData.similar || []).filter((r) => r.poster_path).slice(0, 12);
@@ -1824,7 +2447,6 @@
 
                 // Main Save Button (Local + Firebase)
                 $("add-to-list-btn").addEventListener("click", async () => {
-                    const watchHref = `vybewatch.html?id=${dramaId}&type=${mt}`;
                     if (!currentUser) {
                         Vybe.toggleMyList($("add-to-list-btn"), activeData.title, activeData.img, watchHref, dramaId);
                         return;
@@ -1847,14 +2469,19 @@
                 // Seasons & Episodes
                 seasonsArr = activeData.seasons || [activeData.totalEps || 1];
                 let initS = 1, initE = 1;
-                try {
-                    const h = (JSON.parse(localStorage.getItem("dramakan_history")) || {})[dramaId];
-                    if (h?.season && h?.episode) { initS = +h.season; initE = +h.episode; }
-                    else {
-                        const raw = localStorage.getItem(`dramakan_ep_${dramaId}`);
-                        if (raw && raw !== "0") [initS, initE] = raw.includes("-") ? raw.split("-").map(Number) : [1, +raw];
-                    }
-                } catch {}
+                if (returningToSameShow) {
+                    initS = portal.state.season || 1;
+                    initE = portal.state.episode || 1;
+                } else {
+                    try {
+                        const h = (JSON.parse(localStorage.getItem("dramakan_history")) || {})[dramaId];
+                        if (h?.season && h?.episode) { initS = +h.season; initE = +h.episode; }
+                        else {
+                            const raw = localStorage.getItem(`dramakan_ep_${dramaId}`);
+                            if (raw && raw !== "0") [initS, initE] = raw.includes("-") ? raw.split("-").map(Number) : [1, +raw];
+                        }
+                    } catch {}
+                }
                 currentSeason = initS; currentEpisode = initE;
 
                 const dd = $("custom-season-dropdown"), ddMenu = $("season-tray-menu"), ddLabel = $("season-tray-label");
@@ -1938,7 +2565,7 @@
                 epListEl.addEventListener("click", (e) => {
                     const row = e.target.closest(".w-ep-row");
                     if (!row) return;
-                    $("video-wrapper").scrollIntoView({ behavior: "smooth", block: "nearest" });
+                    videoSlot.scrollIntoView({ behavior: "smooth", block: "nearest" });
                     loadEpisodeFn?.(+row.dataset.s, +row.dataset.e, false, true);
                 }, { signal });
 
@@ -1952,7 +2579,7 @@
                     if (isVipUser || !mins || mins <= 60) return;
                     midRollMarks = mins <= 95 ? [1500, 3000] : [1500, 3300, 5100];
                     midRollId = setInterval(() => {
-                        if (isVipUser || document.hidden || reelPlaying || reelLock || gate.style.display === "flex") return;
+                        if (isVipUser || document.hidden || reelPlaying || reelLock || gate.style.display === "flex" || portal.state.mode !== "docked") return;
                         midRollSecs++;
                         for (const m of midRollMarks) {
                             if (!firedMarks.has(m) && midRollSecs === m - 15) preloadReel(true);
@@ -1978,7 +2605,6 @@
                     window.open(url, "_blank", "noopener,noreferrer");
                 };
 
-                // Ordered Stream Candidates (Prefers verified TMDB ID for nxsha, falls back cleanly to IMDb ID)
                 const idCandidates = () => {
                     const custom = localStorage.getItem(`dramakan_custom_id_${dramaId}`)?.trim();
                     const primary = preferSource === "imdb" ? [activeImdbId, activeTmdbId] : [activeTmdbId, activeImdbId];
@@ -2026,8 +2652,20 @@
                         const res = await resolveStream(isMovie ? "movie" : currentSeason, isMovie ? "1" : currentEpisode);
                         if (res?.target) {
                             mountAndAutoPlay(iframe, res.target, "Ad complete · Starting video...");
+                            portal.updateMeta({
+                                activePlayback: true,
+                                dramaId,
+                                title: activeData.title,
+                                subtitle: isMovie ? "Full Movie" : `S${currentSeason} · E${currentEpisode}`,
+                                watchUrl: watchHref,
+                                season: currentSeason,
+                                episode: currentEpisode,
+                                isMovie,
+                                streamTarget: res.target,
+                                sourceId: res.sourceId
+                            });
                             startMidRoll(episodeRuntimes[`${currentSeason}-${currentEpisode}`] || +activeData.runtime || 45);
-                        } else loadEpisodeFn?.(currentSeason, currentEpisode, false, false);
+                        } else loadEpisodeFn?.(currentSeason, currentEpisode, false, false, true);
                         if (pendingDownload) { pendingDownload = false; Vybe.toast("Starting download..."); setTimeout(runDownload, 800); }
                     } else {
                         try { iframe.focus(); iframe.contentWindow?.postMessage("play", "*"); } catch {}
@@ -2107,7 +2745,7 @@
                 $("dk-close-plans-btn").addEventListener("click", () => { vipDrawer.style.display = "none"; if (reelPlaying && reelVid.paused) reelVid.play().catch(() => {}); }, { signal });
                 $("dk-shield-retry-btn").addEventListener("click", () => { shieldBox.style.display = "none"; preloadedReel = reelPreloadPromise = null; launchReel(reelMode); }, { signal });
 
-                loadEpisodeFn = async (season, ep, fromCloud = false, userClick = false) => {
+                loadEpisodeFn = async (season, ep, fromCloud = false, userClick = false, forceReload = false) => {
                     const s = +season, e = +ep;
                     if (seasonsArr.length > 1 && currentSeason !== s) await renderEpisodeGrid(s);
                     currentSeason = s; currentEpisode = e;
@@ -2115,22 +2753,62 @@
                     if (signal.aborted) return;
 
                     const iframe = $("video-player-iframe"), sP = isMovie ? "movie" : s, eP = isMovie ? "1" : e;
-                    if (!isUnlocked(s, e)) {
-                        stopMidRoll(); iframe.src = ""; resetGate(s, e);
-                        preloadReel(true); resolveStream(sP, eP);
+
+                    // Seamless zero-reload resume when returning from Profile / My List / Home
+                    const isSameLiveStream = Boolean(
+                        !forceReload &&
+                        portal.state.activePlayback &&
+                        portal.state.dramaId === dramaId &&
+                        portal.state.season === s &&
+                        portal.state.episode === e &&
+                        portal.state.streamTarget
+                    );
+
+                    if (isSameLiveStream) {
+                        gate.style.display = "none";
+                        $("video-loading-spinner").style.display = "none";
+                        if (portal.state.sourceId) {
+                            const badge = $("ui-source-badge");
+                            if (badge) { badge.textContent = /^tt/i.test(portal.state.sourceId) ? "IMDb Sync" : "TMDB Sync"; badge.hidden = false; }
+                        }
+                        portal.updateMeta({
+                            title: activeData.title,
+                            subtitle: isMovie ? "Full Movie" : `S${s} · E${e}`,
+                            watchUrl: watchHref,
+                            isMovie
+                        });
+                        startMidRoll(episodeRuntimes[`${s}-${e}`] || +activeData.runtime || 45);
+                    } else if (!isUnlocked(s, e)) {
+                        stopMidRoll();
+                        portal.updateMeta({ activePlayback: false, streamTarget: "", dramaId, season: s, episode: e, title: activeData.title, subtitle: isMovie ? "Full Movie" : `S${s} · E${e}`, watchUrl: watchHref, isMovie });
+                        iframe.src = "";
+                        resetGate(s, e);
+                        preloadReel(true);
+                        resolveStream(sP, eP);
                         if (userClick) launchReel("preroll");
                     } else {
                         gate.style.display = "none";
                         const res = await resolveStream(sP, eP);
                         if (res?.target) {
                             mountAndAutoPlay(iframe, res.target, userClick ? `Starting ${isMovie ? "Movie" : `Episode ${e}`}...` : "");
+                            portal.updateMeta({
+                                activePlayback: true,
+                                dramaId,
+                                title: activeData.title,
+                                subtitle: isMovie ? "Full Movie" : `S${s} · E${e}`,
+                                watchUrl: watchHref,
+                                season: s,
+                                episode: e,
+                                isMovie,
+                                streamTarget: res.target,
+                                sourceId: res.sourceId
+                            });
                             startMidRoll(episodeRuntimes[`${s}-${e}`] || +activeData.runtime || 45);
                         } else Vybe.toast("Stream unavailable — tap Fix ID to switch source");
                     }
 
                     updateEpStates();
                     localStorage.setItem(`dramakan_ep_${dramaId}`, `${s}-${e}`);
-                    const watchHref = `vybewatch.html?id=${dramaId}&type=${mt}`;
                     try {
                         const h = JSON.parse(localStorage.getItem("dramakan_history")) || {};
                         h[dramaId] = { id: dramaId, title: activeData.title, img: activeData.img, link: watchHref, timestamp: Date.now(), season: s, episode: e, backdrop_path: activeData.backdrop_path, isMovie, computedIsMovie: isMovie };
@@ -2180,7 +2858,7 @@
                 $("btn-dl-ad").addEventListener("click", () => {
                     $("downloadModal").classList.remove("open");
                     pendingDownload = true;
-                    $("video-wrapper").scrollIntoView({ behavior: "smooth", block: "center" });
+                    videoSlot.scrollIntoView({ behavior: "smooth", block: "center" });
                     launchReel("preroll");
                 }, { signal });
 
@@ -2232,7 +2910,7 @@
                 });
                 cleanups.push(() => unsubComments?.());
 
-                // Smart Stream Assistant (Live Title Search + TMDB/IMDb Source Flip + Report)
+                // Smart Stream Assistant
                 const switchTab = (mode) => {
                     const m = mode === "mismatch";
                     $("tab-btn-mismatch").classList.toggle("active", m);
@@ -2273,10 +2951,9 @@
                     cachedStream = { key: null, target: null, sourceId: null };
                     $("reportModal").classList.remove("open");
                     Vybe.toast(`Switched source priority to ${preferSource.toUpperCase()}`);
-                    loadEpisodeFn?.(currentSeason, currentEpisode, false, true);
+                    loadEpisodeFn?.(currentSeason, currentEpisode, false, true, true);
                 }, { signal });
 
-                // Live Title Search inside Fix Match Modal
                 let fixTimer = null, fixSeq = 0;
                 $("fixSearchInput").addEventListener("input", (e) => {
                     clearTimeout(fixTimer);
@@ -2309,6 +2986,7 @@
                     const row = e.target.closest(".w-fix-item");
                     if (!row) return;
                     $("reportModal").classList.remove("open");
+                    portal.close();
                     Vybe.toast("Loading exact match...");
                     Vybe.navigate(`vybewatch.html?id=${encodeURIComponent(row.dataset.fixId)}&type=${encodeURIComponent(row.dataset.fixType)}`, true);
                 }, { signal });
@@ -2327,7 +3005,7 @@
                     cachedStream = { key: null, target: null, sourceId: null };
                     $("reportModal").classList.remove("open");
                     Vybe.toast(`Switched to ID: ${v}`);
-                    loadEpisodeFn?.(currentSeason, currentEpisode, false, true);
+                    loadEpisodeFn?.(currentSeason, currentEpisode, false, true, true);
                 }, { signal });
 
                 $("btn-reset-custom-id").addEventListener("click", () => {
@@ -2337,7 +3015,7 @@
                     cachedStream = { key: null, target: null, sourceId: null };
                     $("reportModal").classList.remove("open");
                     Vybe.toast("Restored default ID");
-                    loadEpisodeFn?.(currentSeason, currentEpisode, false, true);
+                    loadEpisodeFn?.(currentSeason, currentEpisode, false, true, true);
                 }, { signal });
 
                 $("btn-report-mismatch-cloud").addEventListener("click", () => {
@@ -2380,6 +3058,7 @@
                 }, { signal });
             } catch (err) {
                 if (signal.aborted) return;
+                portal.close();
                 $("main-content").innerHTML = `<div class="w-err"><div class="w-err-box v-glass"><h2 class="w-mtitle">Unable to Load Title</h2><p class="w-msub">${err.message || "Check your connection and try again."}</p><div class="w-err-acts"><button type="button" class="v-btn v-btn-primary w-sm-btn" id="wRetryBtn">Retry</button><a href="index.html" class="v-btn v-btn-glass w-sm-btn">Home</a></div></div></div>`;
                 $("wRetryBtn")?.addEventListener("click", () => Vybe.navigate(location.href, false), { signal });
             }

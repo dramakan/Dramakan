@@ -1,4 +1,4 @@
-// feedback-popup.js
+// popup.js
 (function initFeedbackPopup() {
     function setupPopup() {
         // Check if we should show the popup

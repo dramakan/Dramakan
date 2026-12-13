@@ -3,74 +3,105 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <title>Report Issue — Dramakan</title>
+    <title>VYBE — Update &amp; Support</title>
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <meta name="apple-mobile-web-app-title" content="Dramakan">
-    <meta name="theme-color" content="#000000">
+    <meta name="apple-mobile-web-app-title" content="VYBE">
+    <meta name="theme-color" content="#090805">
     <link rel="manifest" href="/manifest.json">
-    <link rel="apple-touch-icon" href="https://dramakan.site/og-image.jpg">
+    <link rel="apple-touch-icon" href="/favicon.png">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
-    <script src="feedback-popup.js" defer></script>
+    <script src="popup.js" defer></script>
 
-    <style>
+    <style id="vybe-popup-styles">
         :root {
-            --rp-surface: #14141a;
-            --rp-glass: rgba(24, 24, 30, 0.72);
-            --rp-border: rgba(255, 255, 255, 0.14);
-            --rp-shine: inset 0 1px 0 rgba(255, 255, 255, 0.2);
-            --rp-text: #f5f5f7;
-            --rp-muted: #8e8e93;
-            --rp-ease: cubic-bezier(0.22, 1, 0.36, 1);
+            --vp-bg: #090805;
+            --vp-surface: rgba(18, 16, 11, 0.94);
+            --vp-glass: rgba(20, 17, 10, 0.78);
+            --vp-border: rgba(255, 224, 130, 0.14);
+            --vp-border-hi: rgba(255, 212, 59, 0.34);
+            --vp-shine: inset 0 1px 0 rgba(255, 244, 210, 0.14);
+            --vp-yellow: #ffd43b;
+            --vp-amber: #f59f00;
+            --vp-grad: linear-gradient(135deg, #ffd43b 0%, #f59f00 100%);
+            --vp-ink: #141005;
+            --vp-text: #faf6eb;
+            --vp-muted: #9e9684;
+            --vp-green: #34d399;
+            --vp-ease: cubic-bezier(0.22, 1, 0.36, 1);
+            --vp-spring: cubic-bezier(0.34, 1.4, 0.64, 1);
         }
 
-        /* Subtle Liquid Glass Floating Pill */
-        .report-fab {
+        html.vp-lock,
+        body.vp-lock {
+            overflow: hidden !important;
+            overscroll-behavior: none;
+        }
+
+        .vp-layer,
+        .vp-layer * {
+            box-sizing: border-box;
+        }
+
+        /* --- REFINED FLOATING REPORT ISSUE PILL --- */
+        .vp-report-fab {
             position: fixed;
             right: 22px;
             bottom: 22px;
-            z-index: 9990;
-            height: 40px;
-            padding: 0 16px;
+            z-index: 2147482900;
+            height: 42px;
+            padding: 0 16px 0 13px;
             border-radius: 999px;
-            background: var(--rp-glass);
+            background: var(--vp-glass);
             backdrop-filter: blur(22px) saturate(180%);
             -webkit-backdrop-filter: blur(22px) saturate(180%);
-            border: 1px solid var(--rp-border);
-            box-shadow: var(--rp-shine), 0 12px 30px rgba(0, 0, 0, 0.55);
-            color: var(--rp-text);
-            font-family: -apple-system, BlinkMacSystemFont, 'Plus Jakarta Sans', sans-serif;
+            border: 1px solid var(--vp-border-hi);
+            box-shadow: var(--vp-shine), 0 14px 32px rgba(0, 0, 0, 0.62);
+            color: var(--vp-text);
+            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
             font-size: 0.82rem;
-            font-weight: 600;
+            font-weight: 700;
             display: inline-flex;
             align-items: center;
             gap: 8px;
             cursor: pointer;
-            transition: transform 0.22s var(--rp-ease), background 0.2s ease, border-color 0.2s ease;
+            -webkit-tap-highlight-color: transparent;
+            transition: transform 0.24s var(--vp-spring), background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
         }
-        .report-fab:hover {
+        .vp-report-fab:hover {
             transform: translateY(-2px);
-            background: rgba(36, 36, 44, 0.86);
-            border-color: rgba(255, 255, 255, 0.26);
+            background: rgba(28, 24, 14, 0.92);
+            border-color: rgba(255, 212, 59, 0.56);
+            box-shadow: var(--vp-shine), 0 18px 36px rgba(0, 0, 0, 0.72);
         }
-        .report-fab i {
-            font-size: 0.86rem;
-            color: #fbbf24;
+        .vp-report-fab:active { transform: scale(0.96); }
+        .vp-fab-dot {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: rgba(255, 212, 59, 0.14);
+            color: var(--vp-yellow);
+            font-size: 0.78rem;
+            display: grid;
+            place-items: center;
+            flex-shrink: 0;
         }
 
-        /* Frosted Modal Backdrop */
-        .report-modal-overlay {
+        /* --- SHARED VIEWPORT MODAL OVERLAY --- */
+        .vp-overlay {
             position: fixed;
             inset: 0;
-            z-index: 10000;
+            z-index: 2147483100;
+            width: 100vw;
+            height: 100dvh;
             padding: 16px;
-            background: rgba(0, 0, 0, 0.76);
-            backdrop-filter: blur(18px);
-            -webkit-backdrop-filter: blur(18px);
+            background: rgba(6, 5, 3, 0.78);
+            backdrop-filter: blur(20px) saturate(140%);
+            -webkit-backdrop-filter: blur(20px) saturate(140%);
             display: flex;
             align-items: center;
             justify-content: center;
@@ -78,191 +109,811 @@
             visibility: hidden;
             pointer-events: none;
             transition: opacity 0.24s ease, visibility 0.24s ease;
+            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+            color: var(--vp-text);
         }
-        .report-modal-overlay.open {
+        .vp-overlay.open {
             opacity: 1;
             visibility: visible;
             pointer-events: auto;
         }
 
-        /* Compact Apple Sheet Card */
-        .report-modal-card {
+        /* --- LIQUID GLASS SHEET CARD --- */
+        .vp-card {
             position: relative;
-            width: min(370px, 100%);
-            padding: 26px 22px 22px;
-            border-radius: 24px;
-            background: var(--rp-surface);
-            border: 1px solid var(--rp-border);
-            box-shadow: var(--rp-shine), 0 28px 64px rgba(0, 0, 0, 0.85);
-            color: var(--rp-text);
-            font-family: -apple-system, BlinkMacSystemFont, 'Plus Jakarta Sans', sans-serif;
-            text-align: center;
-            transform: scale(0.95) translateY(8px);
-            transition: transform 0.28s var(--rp-ease);
+            width: min(420px, 100%);
+            max-height: min(90dvh, 660px);
+            border-radius: 28px;
+            background: var(--vp-surface);
+            border: 1px solid var(--vp-border-hi);
+            box-shadow: var(--vp-shine), 0 32px 72px rgba(0, 0, 0, 0.86);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            isolation: isolate;
+            transform: translateY(16px) scale(0.96);
+            transition: transform 0.3s var(--vp-ease);
         }
-        .report-modal-overlay.open .report-modal-card {
-            transform: scale(1) translateY(0);
+        .vp-card::before {
+            content: "";
+            position: absolute;
+            inset: 0 0 auto 0;
+            height: 150px;
+            background: radial-gradient(75% 100% at 50% 0%, rgba(255, 212, 59, 0.16), transparent 72%);
+            pointer-events: none;
+            z-index: -1;
+        }
+        .vp-overlay.open .vp-card {
+            transform: translateY(0) scale(1);
         }
 
-        .report-modal-close {
-            position: absolute;
-            top: 14px;
-            right: 14px;
+        .vp-grab {
+            display: none;
+            width: 38px;
+            height: 4px;
+            border-radius: 99px;
+            background: rgba(255, 224, 130, 0.32);
+            margin: 10px auto 0;
+            flex-shrink: 0;
+        }
+
+        .vp-body {
+            padding: 22px 22px 20px;
+            overflow-y: auto;
+            overscroll-behavior: contain;
+            -webkit-overflow-scrolling: touch;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .vp-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+        .vp-pill {
+            height: 26px;
+            padding: 0 11px;
+            border-radius: 999px;
+            background: rgba(255, 212, 59, 0.13);
+            border: 1px solid var(--vp-border-hi);
+            color: var(--vp-yellow);
+            font-size: 0.67rem;
+            font-weight: 800;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            white-space: nowrap;
+        }
+        .vp-pulse {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: var(--vp-yellow);
+            box-shadow: 0 0 8px var(--vp-yellow);
+        }
+        .vp-close {
             width: 32px;
             height: 32px;
             border-radius: 50%;
-            border: none;
-            background: rgba(255, 255, 255, 0.08);
-            color: var(--rp-muted);
-            font-size: 1.15rem;
-            line-height: 1;
+            border: 1px solid var(--vp-border);
+            background: rgba(255, 255, 255, 0.05);
+            color: var(--vp-muted);
+            font-size: 0.86rem;
             display: grid;
             place-items: center;
             cursor: pointer;
-            transition: background 0.18s ease, color 0.18s ease;
+            flex-shrink: 0;
+            transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease, transform 0.2s var(--vp-spring);
         }
-        .report-modal-close:hover {
-            background: rgba(255, 255, 255, 0.16);
-            color: #fff;
+        .vp-close:hover {
+            background: var(--vp-grad);
+            border-color: transparent;
+            color: var(--vp-ink);
+            transform: scale(1.06);
         }
 
-        .report-icon-badge {
+        .vp-hero {
+            display: flex;
+            align-items: flex-start;
+            gap: 13px;
+        }
+        .vp-emblem {
             width: 48px;
             height: 48px;
-            margin: 0 auto 14px;
-            border-radius: 14px;
-            background: rgba(255, 255, 255, 0.06);
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            color: #f5f5f7;
+            border-radius: 16px;
+            background: linear-gradient(145deg, rgba(255, 212, 59, 0.2), rgba(245, 159, 0, 0.06));
+            border: 1px solid var(--vp-border-hi);
+            color: var(--vp-yellow);
             font-size: 1.15rem;
             display: grid;
             place-items: center;
+            flex-shrink: 0;
+            box-shadow: inset 0 1px 0 rgba(255, 245, 200, 0.22);
+        }
+        .vp-heading-wrap { min-width: 0; flex: 1; }
+        .vp-title {
+            margin: 0;
+            font-family: 'Bricolage Grotesque', 'Plus Jakarta Sans', sans-serif;
+            font-size: clamp(1.22rem, 3.6vw, 1.42rem);
+            font-weight: 800;
+            letter-spacing: -0.03em;
+            line-height: 1.12;
+            color: var(--vp-text);
+        }
+        .vp-title span {
+            background: var(--vp-grad);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+        .vp-desc {
+            margin: 6px 0 0;
+            font-size: 0.82rem;
+            line-height: 1.48;
+            color: var(--vp-muted);
         }
 
-        .report-modal-card h3 {
-            margin: 0 0 6px;
-            font-size: 1.15rem;
+        /* Domain Highlight Bar */
+        .vp-domain-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 10px 10px 10px 13px;
+            border-radius: 16px;
+            background: rgba(255, 255, 255, 0.035);
+            border: 1px solid var(--vp-border);
+        }
+        .vp-domain-left {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            min-width: 0;
+        }
+        .vp-domain-left i {
+            color: var(--vp-yellow);
+            font-size: 0.86rem;
+            flex-shrink: 0;
+        }
+        .vp-domain-url {
+            font-family: 'Bricolage Grotesque', 'Plus Jakarta Sans', sans-serif;
+            font-size: 0.94rem;
+            font-weight: 800;
+            letter-spacing: -0.01em;
+            color: var(--vp-text);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .vp-copy-btn {
+            height: 30px;
+            padding: 0 11px;
+            border-radius: 10px;
+            border: 1px solid var(--vp-border);
+            background: rgba(255, 212, 59, 0.09);
+            color: var(--vp-yellow);
+            font-family: inherit;
+            font-size: 0.72rem;
             font-weight: 700;
-            letter-spacing: -0.02em;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            cursor: pointer;
+            flex-shrink: 0;
+            transition: background 0.16s ease, color 0.16s ease, border-color 0.16s ease;
         }
-        .report-modal-card p {
-            margin: 0 0 20px;
-            font-size: 0.84rem;
-            color: var(--rp-muted);
-            line-height: 1.5;
+        .vp-copy-btn:hover {
+            background: var(--vp-grad);
+            border-color: transparent;
+            color: var(--vp-ink);
         }
 
-        /* Clean Native Action Rows */
-        .report-actions {
+        /* Compact Guarantees Strip */
+        .vp-chips {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 8px;
+        }
+        .vp-chip {
+            padding: 9px 10px;
+            border-radius: 14px;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 224, 130, 0.1);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            min-width: 0;
+        }
+        .vp-chip i {
+            width: 24px;
+            height: 24px;
+            border-radius: 8px;
+            background: rgba(52, 211, 153, 0.14);
+            color: var(--vp-green);
+            font-size: 0.7rem;
+            display: grid;
+            place-items: center;
+            flex-shrink: 0;
+        }
+        .vp-chip.amber i {
+            background: rgba(255, 212, 59, 0.14);
+            color: var(--vp-yellow);
+        }
+        .vp-chip-txt { min-width: 0; }
+        .vp-chip-txt strong {
+            display: block;
+            font-size: 0.74rem;
+            font-weight: 700;
+            color: var(--vp-text);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .vp-chip-txt span {
+            display: block;
+            font-size: 0.67rem;
+            color: var(--vp-muted);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        /* Live Clean-Cache Progress Note */
+        .vp-status {
+            display: none;
+            align-items: center;
+            gap: 9px;
+            padding: 10px 12px;
+            border-radius: 13px;
+            background: rgba(255, 212, 59, 0.1);
+            border: 1px solid var(--vp-border-hi);
+            font-size: 0.76rem;
+            font-weight: 600;
+            color: var(--vp-yellow);
+        }
+        .vp-status.show { display: flex; }
+        .vp-status.done {
+            background: rgba(52, 211, 153, 0.12);
+            border-color: rgba(52, 211, 153, 0.36);
+            color: #6ee7b7;
+        }
+
+        /* Buttons */
+        .vp-actions {
             display: flex;
             flex-direction: column;
-            gap: 10px;
+            gap: 9px;
         }
-        .report-action-btn {
+        .vp-btn-primary {
+            width: 100%;
+            height: 45px;
+            padding: 0 18px;
+            border: none;
+            border-radius: 999px;
+            background: var(--vp-grad);
+            color: var(--vp-ink);
+            font-family: inherit;
+            font-size: 0.87rem;
+            font-weight: 800;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            cursor: pointer;
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 10px 26px -8px rgba(245, 159, 0, 0.6);
+            transition: transform 0.2s var(--vp-spring), filter 0.18s ease, opacity 0.18s ease;
+        }
+        .vp-btn-primary:hover { transform: translateY(-1px); filter: brightness(1.04); }
+        .vp-btn-primary:active { transform: scale(0.98); }
+        .vp-btn-primary:disabled { opacity: 0.72; pointer-events: none; }
+
+        .vp-btn-row {
+            display: grid;
+            grid-template-columns: 1fr auto;
+            gap: 8px;
+        }
+        .vp-btn-sec {
+            height: 41px;
+            padding: 0 14px;
+            border-radius: 999px;
+            border: 1px solid var(--vp-border);
+            background: rgba(255, 255, 255, 0.045);
+            color: var(--vp-text);
+            text-decoration: none;
+            font-family: inherit;
+            font-size: 0.8rem;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            cursor: pointer;
+            transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+        }
+        .vp-btn-sec:hover {
+            background: rgba(255, 212, 59, 0.1);
+            border-color: var(--vp-border-hi);
+            color: var(--vp-yellow);
+        }
+        .vp-btn-later {
+            height: 41px;
+            padding: 0 15px;
+            border-radius: 999px;
+            border: 1px solid transparent;
+            background: transparent;
+            color: var(--vp-muted);
+            font-family: inherit;
+            font-size: 0.79rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: color 0.18s ease, background 0.18s ease;
+        }
+        .vp-btn-later:hover {
+            color: var(--vp-text);
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        /* --- REPORT MODAL ACTION ROWS --- */
+        .vp-channels {
+            display: flex;
+            flex-direction: column;
+            gap: 9px;
+        }
+        .vp-ch {
             display: flex;
             align-items: center;
             gap: 12px;
-            padding: 11px 14px;
-            border-radius: 14px;
-            background: rgba(255, 255, 255, 0.05);
-            border: 1px solid rgba(255, 255, 255, 0.09);
-            color: var(--rp-text);
+            padding: 11px 13px;
+            border-radius: 16px;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid var(--vp-border);
+            color: var(--vp-text);
             text-decoration: none;
-            font-size: 0.88rem;
-            font-weight: 600;
-            transition: background 0.18s ease, border-color 0.18s ease, transform 0.18s ease;
+            transition: transform 0.2s var(--vp-ease), background 0.18s ease, border-color 0.18s ease;
         }
-        .report-action-btn:hover {
-            background: rgba(255, 255, 255, 0.11);
-            border-color: rgba(255, 255, 255, 0.2);
+        .vp-ch:hover {
             transform: translateY(-1px);
+            background: rgba(255, 212, 59, 0.08);
+            border-color: var(--vp-border-hi);
         }
-        .report-action-btn .ch-ico {
-            width: 34px;
-            height: 34px;
-            border-radius: 10px;
+        .vp-ch-ico {
+            width: 36px;
+            height: 36px;
+            border-radius: 11px;
             display: grid;
             place-items: center;
             font-size: 0.96rem;
             flex-shrink: 0;
         }
-        .report-action-btn.telegram .ch-ico {
-            background: rgba(42, 171, 238, 0.16);
-            color: #38bdf8;
+        .vp-ch.telegram .vp-ch-ico { background: rgba(56, 189, 248, 0.16); color: #38bdf8; }
+        .vp-ch.instagram .vp-ch-ico { background: rgba(244, 114, 182, 0.16); color: #f472b6; }
+        .vp-ch.feedback .vp-ch-ico { background: rgba(255, 212, 59, 0.16); color: var(--vp-yellow); }
+        .vp-ch-meta { flex: 1; min-width: 0; text-align: left; }
+        .vp-ch-meta strong { display: block; font-size: 0.84rem; font-weight: 700; color: var(--vp-text); }
+        .vp-ch-meta span { display: block; font-size: 0.71rem; color: var(--vp-muted); margin-top: 1px; }
+        .vp-ch-arr { font-size: 0.72rem; color: var(--vp-muted); flex-shrink: 0; }
+
+        .vp-foot-link {
+            width: 100%;
+            padding: 10px 12px;
+            border-radius: 14px;
+            border: 1px dashed var(--vp-border-hi);
+            background: rgba(255, 212, 59, 0.05);
+            color: var(--vp-yellow);
+            font-family: inherit;
+            font-size: 0.76rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            cursor: pointer;
+            transition: background 0.18s ease, border-color 0.18s ease;
         }
-        .report-action-btn.instagram .ch-ico {
-            background: rgba(236, 72, 153, 0.16);
-            color: #f472b6;
-        }
-        .report-action-btn .ch-arrow {
-            margin-left: auto;
-            font-size: 0.72rem;
-            color: var(--rp-muted);
+        .vp-foot-link:hover {
+            background: rgba(255, 212, 59, 0.12);
+            border-color: var(--vp-yellow);
         }
 
-        /* Clear the floating mobile bottom bar */
+        /* --- RESPONSIVE: MOBILE BOTTOM SHEETS & SMALL SCREENS --- */
         @media (max-width: 960px) {
-            .report-fab {
+            .vp-report-fab {
                 right: 14px;
-                bottom: 84px;
-                height: 38px;
-                padding: 0 13px;
+                bottom: calc(82px + env(safe-area-inset-bottom, 0px));
+                height: 39px;
+                padding: 0 13px 0 10px;
                 font-size: 0.78rem;
             }
+            .vp-fab-dot { width: 22px; height: 22px; font-size: 0.72rem; }
+        }
+
+        @media (max-width: 640px) {
+            .vp-overlay {
+                align-items: flex-end;
+                padding: 0;
+            }
+            .vp-card {
+                width: 100%;
+                max-height: 88dvh;
+                border-radius: 28px 28px 0 0;
+                border-inline: none;
+                border-bottom: none;
+                transform: translateY(100%);
+            }
+            .vp-overlay.open .vp-card {
+                transform: translateY(0);
+            }
+            .vp-grab { display: block; }
+            .vp-body {
+                padding: 14px 18px calc(22px + env(safe-area-inset-bottom, 0px));
+                gap: 12px;
+            }
+            .vp-emblem { width: 44px; height: 44px; border-radius: 14px; font-size: 1.05rem; }
+            .vp-btn-primary { height: 44px; font-size: 0.85rem; }
+        }
+
+        @media (max-width: 360px) {
+            .vp-chips { grid-template-columns: 1fr; }
+            .vp-btn-row { grid-template-columns: 1fr; }
+            .vp-body { padding: 12px 14px calc(18px + env(safe-area-inset-bottom, 0px)); }
+        }
+
+        /* Ultra-short landscape viewports: keep everything visible in one go */
+        @media (max-height: 620px) {
+            .vp-overlay { align-items: center; padding: 10px; }
+            .vp-card { max-height: 94dvh; border-radius: 22px; }
+            .vp-grab { display: none; }
+            .vp-body { padding: 14px 16px; gap: 10px; }
+            .vp-emblem { width: 40px; height: 40px; }
+            .vp-btn-primary { height: 40px; }
+            .vp-btn-sec, .vp-btn-later { height: 36px; }
         }
     </style>
 </head>
-<body style="background:#000;margin:0;">
+<body style="background:#090805;margin:0;">
 
-    <button type="button" id="reportErrorBtn" class="report-fab" title="Report a playback issue" aria-label="Report Issue">
-        <i class="fas fa-circle-exclamation"></i>
-        <span class="report-text">Report Issue</span>
-    </button>
+    <div class="vp-layer" id="vybePopupRoot">
+        <!-- REDESIGNED FLOATING REPORT ISSUE BUTTON -->
+        <button type="button" id="reportErrorBtn" class="vp-report-fab" title="Report a playback issue" aria-label="Report Issue">
+            <span class="vp-fab-dot" aria-hidden="true"><i class="fas fa-circle-exclamation"></i></span>
+            <span class="report-text">Report Issue</span>
+        </button>
 
-    <div id="reportModal" class="report-modal-overlay" role="dialog" aria-modal="true" aria-labelledby="reportModalTitle">
-        <div class="report-modal-card">
-            <button type="button" class="report-modal-close" id="closeReportModal" aria-label="Close">&times;</button>
+        <!-- 1. SHIFTING TO ITSVYBE.SITE + CACHE-CLEAN UPDATE POPUP -->
+        <div id="vybeShiftModal" class="vp-overlay" role="dialog" aria-modal="true" aria-labelledby="vpShiftTitle">
+            <div class="vp-card">
+                <span class="vp-grab" aria-hidden="true"></span>
+                <div class="vp-body">
+                    <div class="vp-top">
+                        <span class="vp-pill"><span class="vp-pulse"></span> Important Update</span>
+                        <button type="button" class="vp-close" data-vp-close="vybeShiftModal" aria-label="Close"><i class="fas fa-xmark"></i></button>
+                    </div>
 
-            <div class="report-icon-badge" aria-hidden="true">
-                <i class="fas fa-video-slash"></i>
+                    <div class="vp-hero">
+                        <div class="vp-emblem" aria-hidden="true"><i class="fas fa-rocket"></i></div>
+                        <div class="vp-heading-wrap">
+                            <h2 class="vp-title" id="vpShiftTitle">We're shifting to <span>itsvybe.site</span></h2>
+                            <p class="vp-desc">Update the app or site you're using for faster playback, cleaner UI, and uninterrupted streaming.</p>
+                        </div>
+                    </div>
+
+                    <div class="vp-domain-bar">
+                        <div class="vp-domain-left">
+                            <i class="fas fa-globe" aria-hidden="true"></i>
+                            <span class="vp-domain-url">https://itsvybe.site</span>
+                        </div>
+                        <button type="button" class="vp-copy-btn" id="vpCopyDomainBtn">
+                            <i class="far fa-copy"></i> <span>Copy</span>
+                        </button>
+                    </div>
+
+                    <div class="vp-chips">
+                        <div class="vp-chip">
+                            <i class="fas fa-shield-check" aria-hidden="true"></i>
+                            <div class="vp-chip-txt">
+                                <strong>Your Data Stays Safe</strong>
+                                <span>Login, lists &amp; history kept</span>
+                            </div>
+                        </div>
+                        <div class="vp-chip amber">
+                            <i class="fas fa-broom" aria-hidden="true"></i>
+                            <div class="vp-chip-txt">
+                                <strong>Fresh Clean Cache</strong>
+                                <span>Clears old app &amp; web files</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="vp-status" id="vpUpdateStatus" role="status" aria-live="polite">
+                        <i class="fas fa-circle-notch fa-spin" id="vpStatusIcon"></i>
+                        <span id="vpStatusText">Cleaning old cache while keeping your data...</span>
+                    </div>
+
+                    <div class="vp-actions">
+                        <button type="button" class="vp-btn-primary" id="vpUpdateNowBtn">
+                            <i class="fas fa-arrows-rotate"></i>
+                            <span>Update &amp; Clean Cache</span>
+                        </button>
+                        <div class="vp-btn-row">
+                            <a href="https://itsvybe.site" target="_blank" rel="noopener noreferrer" class="vp-btn-sec">
+                                <i class="fas fa-arrow-up-right-from-square"></i> Open itsvybe.site
+                            </a>
+                            <button type="button" class="vp-btn-later" id="vpLaterBtn">Later</button>
+                        </div>
+                    </div>
+                </div>
             </div>
+        </div>
 
-            <h3 id="reportModalTitle">Playback Issue?</h3>
-            <p>Message us directly with the title and episode number—we'll fix it quickly.</p>
+        <!-- 2. REDESIGNED REPORT ISSUE MODAL -->
+        <div id="reportModal" class="vp-overlay" role="dialog" aria-modal="true" aria-labelledby="reportModalTitle">
+            <div class="vp-card">
+                <span class="vp-grab" aria-hidden="true"></span>
+                <div class="vp-body">
+                    <div class="vp-top">
+                        <span class="vp-pill"><span class="vp-pulse"></span> VYBE Support</span>
+                        <button type="button" class="vp-close" data-vp-close="reportModal" aria-label="Close"><i class="fas fa-xmark"></i></button>
+                    </div>
 
-            <div class="report-actions">
-                <a href="https://t.me/iamashish6700" target="_blank" rel="noopener noreferrer" class="report-action-btn telegram">
-                    <span class="ch-ico"><i class="fab fa-telegram-plane"></i></span>
-                    <span>Message on Telegram</span>
-                    <i class="fas fa-chevron-right ch-arrow"></i>
-                </a>
-                <a href="https://instagram.com/YOUR_INSTAGRAM_HERE" target="_blank" rel="noopener noreferrer" class="report-action-btn instagram">
-                    <span class="ch-ico"><i class="fab fa-instagram"></i></span>
-                    <span>Message on Instagram</span>
-                    <i class="fas fa-chevron-right ch-arrow"></i>
-                </a>
+                    <div class="vp-hero">
+                        <div class="vp-emblem" aria-hidden="true"><i class="fas fa-video-slash"></i></div>
+                        <div class="vp-heading-wrap">
+                            <h2 class="vp-title" id="reportModalTitle">Playback <span>Issue?</span></h2>
+                            <p class="vp-desc">Send us the title and episode number—we'll get it fixed quickly.</p>
+                        </div>
+                    </div>
+
+                    <div class="vp-channels">
+                        <a href="https://t.me/iamashish6700" target="_blank" rel="noopener noreferrer" class="vp-ch telegram">
+                            <span class="vp-ch-ico"><i class="fab fa-telegram-plane"></i></span>
+                            <div class="vp-ch-meta">
+                                <strong>Message on Telegram</strong>
+                                <span>Fastest support &amp; broken link fixes</span>
+                            </div>
+                            <i class="fas fa-chevron-right vp-ch-arr"></i>
+                        </a>
+                        <a href="https://instagram.com/YOUR_INSTAGRAM_HERE" target="_blank" rel="noopener noreferrer" class="vp-ch instagram">
+                            <span class="vp-ch-ico"><i class="fab fa-instagram"></i></span>
+                            <div class="vp-ch-meta">
+                                <strong>Message on Instagram</strong>
+                                <span>DM us directly for help or updates</span>
+                            </div>
+                            <i class="fas fa-chevron-right vp-ch-arr"></i>
+                        </a>
+                        <a href="feedback.html" class="vp-ch feedback">
+                            <span class="vp-ch-ico"><i class="fas fa-sparkles"></i></span>
+                            <div class="vp-ch-meta">
+                                <strong>Share Feedback</strong>
+                                <span>Suggest features or report UI bugs</span>
+                            </div>
+                            <i class="fas fa-chevron-right vp-ch-arr"></i>
+                        </a>
+                    </div>
+
+                    <button type="button" class="vp-foot-link" id="vpOpenUpdateFromReport">
+                        <i class="fas fa-arrows-rotate"></i>
+                        <span>Stuck on old version? Update &amp; clean cache</span>
+                    </button>
+                </div>
             </div>
         </div>
     </div>
 
     <script>
-        (function () {
+        (function initVybePopups() {
             "use strict";
-            const openBtn = document.getElementById("reportErrorBtn");
-            const modal = document.getElementById("reportModal");
-            const closeBtn = document.getElementById("closeReportModal");
-            if (!openBtn || !modal) return;
 
-            const setOpen = (show) => modal.classList.toggle("open", show);
+            if (window.__VYBE_POPUP_ACTIVE__) return;
+            window.__VYBE_POPUP_ACTIVE__ = true;
 
-            openBtn.addEventListener("click", () => setOpen(true));
-            closeBtn?.addEventListener("click", () => setOpen(false));
-            modal.addEventListener("click", (e) => {
-                if (e.target === modal) setOpen(false);
+            const NEW_DOMAIN = "https://itsvybe.site";
+            const DISMISS_KEY = "vybe_shift_notice_dismissed_v1";
+            const CLEANED_KEY = "vybe_shift_cache_cleaned_v1";
+            const DISMISS_HOURS = 12;
+
+            // Keys containing user personal data, profiles, watch progress, lists, VIP & auth (ALWAYS KEPT)
+            const KEEP_EXACT = new Set([
+                "dramakan_user_plan",
+                "dramakan_active_profile_id",
+                "dramakan_history",
+                "dramakan_mylist",
+                "dramakan_mylist_cache",
+                "dramakan_favorites_cache",
+                "dramakan_requests_cache",
+                "vybe_profile_session_v2",
+                DISMISS_KEY,
+                CLEANED_KEY
+            ]);
+
+            const isProtectedUserKey = (key) => {
+                if (!key) return true;
+                if (KEEP_EXACT.has(key)) return true;
+                if (key.startsWith("firebase:")) return true;
+                return /(auth|token|user|profile|history|mylist|favorite|plan|vip|notif|pref|setting|continue|watch)/i.test(key);
+            };
+
+            // Strip cache-bust query param from URL cleanly after reload
+            try {
+                const u = new URL(window.location.href);
+                if (u.searchParams.has("_vybe_upd")) {
+                    u.searchParams.delete("_vybe_upd");
+                    window.history.replaceState({}, "", u.toString());
+                }
+            } catch {}
+
+            const root = document.getElementById("vybePopupRoot");
+            const shiftModal = document.getElementById("vybeShiftModal");
+            const reportModal = document.getElementById("reportModal");
+            const openReportBtn = document.getElementById("reportErrorBtn");
+            const updateBtn = document.getElementById("vpUpdateNowBtn");
+            const laterBtn = document.getElementById("vpLaterBtn");
+            const copyBtn = document.getElementById("vpCopyDomainBtn");
+            const statusBox = document.getElementById("vpUpdateStatus");
+            const statusIcon = document.getElementById("vpStatusIcon");
+            const statusText = document.getElementById("vpStatusText");
+            const openUpdateFromReport = document.getElementById("vpOpenUpdateFromReport");
+
+            if (!root || !shiftModal || !reportModal) return;
+
+            // Ensure modals live directly on document.body for guaranteed viewport layering
+            if (root.parentElement !== document.body) {
+                document.body.appendChild(root);
+            }
+
+            const syncScrollLock = () => {
+                const open = shiftModal.classList.contains("open") || reportModal.classList.contains("open");
+                document.documentElement.classList.toggle("vp-lock", open);
+                document.body.classList.toggle("vp-lock", open);
+            };
+
+            const openModal = (el) => {
+                if (!el) return;
+                [shiftModal, reportModal].forEach((m) => { if (m !== el) m.classList.remove("open"); });
+                el.classList.add("open");
+                syncScrollLock();
+            };
+
+            const closeModal = (el) => {
+                if (!el) return;
+                el.classList.remove("open");
+                syncScrollLock();
+            };
+
+            const markDismissed = () => {
+                try { localStorage.setItem(DISMISS_KEY, String(Date.now())); } catch {}
+            };
+
+            // Smart Cache Cleaner: wipes SW, CacheStorage & stale caches while preserving all personal data & Firebase IndexedDB
+            async function cleanCachePreserveData() {
+                updateBtn.disabled = true;
+                updateBtn.innerHTML = '<i class="fas fa-circle-notch fa-spin"></i><span>Updating...</span>';
+                statusBox.className = "vp-status show";
+                statusIcon.className = "fas fa-circle-notch fa-spin";
+                statusText.textContent = "Protecting your login, profiles & watch history...";
+
+                await new Promise((r) => setTimeout(r, 260));
+
+                try {
+                    statusText.textContent = "Clearing old app & browser caches...";
+
+                    // 1. Unregister all Service Workers
+                    if ("serviceWorker" in navigator) {
+                        const regs = await navigator.serviceWorker.getRegistrations();
+                        await Promise.all(regs.map((reg) => reg.unregister().catch(() => {})));
+                    }
+
+                    // 2. Delete all Cache Storage buckets (CSS, JS, HTML, stale images)
+                    if ("caches" in window) {
+                        const keys = await caches.keys();
+                        await Promise.all(keys.map((k) => caches.delete(k).catch(() => {})));
+                    }
+
+                    // 3. Remove only non-user cache keys from localStorage & sessionStorage (IndexedDB untouched)
+                    [window.localStorage, window.sessionStorage].forEach((storage) => {
+                        try {
+                            const toRemove = [];
+                            for (let i = 0; i < storage.length; i++) {
+                                const k = storage.key(i);
+                                if (k && !isProtectedUserKey(k)) toRemove.push(k);
+                            }
+                            toRemove.forEach((k) => storage.removeItem(k));
+                        } catch {}
+                    });
+
+                    try {
+                        localStorage.setItem(CLEANED_KEY, String(Date.now()));
+                        localStorage.setItem(DISMISS_KEY, String(Date.now()));
+                    } catch {}
+
+                    statusBox.className = "vp-status show done";
+                    statusIcon.className = "fas fa-circle-check";
+                    statusText.textContent = "Cache cleaned! Your data is intact. Refreshing...";
+                    updateBtn.innerHTML = '<i class="fas fa-check"></i><span>Updated! Reloading...</span>';
+
+                    await new Promise((r) => setTimeout(r, 700));
+
+                    const nextUrl = new URL(window.location.href);
+                    nextUrl.searchParams.set("_vybe_upd", String(Date.now()));
+                    window.location.replace(nextUrl.toString());
+                } catch {
+                    statusBox.className = "vp-status show done";
+                    statusIcon.className = "fas fa-circle-check";
+                    statusText.textContent = "Reloading fresh version...";
+                    window.location.reload();
+                }
+            }
+
+            // Events
+            openReportBtn?.addEventListener("click", () => openModal(reportModal));
+            updateBtn?.addEventListener("click", cleanCachePreserveData);
+
+            laterBtn?.addEventListener("click", () => {
+                markDismissed();
+                closeModal(shiftModal);
             });
+
+            openUpdateFromReport?.addEventListener("click", () => openModal(shiftModal));
+
+            copyBtn?.addEventListener("click", async () => {
+                try {
+                    await navigator.clipboard.writeText(NEW_DOMAIN);
+                    copyBtn.innerHTML = '<i class="fas fa-check"></i> <span>Copied</span>';
+                    setTimeout(() => {
+                        copyBtn.innerHTML = '<i class="far fa-copy"></i> <span>Copy</span>';
+                    }, 1800);
+                } catch {
+                    window.open(NEW_DOMAIN, "_blank", "noopener,noreferrer");
+                }
+            });
+
+            root.addEventListener("click", (e) => {
+                const closeTrigger = e.target.closest("[data-vp-close]");
+                if (closeTrigger) {
+                    const target = document.getElementById(closeTrigger.dataset.vpClose);
+                    if (target === shiftModal) markDismissed();
+                    closeModal(target);
+                    return;
+                }
+                if (e.target === shiftModal) {
+                    markDismissed();
+                    closeModal(shiftModal);
+                } else if (e.target === reportModal) {
+                    closeModal(reportModal);
+                }
+            });
+
             document.addEventListener("keydown", (e) => {
-                if (e.key === "Escape" && modal.classList.contains("open")) setOpen(false);
+                if (e.key !== "Escape") return;
+                if (shiftModal.classList.contains("open")) {
+                    markDismissed();
+                    closeModal(shiftModal);
+                }
+                if (reportModal.classList.contains("open")) {
+                    closeModal(reportModal);
+                }
             });
+
+            // Auto-show migration notice unless recently dismissed or already cleaned
+            const lastDismiss = Number(localStorage.getItem(DISMISS_KEY) || 0);
+            const lastClean = Number(localStorage.getItem(CLEANED_KEY) || 0);
+            const hoursSinceDismiss = (Date.now() - lastDismiss) / 3600000;
+            const recentlyCleaned = lastClean && (Date.now() - lastClean) < (24 * 3600000);
+
+            if (!recentlyCleaned && (!lastDismiss || hoursSinceDismiss >= DISMISS_HOURS)) {
+                setTimeout(() => openModal(shiftModal), 900);
+            }
+
+            // Expose manual trigger if needed from anywhere in VYBE
+            window.VybePopups = {
+                openUpdate: () => openModal(shiftModal),
+                openReport: () => openModal(reportModal),
+                cleanCache: cleanCachePreserveData
+            };
         })();
     </script>
 </body>
