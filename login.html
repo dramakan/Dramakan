@@ -48,7 +48,7 @@
         .a-stage {
             width: 100%;
             display: grid;
-            grid-template-columns: minmax(0, 1.14fr) minmax(380px, 452px);
+            grid-template-columns: minmax(0, 1.14fr) minmax(380px, 460px);
             gap: clamp(18px, 2.2vw, 26px);
             align-items: stretch;
         }
@@ -56,7 +56,7 @@
         /* LEFT: LIVE CINEMA SHOWCASE CARD */
         .a-showcase {
             position: relative;
-            min-height: clamp(500px, 66dvh, 620px);
+            min-height: clamp(520px, 66dvh, 640px);
             border-radius: 30px;
             padding: clamp(24px, 2.6vw, 32px);
             overflow: hidden;
@@ -344,6 +344,8 @@
             transition: border-color 0.18s ease, background 0.18s ease, box-shadow 0.18s ease;
         }
         .a-inp.has-eye { padding-right: 42px; }
+        .a-inp.is-invalid { border-color: rgba(248, 113, 113, 0.65); }
+        .a-inp.is-valid { border-color: rgba(52, 211, 153, 0.55); }
         .a-inp::placeholder { color: rgba(140, 137, 134, 0.65); }
         .a-inp:focus {
             border-color: var(--border-hi);
@@ -365,6 +367,42 @@
             transition: color 0.16s ease, background 0.16s ease;
         }
         .a-eye:hover { color: var(--text); background: rgba(255, 255, 255, 0.06); }
+
+        /* Live Gmail / Email Status Row */
+        .a-email-check {
+            display: none;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            margin-top: 2px;
+            font-size: 0.71rem;
+            font-weight: 600;
+            line-height: 1.35;
+        }
+        .a-email-check.show { display: flex; }
+        .a-email-check-txt {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            min-width: 0;
+        }
+        .a-email-check.checking { color: var(--muted); }
+        .a-email-check.valid { color: #6ee7b7; }
+        .a-email-check.warn { color: var(--yellow); }
+        .a-email-check.error { color: #fca5a5; }
+        .a-inline-act {
+            flex-shrink: 0;
+            padding: 3px 9px;
+            border-radius: 999px;
+            background: rgba(255, 212, 59, 0.14);
+            border: 1px solid var(--border-hi);
+            color: var(--yellow);
+            font-size: 0.68rem;
+            font-weight: 800;
+            white-space: nowrap;
+            transition: background 0.16s ease, color 0.16s ease;
+        }
+        .a-inline-act:hover { background: var(--vybe-grad); color: var(--ink); border-color: transparent; }
 
         /* Password Strength Meter + Hint */
         .a-meter-row { display: flex; flex-direction: column; gap: 4px; margin-top: 2px; }
@@ -422,20 +460,109 @@
         .a-google:active { transform: scale(0.98); }
         .a-google svg { width: 18px; height: 18px; flex-shrink: 0; }
 
+        /* Detailed Diagnostic Message Banner */
         .a-msg {
             display: none;
-            padding: 10px 13px;
-            border-radius: 13px;
+            padding: 11px 13px;
+            border-radius: 15px;
             font-size: 0.79rem;
-            font-weight: 600;
             line-height: 1.45;
-            text-align: center;
+            text-align: left;
             border: 1px solid transparent;
+            gap: 10px;
+            align-items: flex-start;
         }
-        .a-msg.show { display: block; }
-        .a-msg.error { color: #fca5a5; background: rgba(239, 68, 68, 0.12); border-color: rgba(239, 68, 68, 0.34); }
-        .a-msg.success { color: #6ee7b7; background: rgba(52, 211, 153, 0.12); border-color: rgba(52, 211, 153, 0.34); }
-        .a-msg.info { color: var(--yellow); background: rgba(255, 212, 59, 0.1); border-color: var(--border-hi); }
+        .a-msg.show { display: flex; }
+        .a-msg.error { color: #fecaca; background: rgba(239, 68, 68, 0.12); border-color: rgba(239, 68, 68, 0.36); }
+        .a-msg.success { color: #a7f3d0; background: rgba(52, 211, 153, 0.12); border-color: rgba(52, 211, 153, 0.36); }
+        .a-msg.info { color: #fef08a; background: rgba(255, 212, 59, 0.1); border-color: var(--border-hi); }
+
+        .a-msg-ico {
+            width: 24px;
+            height: 24px;
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.08);
+            display: grid;
+            place-items: center;
+            font-size: 0.78rem;
+            flex-shrink: 0;
+            margin-top: 1px;
+        }
+        .a-msg-body {
+            flex: 1;
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+        }
+        .a-msg-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        .a-msg-title {
+            font-size: 0.81rem;
+            font-weight: 800;
+            letter-spacing: -0.01em;
+        }
+        .a-msg-code {
+            font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+            font-size: 0.65rem;
+            font-weight: 700;
+            padding: 2px 7px;
+            border-radius: 999px;
+            background: rgba(0, 0, 0, 0.34);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            opacity: 0.9;
+            white-space: nowrap;
+        }
+        .a-msg-detail {
+            font-size: 0.76rem;
+            font-weight: 500;
+            opacity: 0.92;
+            word-break: break-word;
+        }
+
+        /* Email Verification Step (New Accounts) */
+        .a-verify {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            gap: 12px;
+            padding: 8px 2px 4px;
+            animation: aPaneIn 0.24s var(--ease, ease);
+        }
+        .a-verify-orb {
+            width: 66px;
+            height: 66px;
+            border-radius: 20px;
+            background: rgba(255, 212, 59, 0.13);
+            border: 1.5px solid var(--border-hi);
+            color: var(--yellow);
+            font-size: 1.5rem;
+            display: grid;
+            place-items: center;
+            box-shadow: 0 12px 30px -10px rgba(255, 212, 59, 0.35);
+        }
+        .a-verify h2 { font-size: 1.38rem; font-weight: 800; letter-spacing: -0.025em; }
+        .a-verify p { font-size: 0.82rem; color: var(--muted); line-height: 1.5; max-width: 36ch; }
+        .a-verify strong { color: var(--text); word-break: break-all; }
+        .a-verify-acts { width: 100%; display: flex; flex-direction: column; gap: 9px; margin-top: 4px; }
+        .a-text-btn {
+            background: none;
+            border: none;
+            color: var(--muted);
+            font: inherit;
+            font-size: 0.76rem;
+            font-weight: 700;
+            padding: 6px;
+            cursor: pointer;
+            transition: color 0.18s ease;
+        }
+        .a-text-btn:hover { color: var(--yellow); }
 
         /* Already Signed-In State */
         .a-session {
@@ -561,7 +688,7 @@
                                     <label for="login-email">Email</label>
                                     <div class="a-inp-wrap">
                                         <i class="far fa-envelope a-inp-ico" aria-hidden="true"></i>
-                                        <input type="email" id="login-email" class="a-inp" placeholder="you@example.com" autocomplete="email" required>
+                                        <input type="email" id="login-email" class="a-inp" placeholder="you@gmail.com" autocomplete="email" required>
                                     </div>
                                 </div>
                                 <div class="a-field">
@@ -586,7 +713,7 @@
                                     </svg>
                                     <span>Continue with Google</span>
                                 </button>
-                                <div class="a-msg" id="login-msg" role="alert"></div>
+                                <div class="a-msg" id="login-msg" role="alert" aria-live="polite"></div>
                             </form>
                         </div>
 
@@ -601,11 +728,12 @@
                                     </div>
                                 </div>
                                 <div class="a-field">
-                                    <label for="reg-email">Email</label>
+                                    <label for="reg-email">Gmail / Email</label>
                                     <div class="a-inp-wrap">
                                         <i class="far fa-envelope a-inp-ico" aria-hidden="true"></i>
-                                        <input type="email" id="reg-email" class="a-inp" placeholder="you@example.com" autocomplete="email" required>
+                                        <input type="email" id="reg-email" class="a-inp" placeholder="you@gmail.com" autocomplete="email" required>
                                     </div>
+                                    <div class="a-email-check" id="regEmailStatus" aria-live="polite"></div>
                                 </div>
                                 <div class="a-field">
                                     <label for="reg-password">Password</label>
@@ -638,7 +766,7 @@
                                     </svg>
                                     <span>Continue with Google</span>
                                 </button>
-                                <div class="a-msg" id="reg-msg" role="alert"></div>
+                                <div class="a-msg" id="reg-msg" role="alert" aria-live="polite"></div>
                             </form>
                         </div>
 
@@ -649,12 +777,27 @@
                                     <label for="forgot-email">Registered Email</label>
                                     <div class="a-inp-wrap">
                                         <i class="far fa-envelope a-inp-ico" aria-hidden="true"></i>
-                                        <input type="email" id="forgot-email" class="a-inp" placeholder="you@example.com" autocomplete="email" required>
+                                        <input type="email" id="forgot-email" class="a-inp" placeholder="you@gmail.com" autocomplete="email" required>
                                     </div>
                                 </div>
                                 <button type="submit" class="v-btn v-btn-primary a-submit" id="forgot-submit-btn">Send Reset Link</button>
-                                <div class="a-msg" id="forgot-msg" role="status"></div>
+                                <div class="a-msg" id="forgot-msg" role="status" aria-live="polite"></div>
                             </form>
+                        </div>
+                    </div>
+
+                    <!-- NEW ACCOUNT REAL INBOX VERIFICATION VIEW -->
+                    <div id="verifyView" class="a-verify" hidden>
+                        <div class="a-verify-orb"><i class="fas fa-envelope-open-text"></i></div>
+                        <h2>Verify your inbox</h2>
+                        <p>
+                            We sent a verification link to <strong id="verifyEmailAddr">your email</strong> to confirm this Gmail/email address actually exists. Open your inbox (check Spam too) and click the link.
+                        </p>
+                        <div class="a-msg" id="verify-msg" role="alert" aria-live="polite" style="width:100%;"></div>
+                        <div class="a-verify-acts">
+                            <button type="button" id="btn-check-verified" class="v-btn v-btn-primary a-submit"><i class="fas fa-circle-check"></i> I've Verified — Continue</button>
+                            <button type="button" id="btn-resend-verify" class="a-google"><i class="fas fa-paper-plane"></i> Resend Verification Link</button>
+                            <button type="button" id="btn-cancel-verify" class="a-text-btn">Wrong or non-existent email? Change email</button>
                         </div>
                     </div>
 
@@ -663,6 +806,7 @@
                         <div class="a-sess-orb" id="sessionAvatar"><i class="fas fa-check"></i></div>
                         <h2>You're signed in</h2>
                         <p>Active account: <strong id="activeEmail">VYBE Member</strong></p>
+                        <div class="a-msg" id="session-msg" role="alert" aria-live="polite" style="width:100%;"></div>
                         <div class="a-sess-actions">
                             <a href="profile.html" class="v-btn v-btn-primary a-submit"><i class="fas fa-user"></i> Open Profile</a>
                             <button type="button" id="force-logout" class="a-google"><i class="fas fa-arrow-right-from-bracket"></i> Sign Out</button>
@@ -683,6 +827,33 @@
         const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
         const USERNAME_RE = /^[a-zA-Z0-9 _.-]{2,20}$/;
 
+        const DOMAIN_TYPOS = {
+            "gmial.com": "gmail.com",
+            "gamil.com": "gmail.com",
+            "gnail.com": "gmail.com",
+            "gmai.com": "gmail.com",
+            "gmal.com": "gmail.com",
+            "gmail.con": "gmail.com",
+            "gmail.co": "gmail.com",
+            "gmail.cm": "gmail.com",
+            "gmail.om": "gmail.com",
+            "gmaill.com": "gmail.com",
+            "gmail.cmo": "gmail.com",
+            "yaho.com": "yahoo.com",
+            "yahooo.com": "yahoo.com",
+            "outlok.com": "outlook.com",
+            "hotmial.com": "hotmail.com"
+        };
+
+        const DISPOSABLE_DOMAINS = new Set([
+            "mailinator.com", "tempmail.com", "temp-mail.org", "10minutemail.com",
+            "guerrillamail.com", "guerrillamail.info", "yopmail.com", "trashmail.com",
+            "sharklasers.com", "getnada.com", "dispostable.com", "fakeinbox.com",
+            "maildrop.cc", "throwawaymail.com", "mohmal.com", "minutemailbox.com"
+        ]);
+
+        const MX_CACHE = new Map();
+
         const makeMonogramSvg = (letter = "V") => {
             const ch = String(letter || "V").trim().charAt(0).toUpperCase() || "V";
             return `data:image/svg+xml,${encodeURIComponent(
@@ -693,6 +864,246 @@
         const safeJson = (raw, fallback) => {
             try { return raw ? JSON.parse(raw) : fallback; } catch { return fallback; }
         };
+
+        // Strict Gmail & Email Structural Validator
+        function validateEmailStructure(rawEmail) {
+            const email = String(rawEmail || "").trim().toLowerCase();
+            if (!email) {
+                return { ok: false, code: "validation/empty-email", title: "Email Required", detail: "Please enter your email address." };
+            }
+            if (!EMAIL_RE.test(email)) {
+                return { ok: false, code: "validation/invalid-email", title: "Invalid Email Format", detail: "Enter a valid email address like name@gmail.com." };
+            }
+
+            const [localFull, domain] = email.split("@");
+            if (DOMAIN_TYPOS[domain]) {
+                const suggested = `${localFull}@${DOMAIN_TYPOS[domain]}`;
+                return {
+                    ok: false,
+                    code: "validation/email-typo",
+                    title: "Possible Email Typo",
+                    detail: `Did you mean ${suggested}?`,
+                    suggested
+                };
+            }
+
+            if (DISPOSABLE_DOMAINS.has(domain)) {
+                return {
+                    ok: false,
+                    code: "validation/disposable-email",
+                    title: "Temporary Email Blocked",
+                    detail: "Disposable email addresses aren't allowed. Use a real Gmail or personal email."
+                };
+            }
+
+            // Google Gmail exact username policy
+            if (domain === "gmail.com" || domain === "googlemail.com") {
+                const baseLocal = localFull.split("+")[0];
+                if (baseLocal.length < 6 || baseLocal.length > 30) {
+                    return {
+                        ok: false,
+                        code: "validation/gmail-length",
+                        title: "Invalid Gmail Address",
+                        detail: "Real Gmail usernames must be between 6 and 30 characters long."
+                    };
+                }
+                if (!/^[a-z0-9.]+$/.test(baseLocal) || baseLocal.startsWith(".") || baseLocal.endsWith(".") || baseLocal.includes("..")) {
+                    return {
+                        ok: false,
+                        code: "validation/gmail-format",
+                        title: "Invalid Gmail Characters",
+                        detail: "Gmail addresses can only use letters (a-z), numbers (0-9), and single dots (.)."
+                    };
+                }
+            }
+
+            return { ok: true, email, domain, isGmail: domain === "gmail.com" || domain === "googlemail.com" };
+        }
+
+        // Live Mail Server (MX) Verification via Public Google DNS-over-HTTPS
+        async function verifyDomainHasMailServer(domain, signal) {
+            if (domain === "gmail.com" || domain === "googlemail.com") return { exists: true, known: true };
+            if (MX_CACHE.has(domain)) return MX_CACHE.get(domain);
+
+            try {
+                const ctrl = new AbortController();
+                const onAbort = () => ctrl.abort();
+                signal?.addEventListener("abort", onAbort, { once: true });
+                const timer = setTimeout(() => ctrl.abort(), 3500);
+
+                const res = await fetch(`https://dns.google/resolve?name=${encodeURIComponent(domain)}&type=MX`, {
+                    signal: ctrl.signal
+                });
+                clearTimeout(timer);
+                signal?.removeEventListener("abort", onAbort);
+
+                if (!res.ok) return { exists: true, uncertain: true };
+                const data = await res.json();
+                const hasMx = data.Status === 0 && Array.isArray(data.Answer) && data.Answer.length > 0;
+                const result = { exists: hasMx, dnsStatus: data.Status };
+                MX_CACHE.set(domain, result);
+                return result;
+            } catch {
+                return { exists: true, uncertain: true };
+            }
+        }
+
+        // Exact Session Error Classifier (Auth + Firestore + Network + Server)
+        function classifyError(err, fallbackTitle = "Session Error") {
+            const code = String(err?.code || "").toLowerCase();
+            const rawMsg = String(err?.message || "");
+
+            if (!navigator.onLine) {
+                return {
+                    type: "error",
+                    icon: "fa-wifi",
+                    title: "No Internet Connection",
+                    detail: "You appear to be offline. Reconnect to the internet and try again.",
+                    code: "network/offline"
+                };
+            }
+
+            const TABLE = {
+                "auth/wrong-password": {
+                    icon: "fa-key",
+                    title: "Incorrect Password",
+                    detail: "The password you entered is wrong. Try again or tap Forgot? to reset it."
+                },
+                "auth/user-not-found": {
+                    icon: "fa-user-slash",
+                    title: "No Account Found",
+                    detail: "No VYBE or DramaKan account exists for this email. Switch to Create Account to sign up."
+                },
+                "auth/invalid-credential": {
+                    icon: "fa-circle-exclamation",
+                    title: "Incorrect Email or Password",
+                    detail: "The email or password didn't match our records. Double-check both or reset your password."
+                },
+                "auth/invalid-login-credentials": {
+                    icon: "fa-circle-exclamation",
+                    title: "Incorrect Email or Password",
+                    detail: "The email or password didn't match our records. Double-check both or reset your password."
+                },
+                "auth/invalid-email": {
+                    icon: "fa-envelope-circle-check",
+                    title: "Invalid Email Address",
+                    detail: "That doesn't look like a valid email format. Check for typos and try again."
+                },
+                "auth/email-already-in-use": {
+                    icon: "fa-user-check",
+                    title: "Account Already Exists",
+                    detail: "This email is already registered on VYBE. Switch to Sign In or reset your password."
+                },
+                "auth/weak-password": {
+                    icon: "fa-shield-halved",
+                    title: "Weak Password",
+                    detail: "Choose a stronger password with at least 8 characters, including letters and numbers."
+                },
+                "auth/user-disabled": {
+                    icon: "fa-ban",
+                    title: "Account Disabled",
+                    detail: "This account has been suspended. Contact VYBE support if you believe this is a mistake."
+                },
+                "auth/too-many-requests": {
+                    icon: "fa-clock",
+                    title: "Too Many Attempts",
+                    detail: "Access temporarily locked due to repeated attempts. Wait a few minutes or reset your password."
+                },
+                "auth/network-request-failed": {
+                    icon: "fa-wifi",
+                    title: "Network Error",
+                    detail: "Could not reach the authentication server. Check your connection or disable strict VPN/ad-blockers."
+                },
+                "auth/internal-error": {
+                    icon: "fa-server",
+                    title: "Server Error",
+                    detail: "The authentication server returned an internal error. Please try again in a moment."
+                },
+                "auth/service-unavailable": {
+                    icon: "fa-server",
+                    title: "Server Unavailable",
+                    detail: "Authentication servers are temporarily down. Please try again shortly."
+                },
+                "auth/operation-not-allowed": {
+                    icon: "fa-server",
+                    title: "Sign-In Method Disabled",
+                    detail: "This sign-in method isn't enabled on the server right now."
+                },
+                "auth/unauthorized-domain": {
+                    icon: "fa-server",
+                    title: "Unauthorized Domain (Server Config)",
+                    detail: "This domain isn't authorized in Firebase Authentication → Settings → Authorized domains."
+                },
+                "auth/popup-closed-by-user": {
+                    icon: "fa-xmark",
+                    title: "Google Sign-In Cancelled",
+                    detail: "You closed the Google sign-in window before completing login."
+                },
+                "auth/cancelled-popup-request": {
+                    icon: "fa-rotate",
+                    title: "Sign-In Interrupted",
+                    detail: "Another sign-in window was opened. Please try again."
+                },
+                "auth/popup-blocked": {
+                    icon: "fa-window-restore",
+                    title: "Popup Blocked",
+                    detail: "Your browser blocked the Google popup. Allow popups for this site and try again."
+                },
+                "auth/account-exists-with-different-credential": {
+                    icon: "fa-link-slash",
+                    title: "Different Sign-In Method Used",
+                    detail: "This email is already linked to another sign-in method. Sign in with your email and password instead."
+                },
+                "unavailable": {
+                    icon: "fa-server",
+                    title: "Database Server Unavailable",
+                    detail: "Could not connect to VYBE's database server right now. Check your network and retry."
+                },
+                "permission-denied": {
+                    icon: "fa-lock",
+                    title: "Database Access Denied",
+                    detail: "Server security rules blocked this data request. Sign out and try signing in again."
+                },
+                "deadline-exceeded": {
+                    icon: "fa-server",
+                    title: "Server Timed Out",
+                    detail: "The server took too long to respond. Please try again."
+                },
+                "resource-exhausted": {
+                    icon: "fa-server",
+                    title: "Server Capacity Limit Reached",
+                    detail: "VYBE's database quota is temporarily maxed out. Please try again shortly."
+                },
+                "internal": {
+                    icon: "fa-server",
+                    title: "Internal Server Error",
+                    detail: "An unexpected server error occurred while loading your session data."
+                }
+            };
+
+            const match = TABLE[code];
+            if (match) {
+                return { type: "error", ...match, code };
+            }
+
+            if (/failed to fetch|networkerror|load failed/i.test(rawMsg)) {
+                return {
+                    type: "error",
+                    icon: "fa-wifi",
+                    title: "Connection Error",
+                    detail: "Unable to connect to the server. Check your internet connection and try again.",
+                    code: code || "network/fetch-failed"
+                };
+            }
+
+            return {
+                type: "error",
+                icon: "fa-server",
+                title: fallbackTitle,
+                detail: rawMsg ? rawMsg.replace(/^Firebase:\s*/i, "").replace(/\s*\(auth\/[^)]+\)\.?$/i, "") : "An unexpected error occurred during your session.",
+                code: code || "session/unknown-error"
+            };
+        }
 
         let cleanups = [];
 
@@ -710,9 +1121,18 @@
             cleanups.push(() => ac.abort());
 
             let isAuthenticating = false;
+            let pendingVerification = false;
             let resetCooldownUntil = 0;
+            let verifyResendUntil = 0;
             let lockTimer = null;
-            cleanups.push(() => clearInterval(lockTimer));
+            let emailCheckTimer = null;
+            let emailCheckSeq = 0;
+            let lastEmailCheck = { email: "", status: "idle", existsInVybe: false, mxValid: true };
+
+            cleanups.push(() => {
+                clearInterval(lockTimer);
+                clearTimeout(emailCheckTimer);
+            });
 
             // Clear sensitive inputs on SPA unmount
             cleanups.push(() => {
@@ -754,22 +1174,40 @@
 
             const HEADS = {
                 login: ["Welcome back", "Sign in to sync your library & Continue Watching queue"],
-                register: ["Join VYBE", "Create your free account in seconds"],
+                register: ["Join VYBE", "Create your free account with a valid Gmail or email"],
                 forgot: ["Recover access", "We'll send a password reset link to your inbox"]
             };
 
             function clearMessages() {
                 root.querySelectorAll(".a-msg").forEach((b) => {
                     b.className = "a-msg";
-                    b.textContent = "";
+                    b.innerHTML = "";
                 });
             }
 
-            function showMsg(id, text, type = "error") {
+            function showMsg(id, payload, fallbackType = "error") {
                 const el = $(id);
                 if (!el) return;
-                el.textContent = text;
-                el.className = `a-msg show ${type}`;
+
+                const data = typeof payload === "string"
+                    ? { type: fallbackType, title: fallbackType === "success" ? "Done" : fallbackType === "info" ? "Notice" : "Error", detail: payload, code: "", icon: fallbackType === "success" ? "fa-circle-check" : fallbackType === "info" ? "fa-circle-info" : "fa-circle-exclamation" }
+                    : { type: payload.type || fallbackType, icon: payload.icon || (fallbackType === "success" ? "fa-circle-check" : "fa-circle-exclamation"), title: payload.title || "Error", detail: payload.detail || "", code: payload.code || "" };
+
+                el.className = `a-msg show ${data.type}`;
+                el.innerHTML = `
+                    <span class="a-msg-ico" aria-hidden="true"><i class="fas ${data.icon}"></i></span>
+                    <div class="a-msg-body">
+                        <div class="a-msg-top">
+                            <span class="a-msg-title"></span>
+                            ${data.code ? `<span class="a-msg-code"></span>` : ""}
+                        </div>
+                        <span class="a-msg-detail"></span>
+                    </div>
+                `;
+                el.querySelector(".a-msg-title").textContent = data.title;
+                el.querySelector(".a-msg-detail").textContent = data.detail;
+                const codeEl = el.querySelector(".a-msg-code");
+                if (codeEl && data.code) codeEl.textContent = data.code;
             }
 
             function switchMode(mode, animate = true) {
@@ -935,7 +1373,7 @@
                     `<h1 style="color:#f4f2ee;margin:0;font-weight:800;letter-spacing:0.16em;">VY<span style="color:#ffd43b;">BE</span></h1>` +
                     `<h2 style="color:#f4f2ee;font-weight:700;margin:22px 0 8px;">${heading}</h2>` +
                     `<p style="color:#8c8986;margin:0;">${copy}</p>` +
-                    `<a href="https://dramakan.site" style="display:inline-block;background:#ffd43b;color:#120d05;text-decoration:none;padding:13px 32px;margin-top:24px;border-radius:999px;font-weight:800;">${ctaLabel}</a>` +
+                    `<a href="https://itsvybe.site" style="display:inline-block;background:#ffd43b;color:#120d05;text-decoration:none;padding:13px 32px;margin-top:24px;border-radius:999px;font-weight:800;">${ctaLabel}</a>` +
                     `</td></tr></table></td></tr></table></bo` + "dy></ht" + "ml>"
                 );
             }
@@ -967,9 +1405,220 @@
             const initMode = new URLSearchParams(location.search).get("mode") || "login";
             switchMode(initMode, false);
 
-            // Shared Firebase Auth & Firestore
-            const { auth, db, au, fs } = await Vybe.getFb();
+            // Shared Firebase Auth & Firestore (Surface exact server error if init fails)
+            let fbBundle;
+            try {
+                fbBundle = await Vybe.getFb();
+            } catch (err) {
+                if (!signal.aborted) {
+                    const info = classifyError(err, "Authentication Server Failed to Load");
+                    showMsg("login-msg", info);
+                    showMsg("reg-msg", info);
+                }
+                return;
+            }
             if (signal.aborted) return;
+            const { auth, db, au, fs } = fbBundle;
+
+            // Helper: Look up an email in Firestore (exact & lowercase) + Auth sign-in methods
+            async function inspectAccountByEmail(emailRaw) {
+                const email = String(emailRaw || "").trim();
+                const emailLower = email.toLowerCase();
+                let firestoreDoc = null;
+                let dbError = null;
+                let authMethods = [];
+
+                try {
+                    const [s1, s2] = await Promise.all([
+                        fs.getDocs(fs.query(fs.collection(db, "users"), fs.where("email", "==", email))),
+                        email !== emailLower
+                            ? fs.getDocs(fs.query(fs.collection(db, "users"), fs.where("emailLower", "==", emailLower)))
+                            : fs.getDocs(fs.query(fs.collection(db, "users"), fs.where("emailLower", "==", emailLower)))
+                    ]);
+                    const hit = !s1.empty ? s1.docs[0] : (!s2.empty ? s2.docs[0] : null);
+                    if (hit) firestoreDoc = { id: hit.id, ...hit.data() };
+                } catch (err) {
+                    dbError = err;
+                }
+
+                if (typeof au.fetchSignInMethodsForEmail === "function") {
+                    try {
+                        authMethods = (await au.fetchSignInMethodsForEmail(auth, emailLower)) || [];
+                    } catch {}
+                }
+
+                const exists = Boolean(firestoreDoc) || authMethods.length > 0;
+                const isGoogleOnly = Boolean(
+                    (firestoreDoc?.provider === "google" && !authMethods.includes("password")) ||
+                    (authMethods.includes("google.com") && !authMethods.includes("password"))
+                );
+
+                return { exists, isGoogleOnly, firestoreDoc, authMethods, dbError };
+            }
+
+            // Live Gmail / Email Checker on Registration Input
+            const regEmailInput = $("reg-email");
+            const regEmailStatus = $("regEmailStatus");
+
+            function renderEmailStatus(state, text, actionLabel = "", onAction = null) {
+                if (!regEmailStatus) return;
+                regEmailInput?.classList.remove("is-valid", "is-invalid");
+                if (!state) {
+                    regEmailStatus.className = "a-email-check";
+                    regEmailStatus.innerHTML = "";
+                    return;
+                }
+                if (state === "valid") regEmailInput?.classList.add("is-valid");
+                if (state === "error" || state === "warn") regEmailInput?.classList.add("is-invalid");
+
+                const iconMap = {
+                    checking: "fa-circle-notch fa-spin",
+                    valid: "fa-circle-check",
+                    warn: "fa-triangle-exclamation",
+                    error: "fa-circle-xmark"
+                };
+
+                regEmailStatus.className = `a-email-check show ${state}`;
+                regEmailStatus.innerHTML = `<span class="a-email-check-txt"><i class="fas ${iconMap[state]}"></i><span class="a-ec-msg"></span></span>`;
+                regEmailStatus.querySelector(".a-ec-msg").textContent = text;
+
+                if (actionLabel && typeof onAction === "function") {
+                    const btn = document.createElement("button");
+                    btn.type = "button";
+                    btn.className = "a-inline-act";
+                    btn.textContent = actionLabel;
+                    btn.addEventListener("click", onAction, { once: true });
+                    regEmailStatus.appendChild(btn);
+                }
+            }
+
+            async function runLiveEmailCheck(rawVal) {
+                const trimmed = String(rawVal || "").trim();
+                const seq = ++emailCheckSeq;
+
+                if (!trimmed) {
+                    lastEmailCheck = { email: "", status: "idle", existsInVybe: false, mxValid: true };
+                    renderEmailStatus(null);
+                    return lastEmailCheck;
+                }
+
+                const struct = validateEmailStructure(trimmed);
+                if (!struct.ok) {
+                    lastEmailCheck = { email: trimmed.toLowerCase(), status: "invalid", struct };
+                    if (struct.suggested) {
+                        renderEmailStatus("warn", struct.detail, "Fix typo", () => {
+                            regEmailInput.value = struct.suggested;
+                            runLiveEmailCheck(struct.suggested);
+                        });
+                    } else {
+                        renderEmailStatus("error", struct.detail);
+                    }
+                    return lastEmailCheck;
+                }
+
+                renderEmailStatus("checking", struct.isGmail ? "Checking Gmail format & availability..." : "Checking email domain & availability...");
+
+                const [mxRes, accRes] = await Promise.all([
+                    verifyDomainHasMailServer(struct.domain, signal),
+                    inspectAccountByEmail(struct.email)
+                ]);
+                if (seq !== emailCheckSeq || signal.aborted) return lastEmailCheck;
+
+                if (!mxRes.exists) {
+                    lastEmailCheck = { email: struct.email, status: "no-mx", mxValid: false, existsInVybe: false };
+                    renderEmailStatus("error", `No mail server found for "@${struct.domain}". Check your email domain.`);
+                    return lastEmailCheck;
+                }
+
+                if (accRes.exists) {
+                    lastEmailCheck = { email: struct.email, status: "taken", mxValid: true, existsInVybe: true, isGoogleOnly: accRes.isGoogleOnly };
+                    renderEmailStatus(
+                        "warn",
+                        accRes.isGoogleOnly
+                            ? "This Gmail is already linked to Google Sign-In."
+                            : "This email already has a VYBE account.",
+                        "Sign In",
+                        () => {
+                            $("login-email").value = struct.email;
+                            switchMode("login", true);
+                        }
+                    );
+                    return lastEmailCheck;
+                }
+
+                if (accRes.dbError && !navigator.onLine) {
+                    lastEmailCheck = { email: struct.email, status: "offline", mxValid: true, existsInVybe: false };
+                    renderEmailStatus("warn", "Offline — availability will be verified on submit.");
+                    return lastEmailCheck;
+                }
+
+                lastEmailCheck = { email: struct.email, status: "valid", mxValid: true, existsInVybe: false, isGmail: struct.isGmail };
+                renderEmailStatus(
+                    "valid",
+                    struct.isGmail
+                        ? "Valid Gmail & available · Verification link will confirm inbox"
+                        : "Valid mail domain & available · Verification link required"
+                );
+                return lastEmailCheck;
+            }
+
+            regEmailInput?.addEventListener("input", () => {
+                clearTimeout(emailCheckTimer);
+                const val = regEmailInput.value.trim();
+                if (!val) {
+                    renderEmailStatus(null);
+                    return;
+                }
+                emailCheckTimer = setTimeout(() => runLiveEmailCheck(val), 480);
+            }, { signal });
+
+            regEmailInput?.addEventListener("blur", () => {
+                clearTimeout(emailCheckTimer);
+                const val = regEmailInput.value.trim();
+                if (val && lastEmailCheck.email !== val.toLowerCase()) {
+                    runLiveEmailCheck(val);
+                }
+            }, { signal });
+
+            // Render Active View: Auth Forms vs New-Account Verify vs Signed-In Session
+            function showVerifyView(user) {
+                pendingVerification = true;
+                $("cardHead").hidden = true;
+                $("segWrap").hidden = true;
+                $("authBody").hidden = true;
+                $("sessionView").hidden = true;
+                $("verifyView").hidden = false;
+                $("verifyEmailAddr").textContent = user?.email || "your email";
+            }
+
+            function renderAuthView(user) {
+                const signedIn = Boolean(user && !user.isAnonymous);
+                if (signedIn && pendingVerification) {
+                    showVerifyView(user);
+                    return;
+                }
+
+                $("verifyView").hidden = true;
+                $("cardHead").hidden = signedIn;
+                $("segWrap").hidden = signedIn;
+                $("authBody").hidden = signedIn;
+                $("sessionView").hidden = !signedIn;
+
+                if (signedIn) {
+                    $("activeEmail").textContent = user.email || user.displayName || "VYBE Member";
+                    const avBox = $("sessionAvatar");
+                    if (user.photoURL) {
+                        avBox.innerHTML = `<img src="${user.photoURL}" alt="Account avatar">`;
+                        avBox.querySelector("img")?.addEventListener("error", () => {
+                            avBox.innerHTML = '<i class="fas fa-check"></i>';
+                        }, { once: true });
+                    } else {
+                        avBox.innerHTML = '<i class="fas fa-check"></i>';
+                    }
+                } else {
+                    requestAnimationFrame(() => moveSeg(false));
+                }
+            }
 
             const googleProvider = new au.GoogleAuthProvider();
             googleProvider.setCustomParameters?.({ prompt: "select_account" });
@@ -997,9 +1646,12 @@
                         username,
                         usernameLower: username.toLowerCase(),
                         email: user.email || "",
+                        emailLower: (user.email || "").toLowerCase(),
                         avatarUrl,
                         role: "viewer",
                         provider: "google",
+                        emailVerified: true,
+                        requiresVerification: false,
                         createdAt: new Date(),
                         profiles: [{
                             id: "prof_default",
@@ -1013,19 +1665,20 @@
                     Vybe.toast("Account created with Google");
                 } else {
                     const existing = snap.data();
+                    const patch = {};
+                    if (user.email && !existing.emailLower) patch.emailLower = user.email.toLowerCase();
                     if (!existing.profiles?.length) {
                         const name = existing.username || user.displayName || "Member";
                         const av = existing.avatarUrl || user.photoURL || makeMonogramSvg(name);
-                        await fs.setDoc(userRef, {
-                            profiles: [{
-                                id: "prof_default",
-                                name,
-                                avatar: av,
-                                myList: existing.myList || [],
-                                favorites: existing.favorites || []
-                            }]
-                        }, { merge: true });
+                        patch.profiles = [{
+                            id: "prof_default",
+                            name,
+                            avatar: av,
+                            myList: existing.myList || [],
+                            favorites: existing.favorites || []
+                        }];
                     }
+                    if (Object.keys(patch).length) await fs.setDoc(userRef, patch, { merge: true });
                     sendMailNonBlocking(user.email, "Welcome back to VYBE", buildEmailHtml("Welcome back.", "Your Continue Watching queue and saved vault are synced.", "Start Watching"));
                     Vybe.toast("Signed in with Google");
                 }
@@ -1034,7 +1687,7 @@
                 Vybe.navigate("profile.html");
             }
 
-            // Complete Redirect-Based Google Sign-In (Mobile / WebView / Popup-Blocked Fallback)
+            // Complete Redirect-Based Google Sign-In
             if (typeof au.getRedirectResult === "function") {
                 try {
                     const redir = await au.getRedirectResult(auth);
@@ -1045,40 +1698,137 @@
                     }
                 } catch (err) {
                     if (!signal.aborted && err?.code) {
-                        showMsg("login-msg", "Could not complete Google sign-in. Please try again.", "error");
+                        showMsg("login-msg", classifyError(err, "Google Redirect Failed"));
+                        setAuthBusy(false);
                     }
                 }
             }
 
-            // Render Signed-In State ONLY when Firebase confirms an active user
-            function renderAuthView(user) {
-                const signedIn = Boolean(user && !user.isAnonymous);
-                $("cardHead").hidden = signedIn;
-                $("segWrap").hidden = signedIn;
-                $("authBody").hidden = signedIn;
-                $("sessionView").hidden = !signedIn;
-
-                if (signedIn) {
-                    $("activeEmail").textContent = user.email || user.displayName || "VYBE Member";
-                    const avBox = $("sessionAvatar");
-                    if (user.photoURL) {
-                        avBox.innerHTML = `<img src="${user.photoURL}" alt="Account avatar">`;
-                        avBox.querySelector("img")?.addEventListener("error", () => {
-                            avBox.innerHTML = '<i class="fas fa-check"></i>';
-                        }, { once: true });
-                    } else {
-                        avBox.innerHTML = '<i class="fas fa-check"></i>';
-                    }
-                } else {
-                    requestAnimationFrame(() => moveSeg(false));
-                }
-            }
-
-            const unsubAuth = au.onAuthStateChanged(auth, (user) => {
+            const unsubAuth = au.onAuthStateChanged(auth, async (user) => {
                 if (signal.aborted || isAuthenticating) return;
+                if (user && !user.isAnonymous && !user.emailVerified) {
+                    try {
+                        const snap = await fs.getDoc(fs.doc(db, "users", user.uid));
+                        if (!signal.aborted && snap.exists() && snap.data()?.requiresVerification === true) {
+                            showVerifyView(user);
+                            return;
+                        }
+                    } catch {}
+                }
+                pendingVerification = false;
                 renderAuthView(user);
             });
             cleanups.push(() => unsubAuth?.());
+
+            // Verification Panel Handlers
+            $("btn-check-verified")?.addEventListener("click", async () => {
+                clearMessages();
+                const user = auth.currentUser;
+                if (!user) {
+                    pendingVerification = false;
+                    renderAuthView(null);
+                    showMsg("login-msg", {
+                        title: "Session Expired",
+                        detail: "Please sign in again to continue.",
+                        code: "session/no-active-user",
+                        icon: "fa-clock"
+                    });
+                    return;
+                }
+
+                const btn = $("btn-check-verified");
+                btn.disabled = true;
+                btn.innerHTML = '<i class="fas fa-circle-notch fa-spin"></i> Checking inbox status...';
+
+                try {
+                    await user.reload();
+                    if (!auth.currentUser?.emailVerified) {
+                        showMsg("verify-msg", {
+                            type: "error",
+                            icon: "fa-envelope-circle-check",
+                            title: "Email Not Verified Yet",
+                            detail: "We haven't detected a click on your verification link yet. Check Spam/Promotions—if this Gmail doesn't exist, no email can arrive.",
+                            code: "auth/email-not-verified"
+                        });
+                        return;
+                    }
+
+                    await fs.setDoc(fs.doc(db, "users", user.uid), {
+                        emailVerified: true,
+                        requiresVerification: false
+                    }, { merge: true }).catch(() => {});
+
+                    pendingVerification = false;
+                    sendMailNonBlocking(user.email, "Welcome to VYBE", buildEmailHtml("Welcome aboard.", "Your VYBE account is verified and synced across all your devices.", "Start Streaming"));
+                    Vybe.toast("Email verified · Welcome to VYBE");
+                    Vybe.navigate("profile.html");
+                } catch (err) {
+                    showMsg("verify-msg", classifyError(err, "Verification Check Failed"));
+                } finally {
+                    btn.disabled = false;
+                    btn.innerHTML = '<i class="fas fa-circle-check"></i> I\'ve Verified — Continue';
+                }
+            }, { signal });
+
+            $("btn-resend-verify")?.addEventListener("click", async () => {
+                clearMessages();
+                const user = auth.currentUser;
+                if (!user) return;
+
+                const now = Date.now();
+                if (verifyResendUntil > now) {
+                    const rem = Math.ceil((verifyResendUntil - now) / 1000);
+                    return showMsg("verify-msg", {
+                        type: "info",
+                        icon: "fa-clock",
+                        title: "Wait Before Resending",
+                        detail: `A verification email was just sent. Try again in ${rem}s.`,
+                        code: "rate/resend-cooldown"
+                    });
+                }
+
+                const btn = $("btn-resend-verify");
+                btn.disabled = true;
+                try {
+                    await au.sendEmailVerification(user);
+                    verifyResendUntil = Date.now() + 60000;
+                    showMsg("verify-msg", {
+                        type: "success",
+                        icon: "fa-paper-plane",
+                        title: "Verification Link Resent",
+                        detail: `Sent a fresh link to ${user.email}. Check both Inbox and Spam.`,
+                        code: "auth/verification-sent"
+                    });
+                } catch (err) {
+                    showMsg("verify-msg", classifyError(err, "Could Not Resend Email"));
+                } finally {
+                    btn.disabled = false;
+                }
+            }, { signal });
+
+            $("btn-cancel-verify")?.addEventListener("click", async () => {
+                clearMessages();
+                const user = auth.currentUser;
+                pendingVerification = false;
+                if (user) {
+                    try { await fs.deleteDoc(fs.doc(db, "users", user.uid)); } catch {}
+                    try {
+                        if (typeof au.deleteUser === "function") await au.deleteUser(user);
+                        else await au.signOut(auth);
+                    } catch {
+                        await au.signOut(auth).catch(() => {});
+                    }
+                }
+                renderAuthView(null);
+                switchMode("register", false);
+                showMsg("reg-msg", {
+                    type: "info",
+                    icon: "fa-envelope",
+                    title: "Unverified Account Cleared",
+                    detail: "Enter a real Gmail or email address to create your account.",
+                    code: "auth/reenter-email"
+                });
+            }, { signal });
 
             // Sign Out (Clears cached profile state cleanly)
             $("force-logout").addEventListener("click", async () => {
@@ -1088,27 +1838,58 @@
                     window.__VYBE_PROFILE_STORE__.uid = null;
                     window.__VYBE_PROFILE_STORE__.hydrated = false;
                 }
-                await au.signOut(auth);
-                renderAuthView(null);
-                Vybe.toast("Signed out");
+                try {
+                    await au.signOut(auth);
+                    pendingVerification = false;
+                    renderAuthView(null);
+                    Vybe.toast("Signed out");
+                } catch (err) {
+                    showMsg("session-msg", classifyError(err, "Sign Out Failed"));
+                }
             }, { signal });
 
-            // 1. Email Sign In
+            // 1. Email Sign In (Exact Error Disambiguation + Profile Data Check)
             $("login-form").addEventListener("submit", async (e) => {
                 e.preventDefault();
                 clearMessages();
 
+                if (!navigator.onLine) {
+                    return showMsg("login-msg", classifyError({}, "No Internet Connection"));
+                }
+
                 const th = getThrottle();
                 if (th.until > Date.now()) {
                     syncLockoutUI();
-                    return showMsg("login-msg", "Too many failed attempts. Please wait for the timer or reset your password.", "error");
+                    return showMsg("login-msg", {
+                        type: "error",
+                        icon: "fa-clock",
+                        title: "Temporarily Locked",
+                        detail: "Too many failed login attempts. Wait for the countdown or reset your password.",
+                        code: "rate/client-cooldown"
+                    });
                 }
 
                 const email = $("login-email").value.trim();
                 const password = $("login-password").value;
 
-                if (!EMAIL_RE.test(email)) return showMsg("login-msg", "Please enter a valid email address.", "error");
-                if (!password) return showMsg("login-msg", "Please enter your password.", "error");
+                if (!EMAIL_RE.test(email)) {
+                    return showMsg("login-msg", {
+                        type: "error",
+                        icon: "fa-envelope",
+                        title: "Invalid Email Format",
+                        detail: "Enter a valid email address like you@gmail.com.",
+                        code: "validation/invalid-email"
+                    });
+                }
+                if (!password) {
+                    return showMsg("login-msg", {
+                        type: "error",
+                        icon: "fa-key",
+                        title: "Password Required",
+                        detail: "Please enter your password to sign in.",
+                        code: "validation/empty-password"
+                    });
+                }
 
                 setAuthBusy(true);
                 const btn = $("login-submit-btn");
@@ -1116,67 +1897,222 @@
 
                 try {
                     const cred = await au.signInWithEmailAndPassword(auth, email, password);
+
+                    // Verify saved user profile data exists on server
+                    let snap = null;
+                    try {
+                        snap = await fs.getDoc(fs.doc(db, "users", cred.user.uid));
+                    } catch (dbErr) {
+                        showMsg("login-msg", classifyError(dbErr, "Database Server Error"));
+                        setAuthBusy(false);
+                        return;
+                    }
+
+                    if (!snap.exists()) {
+                        showMsg("login-msg", {
+                            type: "error",
+                            icon: "fa-database",
+                            title: "No Account Data Available",
+                            detail: "Your login succeeded, but no saved profile record exists in VYBE's database. Contact support or recreate your profile.",
+                            code: "db/no-profile-data"
+                        });
+                        await au.signOut(auth).catch(() => {});
+                        setAuthBusy(false);
+                        return;
+                    }
+
+                    const data = snap.data();
+                    if (data?.requiresVerification === true && !cred.user.emailVerified) {
+                        resetLoginThrottle();
+                        setAuthBusy(false);
+                        showVerifyView(cred.user);
+                        showMsg("verify-msg", {
+                            type: "info",
+                            icon: "fa-envelope",
+                            title: "Verification Still Pending",
+                            detail: "Confirm the verification link sent to your inbox before accessing your account.",
+                            code: "auth/email-not-verified"
+                        });
+                        return;
+                    }
+
+                    // Backfill emailLower silently for existing legacy accounts
+                    if (cred.user.email && !data.emailLower) {
+                        fs.setDoc(fs.doc(db, "users", cred.user.uid), { emailLower: cred.user.email.toLowerCase() }, { merge: true }).catch(() => {});
+                    }
+
                     resetLoginThrottle();
                     sendMailNonBlocking(cred.user.email, "Welcome back to VYBE", buildEmailHtml("Welcome back.", "Your Continue Watching queue and saved vault are synced.", "Start Watching"));
                     Vybe.toast("Welcome back");
                     Vybe.navigate("profile.html");
                 } catch (err) {
-                    recordLoginFailure();
-                    const map = {
-                        "auth/invalid-credential": "Incorrect email or password.",
-                        "auth/invalid-login-credentials": "Incorrect email or password.",
-                        "auth/user-not-found": "Incorrect email or password.",
-                        "auth/wrong-password": "Incorrect email or password.",
-                        "auth/invalid-email": "Please enter a valid email address.",
-                        "auth/too-many-requests": "Too many attempts. Reset your password or try again shortly.",
-                        "auth/user-disabled": "This account has been disabled.",
-                        "auth/network-request-failed": "Network error. Check your internet connection."
-                    };
-                    showMsg("login-msg", map[err?.code] || "Sign in failed. Please check your credentials.", "error");
+                    const code = String(err?.code || "").toLowerCase();
+
+                    // Disambiguate Firebase's merged auth/invalid-credential error
+                    if (code === "auth/invalid-credential" || code === "auth/invalid-login-credentials") {
+                        const lookup = await inspectAccountByEmail(email);
+
+                        if (lookup.dbError && String(lookup.dbError.code || "").includes("unavailable")) {
+                            showMsg("login-msg", classifyError(lookup.dbError, "Server Error"));
+                            setAuthBusy(false);
+                            return;
+                        }
+
+                        recordLoginFailure();
+
+                        if (lookup.isGoogleOnly) {
+                            showMsg("login-msg", {
+                                type: "error",
+                                icon: "fa-brands fa-google",
+                                title: "Use Google Sign-In",
+                                detail: "This email is registered with Google Sign-In (no password set). Tap 'Continue with Google' below.",
+                                code: "auth/google-provider-only"
+                            });
+                        } else if (lookup.exists) {
+                            showMsg("login-msg", {
+                                type: "error",
+                                icon: "fa-key",
+                                title: "Incorrect Password",
+                                detail: "Your account exists, but the password you entered is incorrect. Try again or tap Forgot? to reset it.",
+                                code: "auth/wrong-password"
+                            });
+                        } else if (!lookup.dbError) {
+                            showMsg("login-msg", {
+                                type: "error",
+                                icon: "fa-user-slash",
+                                title: "No Account / Data Found",
+                                detail: `No VYBE or DramaKan account exists for ${email}. Check for typos or switch to Create Account.`,
+                                code: "db/no-account-found"
+                            });
+                        } else {
+                            showMsg("login-msg", classifyError(err, "Sign In Failed"));
+                        }
+
+                        setAuthBusy(false);
+                        return;
+                    }
+
+                    if (code !== "auth/network-request-failed" && code !== "auth/internal-error" && code !== "auth/service-unavailable") {
+                        recordLoginFailure();
+                    }
+                    showMsg("login-msg", classifyError(err, "Sign In Failed"));
                     setAuthBusy(false);
                 }
             }, { signal });
 
-            // 2. Email Registration
+            // 2. Email Registration (Gmail Existence + MX + Duplicate Check + Real Inbox Verification)
             $("register-form").addEventListener("submit", async (e) => {
                 e.preventDefault();
                 clearMessages();
 
+                if (!navigator.onLine) {
+                    return showMsg("reg-msg", classifyError({}, "No Internet Connection"));
+                }
+
                 const username = $("reg-username").value.trim().replace(/\s+/g, " ");
-                const email = $("reg-email").value.trim();
+                const emailRaw = $("reg-email").value.trim();
                 const password = $("reg-password").value;
                 const confirmPw = $("reg-confirm-password").value;
 
                 if (!USERNAME_RE.test(username)) {
-                    return showMsg("reg-msg", "Username must be 2–20 characters (letters, numbers, spaces, _, ., -).", "error");
+                    return showMsg("reg-msg", {
+                        type: "error",
+                        icon: "fa-user",
+                        title: "Invalid Username",
+                        detail: "Username must be 2–20 characters (letters, numbers, spaces, _, ., -).",
+                        code: "validation/invalid-username"
+                    });
                 }
-                if (!EMAIL_RE.test(email)) {
-                    return showMsg("reg-msg", "Please enter a valid email address.", "error");
+
+                const struct = validateEmailStructure(emailRaw);
+                if (!struct.ok) {
+                    return showMsg("reg-msg", {
+                        type: "error",
+                        icon: "fa-envelope-circle-check",
+                        title: struct.title,
+                        detail: struct.detail,
+                        code: struct.code
+                    });
                 }
+
                 if (password.length < 8 || !/[a-zA-Z]/.test(password) || !/\d/.test(password)) {
-                    return showMsg("reg-msg", "Password must be at least 8 characters and include both letters and numbers.", "error");
+                    return showMsg("reg-msg", {
+                        type: "error",
+                        icon: "fa-shield-halved",
+                        title: "Weak Password",
+                        detail: "Password must be at least 8 characters and include both letters and numbers.",
+                        code: "validation/weak-password"
+                    });
                 }
                 if (password !== confirmPw) {
-                    return showMsg("reg-msg", "Passwords do not match.", "error");
+                    return showMsg("reg-msg", {
+                        type: "error",
+                        icon: "fa-key",
+                        title: "Passwords Do Not Match",
+                        detail: "Re-enter the exact same password in Confirm Password.",
+                        code: "validation/password-mismatch"
+                    });
                 }
 
                 setAuthBusy(true);
                 const btn = $("reg-submit-btn");
-                btn.textContent = "Creating account...";
+                btn.textContent = "Verifying email...";
 
                 try {
-                    const [exactSnap, lowerSnap] = await Promise.all([
-                        fs.getDocs(fs.query(fs.collection(db, "users"), fs.where("username", "==", username))),
-                        fs.getDocs(fs.query(fs.collection(db, "users"), fs.where("usernameLower", "==", username.toLowerCase())))
-                    ]);
-                    if (!exactSnap.empty || !lowerSnap.empty) {
-                        showMsg("reg-msg", "That username is already taken.", "error");
+                    // 1. Confirm mail domain exists (live DNS MX check)
+                    const mxRes = await verifyDomainHasMailServer(struct.domain, signal);
+                    if (!mxRes.exists) {
+                        showMsg("reg-msg", {
+                            type: "error",
+                            icon: "fa-globe",
+                            title: "Email Domain Does Not Exist",
+                            detail: `No active mail server exists for "@${struct.domain}". Enter a real Gmail or valid email address.`,
+                            code: "dns/no-mx-record"
+                        });
                         btn.textContent = "Create Account";
                         setAuthBusy(false);
                         return;
                     }
 
-                    const cred = await au.createUserWithEmailAndPassword(auth, email, password);
+                    // 2. Check duplicate email + duplicate username in Firestore
+                    btn.textContent = "Checking availability...";
+                    const [emailCheck, exactSnap, lowerSnap] = await Promise.all([
+                        inspectAccountByEmail(struct.email),
+                        fs.getDocs(fs.query(fs.collection(db, "users"), fs.where("username", "==", username))),
+                        fs.getDocs(fs.query(fs.collection(db, "users"), fs.where("usernameLower", "==", username.toLowerCase())))
+                    ]);
+
+                    if (emailCheck.exists) {
+                        showMsg("reg-msg", {
+                            type: "error",
+                            icon: "fa-user-check",
+                            title: emailCheck.isGoogleOnly ? "Gmail Linked to Google" : "Email Already Registered",
+                            detail: emailCheck.isGoogleOnly
+                                ? "This Gmail is already registered via Google Sign-In. Tap 'Continue with Google' below."
+                                : "An account with this email already exists on VYBE. Switch to Sign In instead.",
+                            code: "auth/email-already-in-use"
+                        });
+                        btn.textContent = "Create Account";
+                        setAuthBusy(false);
+                        return;
+                    }
+
+                    if (!exactSnap.empty || !lowerSnap.empty) {
+                        showMsg("reg-msg", {
+                            type: "error",
+                            icon: "fa-user-xmark",
+                            title: "Username Already Taken",
+                            detail: `"${username}" is already in use. Pick a different display name.`,
+                            code: "db/username-taken"
+                        });
+                        btn.textContent = "Create Account";
+                        setAuthBusy(false);
+                        return;
+                    }
+
+                    // 3. Create account & trigger real inbox verification
+                    btn.textContent = "Creating account...";
+                    const cred = await au.createUserWithEmailAndPassword(auth, struct.email, password);
                     const defaultAvatar = makeMonogramSvg(username);
 
                     if (typeof au.updateProfile === "function") {
@@ -1186,10 +2122,13 @@
                     await fs.setDoc(fs.doc(db, "users", cred.user.uid), {
                         username,
                         usernameLower: username.toLowerCase(),
-                        email,
+                        email: struct.email,
+                        emailLower: struct.email,
                         avatarUrl: defaultAvatar,
                         role: "viewer",
                         provider: "password",
+                        emailVerified: false,
+                        requiresVerification: true,
                         createdAt: new Date(),
                         profiles: [{
                             id: "prof_default",
@@ -1200,97 +2139,150 @@
                         }]
                     });
 
-                    if (typeof au.sendEmailVerification === "function") {
-                        au.sendEmailVerification(cred.user).catch(() => {});
-                    }
+                    btn.textContent = "Create Account";
+                    setAuthBusy(false);
+                    showVerifyView(cred.user);
 
-                    sendMailNonBlocking(email, "Welcome to VYBE", buildEmailHtml("Welcome aboard.", "Your VYBE account is ready across all your devices.", "Start Streaming"));
-                    Vybe.toast("Account created");
-                    Vybe.navigate("profile.html");
+                    if (typeof au.sendEmailVerification === "function") {
+                        try {
+                            await au.sendEmailVerification(cred.user);
+                            verifyResendUntil = Date.now() + 60000;
+                            showMsg("verify-msg", {
+                                type: "success",
+                                icon: "fa-paper-plane",
+                                title: "Verification Link Sent",
+                                detail: `Check ${struct.email} (and Spam) and click the link to prove this inbox exists.`,
+                                code: "auth/verification-sent"
+                            });
+                        } catch (vErr) {
+                            showMsg("verify-msg", classifyError(vErr, "Verification Email Failed"));
+                        }
+                    }
                 } catch (err) {
-                    const map = {
-                        "auth/email-already-in-use": "An account with this email already exists. Try signing in instead.",
-                        "auth/invalid-email": "Please enter a valid email address.",
-                        "auth/weak-password": "Choose a stronger password (8+ characters with letters and numbers).",
-                        "auth/network-request-failed": "Network error. Check your internet connection."
-                    };
-                    showMsg("reg-msg", map[err?.code] || "Could not create account. Please try again.", "error");
+                    showMsg("reg-msg", classifyError(err, "Account Creation Failed"));
                     btn.textContent = "Create Account";
                     setAuthBusy(false);
                 }
             }, { signal });
 
-            // 3. Password Reset (Non-Enumerating + 60s Cooldown)
+            // 3. Password Reset (Exact Error Reporting + 60s Cooldown)
             $("forgot-form").addEventListener("submit", async (e) => {
                 e.preventDefault();
                 clearMessages();
 
+                if (!navigator.onLine) {
+                    return showMsg("forgot-msg", classifyError({}, "No Internet Connection"));
+                }
+
                 const email = $("forgot-email").value.trim();
-                if (!EMAIL_RE.test(email)) return showMsg("forgot-msg", "Please enter a valid email address.", "error");
+                if (!EMAIL_RE.test(email)) {
+                    return showMsg("forgot-msg", {
+                        type: "error",
+                        icon: "fa-envelope",
+                        title: "Invalid Email Format",
+                        detail: "Please enter a valid registered email address.",
+                        code: "validation/invalid-email"
+                    });
+                }
 
                 const now = Date.now();
                 if (resetCooldownUntil > now) {
                     const sec = Math.ceil((resetCooldownUntil - now) / 1000);
-                    return showMsg("forgot-msg", `Reset link recently requested. Please wait ${sec}s before trying again.`, "info");
+                    return showMsg("forgot-msg", {
+                        type: "info",
+                        icon: "fa-clock",
+                        title: "Reset Link Already Sent",
+                        detail: `Please wait ${sec}s before requesting another reset link.`,
+                        code: "rate/reset-cooldown"
+                    });
                 }
 
                 const btn = $("forgot-submit-btn");
                 btn.disabled = true;
-                btn.textContent = "Sending...";
+                btn.textContent = "Checking account...";
 
                 try {
+                    const lookup = await inspectAccountByEmail(email);
+                    if (!lookup.dbError && !lookup.exists) {
+                        showMsg("forgot-msg", {
+                            type: "error",
+                            icon: "fa-user-slash",
+                            title: "No Account Found",
+                            detail: `No VYBE or DramaKan account is registered with ${email}.`,
+                            code: "db/no-account-found"
+                        });
+                        return;
+                    }
+                    if (lookup.isGoogleOnly) {
+                        showMsg("forgot-msg", {
+                            type: "info",
+                            icon: "fa-circle-info",
+                            title: "Google Account Detected",
+                            detail: "This account signs in through Google and doesn't have a VYBE password. Use 'Continue with Google' instead.",
+                            code: "auth/google-provider-only"
+                        });
+                        return;
+                    }
+
+                    btn.textContent = "Sending...";
                     await au.sendPasswordResetEmail(auth, email);
                     resetCooldownUntil = Date.now() + 60000;
-                    showMsg("forgot-msg", "If an account exists for that email, a password reset link has been sent. Check your inbox and spam folder.", "success");
+                    showMsg("forgot-msg", {
+                        type: "success",
+                        icon: "fa-paper-plane",
+                        title: "Reset Link Sent",
+                        detail: `We sent a password reset link to ${email}. Check your inbox and spam folder.`,
+                        code: "auth/reset-sent"
+                    });
                 } catch (err) {
-                    if (err?.code === "auth/too-many-requests") {
-                        showMsg("forgot-msg", "Too many requests. Please try again in a few minutes.", "error");
-                    } else if (err?.code === "auth/invalid-email") {
-                        showMsg("forgot-msg", "Please enter a valid email address.", "error");
-                    } else {
-                        resetCooldownUntil = Date.now() + 60000;
-                        showMsg("forgot-msg", "If an account exists for that email, a password reset link has been sent. Check your inbox and spam folder.", "success");
-                    }
+                    showMsg("forgot-msg", classifyError(err, "Password Reset Failed"));
                 } finally {
                     btn.disabled = false;
                     btn.textContent = "Send Reset Link";
                 }
             }, { signal });
 
-            // 4. Google OAuth (Popup with Automatic Redirect Fallback for Mobile/WebViews)
+            // 4. Google OAuth (Popup with Automatic Redirect Fallback)
             root.querySelectorAll(".google-trigger").forEach((btn) => {
                 btn.addEventListener("click", async () => {
                     if (isAuthenticating) return;
                     clearMessages();
                     const boxId = btn.closest("form")?.id === "register-form" ? "reg-msg" : "login-msg";
+
+                    if (!navigator.onLine) {
+                        return showMsg(boxId, classifyError({}, "No Internet Connection"));
+                    }
+
                     setAuthBusy(true, "Connecting to Google...");
 
                     try {
                         const res = await au.signInWithPopup(auth, googleProvider);
                         await finalizeGoogleUser(res.user);
                     } catch (err) {
-                        const code = err?.code || "";
+                        const code = String(err?.code || "").toLowerCase();
 
                         if (
                             (code === "auth/popup-blocked" || code === "auth/operation-not-supported-in-this-environment") &&
                             typeof au.signInWithRedirect === "function"
                         ) {
-                            showMsg(boxId, "Redirecting to Google sign-in...", "info");
+                            showMsg(boxId, {
+                                type: "info",
+                                icon: "fa-arrow-up-right-from-square",
+                                title: "Redirecting to Google",
+                                detail: "Opening Google sign-in in this tab...",
+                                code: "auth/redirect-fallback"
+                            });
                             try {
                                 await au.signInWithRedirect(auth, googleProvider);
                                 return;
-                            } catch {}
+                            } catch (redirErr) {
+                                showMsg(boxId, classifyError(redirErr, "Google Redirect Failed"));
+                                setAuthBusy(false);
+                                return;
+                            }
                         }
 
-                        const map = {
-                            "auth/popup-closed-by-user": "Google sign-in was cancelled.",
-                            "auth/cancelled-popup-request": "Sign-in request was interrupted. Please try again.",
-                            "auth/popup-blocked": "Popup was blocked by your browser. Allow popups for this site and try again.",
-                            "auth/account-exists-with-different-credential": "An account with this email already exists. Sign in with your email and password instead.",
-                            "auth/unauthorized-domain": "This domain isn't authorized for Google Sign-In in Firebase Console (add it under Authentication → Settings → Authorized domains).",
-                            "auth/network-request-failed": "Network error. Check your internet connection."
-                        };
-                        showMsg(boxId, map[code] || "Google sign-in failed. Please try again.", "error");
+                        showMsg(boxId, classifyError(err, "Google Sign-In Failed"));
                         setAuthBusy(false);
                     }
                 }, { signal });
