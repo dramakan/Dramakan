@@ -128,9 +128,56 @@
             text-transform: uppercase;
             display: inline-flex;
             align-items: center;
-            gap: 6px;
+            gap: 7px;
+            font-variant-numeric: tabular-nums;
         }
         .stage-badge i { font-size: 0.68rem; }
+        .stage-badge.is-upcoming {
+            text-transform: none;
+            letter-spacing: 0.01em;
+            color: #f4f2ee;
+            border-color: rgba(242, 185, 75, 0.42);
+            background: rgba(14, 14, 18, 0.82);
+        }
+        .stage-rank-tag {
+            padding: 2px 7px;
+            border-radius: 999px;
+            background: var(--vybe-grad);
+            color: var(--ink);
+            font-size: 0.66rem;
+            font-weight: 800;
+            letter-spacing: 0.02em;
+        }
+
+        .v-btn.is-countdown {
+            background: linear-gradient(135deg, rgba(242, 185, 75, 0.22), rgba(242, 185, 75, 0.1));
+            border: 1px solid var(--border-hi);
+            color: var(--yellow);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            font-variant-numeric: tabular-nums;
+        }
+        .v-btn.is-countdown:hover {
+            background: linear-gradient(135deg, rgba(242, 185, 75, 0.3), rgba(242, 185, 75, 0.16));
+        }
+
+        .v-soon-pill {
+            position: absolute;
+            top: 8px;
+            left: 8px;
+            z-index: 2;
+            padding: 3px 8px;
+            border-radius: 999px;
+            background: rgba(10, 10, 14, 0.82);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid var(--border-hi);
+            color: var(--yellow);
+            font-size: 0.63rem;
+            font-weight: 800;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+        }
 
         .stage-dots { display: flex; gap: 6px; }
         .stage-dot {
@@ -682,14 +729,43 @@
     <script type="module" data-page-script="home">
         "use strict";
 
-        let ac = null, heroTimer = null, dataObs = null, sentObs = null, hotRo = null;
+        let ac = null, heroTimer = null, countdownTimer = null, dataObs = null, sentObs = null, hotRo = null;
 
         function unmount() {
             ac?.abort(); ac = null;
             clearInterval(heroTimer); heroTimer = null;
+            clearInterval(countdownTimer); countdownTimer = null;
             dataObs?.disconnect(); dataObs = null;
             sentObs?.disconnect(); sentObs = null;
             hotRo?.disconnect(); hotRo = null;
+        }
+
+        const UNRELEASED_STATUSES = new Set(["Rumored", "Planned", "In Production", "Post Production"]);
+
+        function getReleaseInfo(item) {
+            const rawDate = item?.release_date || item?.first_air_date || "";
+            const releaseMs = rawDate ? new Date(`${rawDate}T00:00:00`).getTime() : NaN;
+            const hasFutureDate = Number.isFinite(releaseMs) && releaseMs > Date.now();
+            const isUnreleasedStatus = UNRELEASED_STATUSES.has(item?.status || "");
+            const isUpcoming = hasFutureDate || isUnreleasedStatus;
+            const isMovie = item?.media_type === "movie" || (!item?.media_type && Boolean(item?.release_date));
+            const label = isMovie ? "In theaters in" : "Premieres in";
+            const formattedDate = Number.isFinite(releaseMs)
+                ? new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", year: "numeric" }).format(releaseMs)
+                : "TBA";
+
+            return { isUpcoming, hasFutureDate, releaseMs, rawDate, label, formattedDate };
+        }
+
+        function formatCountdown(targetMs) {
+            const diff = Math.max(0, targetMs - Date.now());
+            const totalSec = Math.floor(diff / 1000);
+            const days = Math.floor(totalSec / 86400);
+            const hours = Math.floor((totalSec % 86400) / 3600);
+            const mins = Math.floor((totalSec % 3600) / 60);
+            const secs = totalSec % 60;
+            const pad = (n) => String(n).padStart(2, "0");
+            return days > 0 ? `${days}d ${pad(hours)}:${pad(mins)}:${pad(secs)}` : `${pad(hours)}:${pad(mins)}:${pad(secs)}`;
         }
 
         async function mount(root, Vybe) {
@@ -723,6 +799,7 @@
                     const yr = (it.release_date || it.first_air_date || "").slice(0, 4);
                     const score = it.vote_average > 0 ? `★ ${it.vote_average.toFixed(1)}` : "";
                     const inList = set.has(id);
+                    const rel = getReleaseInfo(it);
 
                     const card = document.createElement("div");
                     card.className = "v-card";
@@ -730,14 +807,20 @@
                     card.dataset.title = title;
                     card.dataset.img = poster;
 
+                    const badgeHtml = ranked && idx < 10
+                        ? `<span class="v-rank-pill">#${String(idx + 1).padStart(2, "0")}</span>`
+                        : (rel.isUpcoming ? `<span class="v-soon-pill">Soon</span>` : "");
+
                     const a = document.createElement("a");
                     a.href = `vybewatch.html?id=${encodeURIComponent(id)}`;
-                    a.innerHTML = `<div class="v-poster">${ranked && idx < 10 ? `<span class="v-rank-pill">#${String(idx + 1).padStart(2, "0")}</span>` : ""}<img src="${poster}" alt="" loading="lazy" decoding="async"></div><div class="v-title"></div><div class="v-sub"></div>`;
+                    a.innerHTML = `<div class="v-poster">${badgeHtml}<img src="${poster}" alt="" loading="lazy" decoding="async"></div><div class="v-title"></div><div class="v-sub"></div>`;
                     const img = a.querySelector("img");
                     img.alt = title;
                     img.addEventListener("error", () => { img.src = "default-poster.jpg"; }, { once: true });
                     a.querySelector(".v-title").textContent = title;
-                    a.querySelector(".v-sub").textContent = [yr, score].filter(Boolean).join(" · ") || "HD";
+                    a.querySelector(".v-sub").textContent = rel.isUpcoming
+                        ? `Coming ${rel.formattedDate}`
+                        : ([yr, score].filter(Boolean).join(" · ") || "HD");
 
                     const btn = document.createElement("button");
                     btn.type = "button";
@@ -765,14 +848,17 @@
                 if (!railEl) return;
                 const frag = document.createDocumentFragment();
                 items.filter((x) => x.backdrop_path).slice(0, 10).forEach((it) => {
+                    const rel = getReleaseInfo(it);
                     const a = document.createElement("a");
                     a.href = `vybewatch.html?id=${encodeURIComponent(it.id)}`;
                     a.className = "wide-card";
-                    a.innerHTML = `<img src="${Vybe.IMG}/w780${it.backdrop_path}" alt="" loading="lazy"><div class="wide-overlay"><h3></h3><span></span></div>`;
+                    a.innerHTML = `${rel.isUpcoming ? '<span class="v-soon-pill">Coming Soon</span>' : ""}<img src="${Vybe.IMG}/w780${it.backdrop_path}" alt="" loading="lazy"><div class="wide-overlay"><h3></h3><span></span></div>`;
                     const title = it.title || it.name || "Featured";
                     a.querySelector("img").alt = title;
                     a.querySelector("h3").textContent = title;
-                    a.querySelector("span").textContent = `${(it.release_date || it.first_air_date || "").slice(0, 4)} · ★ ${it.vote_average ? it.vote_average.toFixed(1) : "HD"}`;
+                    a.querySelector("span").textContent = rel.isUpcoming
+                        ? `Releases ${rel.formattedDate}`
+                        : `${(it.release_date || it.first_air_date || "").slice(0, 4)} · ★ ${it.vote_average ? it.vote_average.toFixed(1) : "HD"}`;
                     frag.appendChild(a);
                 });
                 railEl.innerHTML = "";
@@ -902,6 +988,50 @@
                 }
             }
 
+            function applySpotlightAction(d, idx) {
+                clearInterval(countdownTimer);
+                countdownTimer = null;
+
+                const badge = $("stageBadge");
+                const playBtn = $("stagePlay");
+                const rel = getReleaseInfo(d);
+
+                if (rel.isUpcoming) {
+                    badge.classList.add("is-upcoming");
+                    playBtn.classList.remove("v-btn-primary");
+                    playBtn.classList.add("is-countdown");
+                    playBtn.href = "#";
+                    playBtn.dataset.upcoming = "1";
+                    playBtn.dataset.releaseDate = rel.formattedDate;
+                    playBtn.innerHTML = `<i class="fas fa-stopwatch"></i> Countdown`;
+
+                    const updateTick = () => {
+                        if (rel.hasFutureDate && rel.releaseMs <= Date.now()) {
+                            applySpotlightAction(d, idx);
+                            return;
+                        }
+                        const timerText = rel.hasFutureDate
+                            ? `${rel.label} ${formatCountdown(rel.releaseMs)}`
+                            : "Coming Soon";
+                        badge.innerHTML = `<span class="stage-rank-tag">No. ${idx + 1}</span><span>${timerText}</span>`;
+                    };
+
+                    updateTick();
+                    if (rel.hasFutureDate) {
+                        countdownTimer = setInterval(updateTick, 1000);
+                    }
+                } else {
+                    badge.classList.remove("is-upcoming");
+                    badge.innerHTML = `<i class="fas fa-sparkles"></i> ${d.media_type === "movie" ? "Featured Film" : "Featured Series"}`;
+                    playBtn.classList.remove("is-countdown");
+                    playBtn.classList.add("v-btn-primary");
+                    playBtn.href = `vybewatch.html?id=${encodeURIComponent(d.id)}`;
+                    delete playBtn.dataset.upcoming;
+                    delete playBtn.dataset.releaseDate;
+                    playBtn.innerHTML = `<i class="fas fa-play"></i> Watch Now`;
+                }
+            }
+
             function showSpotlight(idx, animateGlider = true) {
                 if (!spotlight.length) return;
                 activeIdx = (idx + spotlight.length) % spotlight.length;
@@ -909,13 +1039,14 @@
                 const title = d.title || d.name || "Featured";
                 const yr = (d.release_date || d.first_air_date || "2026").slice(0, 4);
                 const inList = Vybe.savedIds().has(String(d.id));
+                const rel = getReleaseInfo(d);
 
                 stageTrailer.classList.remove("on");
                 stageTrailer.innerHTML = "";
 
                 crossfadeBackdrop(`${Vybe.IMG}/w1280${d.backdrop_path}`, title);
+                applySpotlightAction(d, activeIdx);
 
-                $("stageBadge").innerHTML = `<i class="fas fa-sparkles"></i> ${d.media_type === "movie" ? "Featured Film" : "Featured Series"}`;
                 const slot = $("stageTitleSlot");
                 if (d.logo?.file_path) {
                     slot.innerHTML = `<img class="stage-logo" src="${Vybe.IMG}/w500${d.logo.file_path}" alt="">`;
@@ -925,9 +1056,8 @@
                     slot.querySelector("h1").textContent = title;
                 }
 
-                $("stageMeta").innerHTML = `<span class="star">★ ${d.vote_average ? d.vote_average.toFixed(1) : "NR"}</span><span>·</span><span>${yr}</span><span class="tag">HD</span>`;
+                $("stageMeta").innerHTML = `<span class="star">★ ${d.vote_average ? d.vote_average.toFixed(1) : "NR"}</span><span>·</span><span>${yr}</span><span class="tag">${rel.isUpcoming ? "UPCOMING" : "HD"}</span>`;
                 $("stageDesc").textContent = d.overview || "";
-                $("stagePlay").href = `vybewatch.html?id=${encodeURIComponent(d.id)}`;
 
                 const saveBtn = $("stageSave");
                 saveBtn.classList.toggle("active", inList);
@@ -965,6 +1095,14 @@
                 bentoHero.classList.remove("paused");
             }, { signal });
 
+            $("stagePlay")?.addEventListener("click", (e) => {
+                const btn = e.currentTarget;
+                if (btn.dataset.upcoming === "1") {
+                    e.preventDefault();
+                    Vybe.toast(`Releases ${btn.dataset.releaseDate} — Save to My List to track it`);
+                }
+            }, { signal });
+
             $("stageSave")?.addEventListener("click", (e) => {
                 const b = e.currentTarget;
                 if (b.dataset.id) Vybe.toggleMyList(b, b.dataset.t, b.dataset.i, `vybewatch.html?id=${b.dataset.id}`, b.dataset.id);
@@ -979,8 +1117,17 @@
                 const item = e.target.closest(".hot-item");
                 if (!item) return;
                 const i = +item.dataset.idx;
-                if (i === activeIdx) Vybe.navigate(`vybewatch.html?id=${encodeURIComponent(spotlight[i].id)}`);
-                else { showSpotlight(i, true); resetAuto(); }
+                if (i === activeIdx) {
+                    const rel = getReleaseInfo(spotlight[i]);
+                    if (rel.isUpcoming) {
+                        Vybe.toast(`Releases ${rel.formattedDate} — Not available to stream yet`);
+                    } else {
+                        Vybe.navigate(`vybewatch.html?id=${encodeURIComponent(spotlight[i].id)}`);
+                    }
+                } else {
+                    showSpotlight(i, true);
+                    resetAuto();
+                }
             }, { signal });
 
             let sx = 0;
@@ -1140,6 +1287,9 @@
                     const mt = item.media_type === "movie" ? "movie" : "tv";
                     try {
                         const d = await fetch(`${Vybe.API}/${mt}/${item.id}?api_key=${Vybe.KEY}&append_to_response=images,videos`, { signal }).then((r) => r.json());
+                        item.status = d.status || "";
+                        item.release_date = d.release_date || item.release_date;
+                        item.first_air_date = d.first_air_date || item.first_air_date;
                         item.logo = d.images?.logos?.find((l) => l.iso_639_1 === "en") || d.images?.logos?.[0];
                         const vids = d.videos?.results || [];
                         item.trailer = (vids.find((v) => v.type === "Trailer" && v.site === "YouTube") || vids.find((v) => v.site === "YouTube"))?.key || "";
@@ -1156,6 +1306,8 @@
                 const hFrag = document.createDocumentFragment();
 
                 spotlight.forEach((it, idx) => {
+                    const rel = getReleaseInfo(it);
+
                     const dot = document.createElement("button");
                     dot.type = "button";
                     dot.className = "stage-dot";
@@ -1168,10 +1320,12 @@
                     row.className = "hot-item";
                     row.dataset.idx = String(idx);
                     const title = it.title || it.name || "Untitled";
-                    row.innerHTML = `<img src="${it.poster_path ? Vybe.IMG + "/w154" + it.poster_path : "default-poster.jpg"}" alt=""><div class="hot-info"><h3></h3><p></p></div><span class="hot-go"><i class="fas fa-play"></i></span>`;
+                    row.innerHTML = `<img src="${it.poster_path ? Vybe.IMG + "/w154" + it.poster_path : "default-poster.jpg"}" alt=""><div class="hot-info"><h3></h3><p></p></div><span class="hot-go"><i class="fas ${rel.isUpcoming ? "fa-clock" : "fa-play"}"></i></span>`;
                     row.querySelector("img").alt = title;
                     row.querySelector("h3").textContent = title;
-                    row.querySelector("p").textContent = `${it.media_type === "movie" ? "Film" : "Series"} · ★ ${it.vote_average ? it.vote_average.toFixed(1) : "HD"}`;
+                    row.querySelector("p").textContent = rel.isUpcoming
+                        ? `Coming ${rel.formattedDate}`
+                        : `${it.media_type === "movie" ? "Film" : "Series"} · ★ ${it.vote_average ? it.vote_average.toFixed(1) : "HD"}`;
                     hFrag.appendChild(row);
                 });
 
