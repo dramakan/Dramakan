@@ -866,60 +866,113 @@
             }
 
             // Continue Watching
+            const fmtLeft = (cur, dur) => {
+                const m = Math.ceil(Math.max(0, dur - cur) / 60);
+                return m >= 60 ? `${Math.floor(m / 60)}h ${m % 60}m left` : m > 0 ? `${m}m left` : "";
+            };
+
             function renderCW() {
                 const sec = $("cwSection"), rail = $("cwRail");
                 if (!sec || !rail) return;
                 let items = [];
                 try {
-                    items = Object.values(JSON.parse(localStorage.getItem("dramakan_history")) || {})
-                        .filter((x) => x?.link && x?.title && !x.link.toLowerCase().includes("index.html"))
+                    items = Object.entries(JSON.parse(localStorage.getItem("dramakan_history") || "{}"))
+                        .map(([k, v]) => (v ? { ...v, _k: k, id: String(v.id || v.dramaId || k) } : null))
+                        .filter((x) => x?.id && x?.title && !(x.link || "").toLowerCase().includes("index.html"))
                         .sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0))
                         .slice(0, 12);
                 } catch {}
 
                 sec.hidden = !items.length;
-                if (!items.length) return;
+                if (!items.length) { rail.innerHTML = ""; return; }
 
                 const frag = document.createDocumentFragment();
                 items.forEach((it) => {
+                    const isMov = Boolean(it.isMovie || it.computedIsMovie || it.media_type === "movie" || it.type === "movie");
+                    const dur = Number(it.duration) || 0, cur = Number(it.currentTime) || 0;
+                    const rawPct = dur > 0 ? Math.round((cur / dur) * 100) : (Number(it.progress) || 0);
+                    const pct = Math.min(Math.max(rawPct || 8, 6), 100);
+                    const status = it.ended || rawPct >= 98 ? "Watched" : (dur > 0 && cur > 0 ? fmtLeft(cur, dur) : (rawPct > 0 ? `${rawPct}%` : ""));
+                    const sub = isMov ? (status ? `Movie · ${status}` : "Continue Movie") : [`S${it.season || 1} · E${it.episode || 1}`, status].filter(Boolean).join(" · ");
+                    const thumb = it.backdrop_path ? `${Vybe.IMG}/w500${it.backdrop_path}` : (it.backdrop || it.img || "default-poster.jpg");
+
                     const card = document.createElement("div");
                     card.className = "v-cw";
-                    card.dataset.href = (it.link || "").replace(/^watch\.html/i, "vybewatch.html");
-                    const thumb = it.backdrop_path ? `${Vybe.IMG}/w500${it.backdrop_path}` : (it.backdrop || it.img || "default-poster.jpg");
-                    const pct = Math.min(Math.max(it.progress || 40, 8), 96);
+                    card.dataset.href = (it.link || `vybewatch.html?id=${encodeURIComponent(it.id)}`).replace(/^watch\.html/i, "vybewatch.html");
                     card.innerHTML = `
                         <div class="v-cw-thumb">
-                            <img src="${thumb}" alt="" loading="lazy">
-                            <button type="button" class="v-del" data-del-id="${it.id || ""}" aria-label="Remove"><i class="fas fa-xmark"></i></button>
+                            <img src="" alt="" loading="lazy">
+                            <button type="button" class="v-del" aria-label="Remove"><i class="fas fa-xmark"></i></button>
                             <div class="v-cw-bar"><div class="v-cw-fill" style="width:${pct}%"></div></div>
                         </div>
                         <div class="v-title"></div>
                         <div class="v-sub"></div>`;
-                    card.querySelector("img").addEventListener("error", (e) => { e.target.src = it.img || "default-poster.jpg"; }, { once: true });
+                    const img = card.querySelector("img");
+                    img.src = thumb;
+                    img.alt = it.title;
+                    img.addEventListener("error", () => { img.src = it.img || "default-poster.jpg"; }, { once: true });
+                    const del = card.querySelector(".v-del");
+                    del.dataset.delId = it.id;
+                    del.dataset.delKey = it._k;
                     card.querySelector(".v-title").textContent = it.title;
-                    card.querySelector(".v-sub").textContent = it.computedIsMovie ? "Continue Movie" : `S${it.season || 1} · E${it.episode || 1}`;
+                    card.querySelector(".v-sub").textContent = sub;
                     frag.appendChild(card);
                 });
                 rail.innerHTML = "";
                 rail.appendChild(frag);
             }
 
+            let cwUid = null;
+            async function pullCloudCW(fb, uid) {
+                if (!uid || cwUid === uid || !fb.fs?.getDocs) return;
+                cwUid = uid;
+                try {
+                    const snap = await fb.fs.getDocs(fb.fs.collection(fb.db, "users", uid, "history"));
+                    if (signal.aborted) return;
+                    const hist = JSON.parse(localStorage.getItem("dramakan_history") || "{}");
+                    let changed = false;
+                    snap.forEach((d) => {
+                        const h = d.data(), id = String(h?.id || h?.dramaId || d.id);
+                        if (h?.title && (!hist[id] || (h.timestamp || 0) >= (hist[id].timestamp || 0))) {
+                            hist[id] = { ...hist[id], ...h, id, dramaId: id };
+                            changed = true;
+                        }
+                    });
+                    if (changed) {
+                        localStorage.setItem("dramakan_history", JSON.stringify(hist));
+                        renderCW();
+                    }
+                } catch {}
+            }
+
             renderCW();
+            Vybe.getFb?.().then((fb) => {
+                if (signal.aborted || !fb?.auth) return;
+                if (fb.auth.currentUser) pullCloudCW(fb, fb.auth.currentUser.uid);
+                else if (fb.au?.onAuthStateChanged) {
+                    const unsub = fb.au.onAuthStateChanged(fb.auth, (u) => { if (u) { unsub(); pullCloudCW(fb, u.uid); } });
+                    signal.addEventListener("abort", () => { try { unsub(); } catch {} }, { once: true });
+                }
+            }).catch(() => {});
+
             window.addEventListener("vybe:history", renderCW, { signal });
+            window.addEventListener("storage", (e) => { if (e.key === "dramakan_history") renderCW(); }, { signal });
 
             $("cwRail")?.addEventListener("click", async (e) => {
                 const del = e.target.closest("[data-del-id]");
                 if (del) {
                     e.stopPropagation();
-                    const id = del.dataset.delId;
+                    const id = del.dataset.delId, key = del.dataset.delKey;
                     const hist = JSON.parse(localStorage.getItem("dramakan_history") || "{}");
                     delete hist[id];
+                    if (key) delete hist[key];
                     localStorage.setItem("dramakan_history", JSON.stringify(hist));
                     try {
                         const fb = await Vybe.getFb();
                         if (fb.auth.currentUser) await fb.fs.deleteDoc(fb.fs.doc(fb.db, "users", fb.auth.currentUser.uid, "history", String(id)));
                     } catch {}
                     renderCW();
+                    window.dispatchEvent(new CustomEvent("vybe:history"));
                     Vybe.toast("Removed from Continue Watching");
                     return;
                 }
