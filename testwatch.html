@@ -1,0 +1,1885 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>VYBE — Liquid Glass Native Player</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/hls.js@1.7.4/dist/hls.min.js" defer></script>
+    <script src="https://cdn.dashjs.org/latest/modern/umd/dash.all.min.js" defer></script>
+    <style>
+        :root {
+            --bg: #070709;
+            --glass-bg: rgba(20, 20, 26, 0.62);
+            --glass-hi: rgba(255, 255, 255, 0.065);
+            --border: rgba(255, 255, 255, 0.1);
+            --border-hi: rgba(242, 185, 75, 0.42);
+            --shine: inset 0 1px 0 rgba(255, 255, 255, 0.14), inset 0 -1px 0 rgba(0, 0, 0, 0.35);
+            --text: #f5f3ef;
+            --muted: #9b9790;
+            --yellow: #f2b94b;
+            --orange: #f07d38;
+            --grad: linear-gradient(135deg, #f2b94b 0%, #f07d38 100%);
+            --green: #34d399;
+            --red: #f87171;
+            --ease: cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        [hidden] { display: none !important; }
+
+        body {
+            min-height: 100dvh;
+            background:
+                radial-gradient(ellipse 65% 45% at 15% 0%, rgba(242, 185, 75, 0.13), transparent 60%),
+                radial-gradient(ellipse 55% 40% at 90% 10%, rgba(240, 125, 56, 0.09), transparent 55%),
+                var(--bg);
+            color: var(--text);
+            font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+            padding: 16px clamp(12px, 2.5vw, 28px) 52px;
+            overflow-x: clip;
+        }
+
+        .dim-veil {
+            position: fixed;
+            inset: 0;
+            z-index: 40;
+            background: rgba(2, 2, 4, 0.92);
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.35s var(--ease);
+        }
+        body.lights-off .dim-veil { opacity: 1; pointer-events: auto; }
+        body.lights-off .cinema-col { position: relative; z-index: 50; }
+
+        .app {
+            max-width: 1460px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .liquid-glass {
+            background: var(--glass-bg);
+            backdrop-filter: blur(28px) saturate(165%);
+            -webkit-backdrop-filter: blur(28px) saturate(165%);
+            border: 1px solid var(--border);
+            box-shadow: var(--shine), 0 24px 56px -20px rgba(0, 0, 0, 0.85);
+            border-radius: 26px;
+        }
+
+        /* HEADER */
+        .topbar {
+            padding: 12px 18px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            font-family: "Bricolage Grotesque", sans-serif;
+            font-size: 1.28rem;
+            font-weight: 800;
+            letter-spacing: -0.025em;
+        }
+
+        .brand-mark {
+            width: 36px;
+            height: 36px;
+            border-radius: 12px;
+            background: var(--grad);
+            color: #070709;
+            display: grid;
+            place-items: center;
+            font-size: 1.1rem;
+            box-shadow: 0 8px 22px rgba(242, 185, 75, 0.38);
+        }
+
+        .brand span {
+            background: var(--grad);
+            -webkit-background-clip: text;
+            color: transparent;
+        }
+
+        .top-pills { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+        .pill {
+            padding: 6px 13px;
+            border-radius: 999px;
+            font-size: 0.74rem;
+            font-weight: 700;
+            border: 1px solid var(--border);
+            background: var(--glass-hi);
+            color: var(--muted);
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .pill.direct { background: rgba(52, 211, 153, 0.14); border-color: rgba(52, 211, 153, 0.35); color: var(--green); }
+        .pill.embed { background: rgba(242, 185, 75, 0.14); border-color: var(--border-hi); color: var(--yellow); }
+        .pill.error { background: rgba(248, 113, 113, 0.14); border-color: rgba(248, 113, 113, 0.35); color: var(--red); }
+
+        /* STREAM BAR */
+        .stream-bar {
+            padding: 14px 16px;
+            display: grid;
+            grid-template-columns: 1.8fr 112px 1fr 80px 80px auto;
+            gap: 10px;
+            align-items: end;
+        }
+
+        .field { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+        .field label {
+            font-size: 0.67rem;
+            font-weight: 800;
+            color: var(--muted);
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+        }
+        .field input,
+        .field select {
+            height: 40px;
+            padding: 0 13px;
+            border-radius: 13px;
+            border: 1px solid var(--border);
+            background: rgba(7, 7, 10, 0.65);
+            color: var(--text);
+            font: inherit;
+            font-size: 0.85rem;
+            outline: none;
+            transition: border-color 0.16s ease, background 0.16s ease;
+        }
+        .field input:focus,
+        .field select:focus { border-color: var(--border-hi); background: rgba(7, 7, 10, 0.88); }
+
+        .btn {
+            height: 40px;
+            padding: 0 18px;
+            border: none;
+            border-radius: 13px;
+            background: var(--grad);
+            color: #070709;
+            font: inherit;
+            font-size: 0.84rem;
+            font-weight: 800;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            white-space: nowrap;
+            transition: transform 0.18s var(--ease), opacity 0.16s, box-shadow 0.18s;
+        }
+        .btn:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 10px 24px -8px rgba(242, 185, 75, 0.55); }
+        .btn:active:not(:disabled) { transform: scale(0.96); }
+        .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+        .btn-glass {
+            background: var(--glass-hi);
+            border: 1px solid var(--border);
+            color: var(--text);
+            font-weight: 700;
+            box-shadow: var(--shine);
+        }
+        .btn-glass:hover:not(:disabled) { border-color: var(--border-hi); color: var(--yellow); box-shadow: none; }
+        .btn-glass.active { background: var(--grad); color: #070709; border-color: transparent; }
+
+        /* BENTO */
+        .bento {
+            display: grid;
+            grid-template-columns: minmax(0, 1.88fr) minmax(300px, 370px);
+            gap: 16px;
+            align-items: start;
+        }
+        .cinema-col { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+
+        /* VYBE LIQUID GLASS PLAYER */
+        .vybe-player {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 16 / 9;
+            background: #030305;
+            border-radius: 28px;
+            overflow: hidden;
+            border: 1px solid var(--border-hi);
+            box-shadow: var(--shine), 0 32px 72px -20px rgba(0, 0, 0, 0.94), 0 0 60px -24px rgba(242, 185, 75, 0.22);
+            user-select: none;
+            outline: none;
+        }
+        .vybe-player:fullscreen { border-radius: 0; border: none; }
+        .vybe-player video,
+        .vybe-player iframe {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            border: none;
+            background: #000;
+        }
+
+        /* FLOATING TOP OVERLAY */
+        .vp-top {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 12;
+            padding: 14px 16px 28px;
+            background: linear-gradient(180deg, rgba(5, 5, 8, 0.82) 0%, transparent 100%);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            pointer-events: none;
+            transition: opacity 0.25s ease;
+        }
+        .vp-top > * { pointer-events: auto; }
+        .vybe-player.controls-hidden .vp-top { opacity: 0; pointer-events: none; }
+
+        .vp-title-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 13px;
+            border-radius: 999px;
+            background: rgba(14, 14, 19, 0.65);
+            backdrop-filter: blur(18px);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            font-size: 0.78rem;
+            font-weight: 700;
+            color: var(--text);
+        }
+        .vp-title-pill .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green); }
+        .vp-watermark {
+            font-family: "Bricolage Grotesque", sans-serif;
+            font-size: 0.74rem;
+            font-weight: 700;
+            letter-spacing: 0.1em;
+            color: rgba(255, 255, 255, 0.34);
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            pointer-events: none;
+        }
+        .vp-watermark i { width: 4px; height: 4px; border-radius: 50%; background: var(--yellow); opacity: 0.75; }
+
+        /* CUSTOM SUBTITLE OVERLAY */
+        .vp-sub-layer {
+            position: absolute;
+            left: 5%;
+            right: 5%;
+            bottom: 12%;
+            z-index: 9;
+            pointer-events: none;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            transition: bottom 0.22s var(--ease);
+        }
+        .vybe-player:not(.controls-hidden) .vp-sub-layer {
+            bottom: max(18%, var(--sub-bottom, 12%));
+        }
+        .vp-sub-text {
+            display: inline-block;
+            max-width: 92%;
+            padding: 6px 14px;
+            border-radius: 10px;
+            line-height: 1.42;
+            font-weight: 600;
+            white-space: pre-line;
+            transition: font-size 0.12s, color 0.12s, background 0.12s;
+        }
+        .vp-sub-text:empty { display: none; }
+
+        /* PLACEHOLDER & CINEMA LOADER */
+        .vp-placeholder {
+            position: absolute;
+            inset: 0;
+            z-index: 5;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            color: var(--muted);
+            font-size: 0.92rem;
+            text-align: center;
+            padding: 24px;
+            background: radial-gradient(circle at 50% 45%, rgba(242, 185, 75, 0.09), #040406 70%);
+        }
+        .vp-placeholder i { font-size: 2.1rem; color: var(--yellow); opacity: 0.85; }
+
+        .vp-loader {
+            position: absolute;
+            inset: 0;
+            z-index: 16;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 14px;
+            background: radial-gradient(circle at 50% 45%, rgba(242, 185, 75, 0.14), #050508 72%);
+            backdrop-filter: blur(16px);
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+        }
+        .vp-loader.active { opacity: 1; pointer-events: auto; }
+        .vp-logo-ring {
+            position: relative;
+            width: 66px;
+            height: 66px;
+            border-radius: 50%;
+            display: grid;
+            place-items: center;
+            background: rgba(14, 14, 18, 0.85);
+            border: 1px solid rgba(242, 185, 75, 0.34);
+            box-shadow: 0 0 38px rgba(242, 185, 75, 0.25);
+        }
+        .vp-logo-ring::after {
+            content: "";
+            position: absolute;
+            inset: -5px;
+            border-radius: 50%;
+            border: 2.5px solid transparent;
+            border-top-color: var(--yellow);
+            border-right-color: var(--orange);
+            animation: spin 1.05s cubic-bezier(0.55, 0.15, 0.45, 0.85) infinite;
+        }
+        .vp-logo-v {
+            font-family: "Bricolage Grotesque", sans-serif;
+            font-size: 1.65rem;
+            font-weight: 800;
+            background: var(--grad);
+            -webkit-background-clip: text;
+            color: transparent;
+        }
+        .vp-eq { display: inline-flex; align-items: flex-end; gap: 4px; height: 14px; }
+        .vp-eq span { width: 3px; border-radius: 99px; background: var(--grad); animation: vpEq 0.95s ease-in-out infinite; }
+        .vp-eq span:nth-child(2) { animation-delay: 0.15s; }
+        .vp-eq span:nth-child(3) { animation-delay: 0.3s; }
+        .vp-eq span:nth-child(4) { animation-delay: 0.45s; }
+        .vp-loader-txt { font-size: 0.76rem; font-weight: 700; letter-spacing: 0.06em; color: rgba(244, 242, 238, 0.88); text-transform: uppercase; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        @keyframes vpEq { 0%, 100% { height: 4px; opacity: 0.45; } 50% { height: 14px; opacity: 1; } }
+
+        /* HUD FEEDBACK */
+        .vp-hud {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0.9);
+            z-index: 11;
+            padding: 10px 18px;
+            border-radius: 999px;
+            background: rgba(12, 12, 16, 0.82);
+            backdrop-filter: blur(18px);
+            border: 1px solid var(--border-hi);
+            box-shadow: var(--shine);
+            color: var(--text);
+            font-size: 0.88rem;
+            font-weight: 800;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.18s ease, transform 0.18s ease;
+        }
+        .vp-hud.left { left: 22%; }
+        .vp-hud.right { left: 78%; }
+        .vp-hud.show { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+        .vp-hud i { color: var(--yellow); }
+
+        /* LIQUID GLASS FLOATING CONTROL DOCK */
+        .vp-controls-wrap {
+            position: absolute;
+            left: 14px;
+            right: 14px;
+            bottom: 14px;
+            z-index: 14;
+            padding: 10px 14px 12px;
+            border-radius: 20px;
+            background: rgba(14, 14, 19, 0.72);
+            backdrop-filter: blur(26px) saturate(165%);
+            -webkit-backdrop-filter: blur(26px) saturate(165%);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            box-shadow: var(--shine), 0 16px 36px rgba(0, 0, 0, 0.75);
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            transition: opacity 0.25s var(--ease), transform 0.25s var(--ease);
+        }
+        .vybe-player.controls-hidden .vp-controls-wrap {
+            opacity: 0;
+            transform: translateY(10px);
+            pointer-events: none;
+        }
+
+        .vp-seek-wrap { position: relative; height: 14px; display: flex; align-items: center; cursor: pointer; }
+        .vp-seek-track { position: relative; width: 100%; height: 5px; border-radius: 99px; background: rgba(255, 255, 255, 0.2); overflow: hidden; transition: height 0.15s ease; }
+        .vp-seek-wrap:hover .vp-seek-track { height: 7px; }
+        .vp-seek-buf { position: absolute; inset: 0 auto 0 0; width: 0%; background: rgba(255, 255, 255, 0.36); }
+        .vp-seek-fill { position: absolute; inset: 0 auto 0 0; width: 0%; background: var(--grad); }
+
+        .vp-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+        .vp-left, .vp-right { display: flex; align-items: center; gap: 5px; }
+
+        .vp-btn {
+            height: 34px;
+            min-width: 34px;
+            padding: 0 9px;
+            border-radius: 11px;
+            border: 1px solid transparent;
+            background: rgba(255, 255, 255, 0.06);
+            color: var(--text);
+            font: inherit;
+            font-size: 0.78rem;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            cursor: pointer;
+            transition: background 0.15s, border-color 0.15s, color 0.15s;
+        }
+        .vp-btn:hover { background: rgba(242, 185, 75, 0.16); border-color: var(--border-hi); color: var(--yellow); }
+        .vp-btn.active { background: var(--grad); color: #070709; }
+
+        .vp-time { font-size: 0.76rem; font-weight: 700; color: rgba(244, 242, 238, 0.9); margin-left: 4px; font-variant-numeric: tabular-nums; }
+        .vp-vol { width: 66px; accent-color: var(--yellow); cursor: pointer; }
+
+        /* POPOVER MENUS & SUBTITLE EDITOR */
+        .vp-menu-wrap { position: relative; }
+        .vp-menu {
+            position: absolute;
+            right: 0;
+            bottom: calc(100% + 12px);
+            min-width: 210px;
+            max-height: 280px;
+            overflow-y: auto;
+            padding: 7px;
+            border-radius: 18px;
+            background: rgba(14, 14, 20, 0.92);
+            backdrop-filter: blur(28px) saturate(160%);
+            -webkit-backdrop-filter: blur(28px) saturate(160%);
+            border: 1px solid var(--border-hi);
+            box-shadow: var(--shine), 0 22px 48px rgba(0, 0, 0, 0.9);
+            display: none;
+            flex-direction: column;
+            gap: 4px;
+            z-index: 35;
+        }
+        .vp-menu.open { display: flex; }
+        .vp-menu.editor-menu { width: min(310px, 84vw); max-height: 390px; padding: 12px; gap: 10px; }
+
+        .vp-menu-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 3px 6px 6px;
+            border-bottom: 1px solid var(--border);
+            margin-bottom: 2px;
+        }
+        .vp-menu-title { font-size: 0.68rem; font-weight: 800; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
+        .vp-link-btn {
+            border: none;
+            background: rgba(242, 185, 75, 0.14);
+            color: var(--yellow);
+            font: inherit;
+            font-size: 0.7rem;
+            font-weight: 800;
+            padding: 3px 9px;
+            border-radius: 999px;
+            cursor: pointer;
+        }
+        .vp-link-btn:hover { background: var(--grad); color: #070709; }
+
+        .vp-opt {
+            width: 100%;
+            text-align: left;
+            padding: 7px 10px;
+            border: none;
+            border-radius: 10px;
+            background: transparent;
+            color: var(--text);
+            font: inherit;
+            font-size: 0.79rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+        .vp-opt:hover { background: rgba(242, 185, 75, 0.14); }
+        .vp-opt.active { background: var(--grad); color: #070709; font-weight: 800; }
+
+        /* SUBTITLE EDITOR CONTROLS */
+        .sub-ed-group { display: flex; flex-direction: column; gap: 5px; }
+        .sub-ed-row { display: flex; align-items: center; justify-content: space-between; font-size: 0.74rem; font-weight: 700; color: rgba(244, 242, 238, 0.85); }
+        .sub-ed-row span:last-child { color: var(--yellow); font-variant-numeric: tabular-nums; }
+        .sub-ed-range { width: 100%; accent-color: var(--yellow); cursor: pointer; }
+        .sub-swatches { display: flex; gap: 7px; }
+        .sub-swatch {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            border: 2px solid rgba(255, 255, 255, 0.25);
+            cursor: pointer;
+            transition: transform 0.15s, border-color 0.15s;
+        }
+        .sub-swatch.active { transform: scale(1.14); border-color: #fff; box-shadow: 0 0 0 2px var(--yellow); }
+        .sub-chips { display: grid; grid-template-columns: repeat(2, 1fr); gap: 5px; }
+        .sub-chip {
+            padding: 6px 8px;
+            border-radius: 9px;
+            border: 1px solid var(--border);
+            background: rgba(255, 255, 255, 0.04);
+            color: var(--muted);
+            font: inherit;
+            font-size: 0.72rem;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        .sub-chip.active { background: rgba(242, 185, 75, 0.2); border-color: var(--yellow); color: var(--text); }
+        .sub-sync-bar { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+        .sub-sync-bar button {
+            flex: 1;
+            height: 28px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            background: rgba(255, 255, 255, 0.05);
+            color: var(--text);
+            font: inherit;
+            font-size: 0.74rem;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        .sub-sync-bar button:hover { border-color: var(--border-hi); color: var(--yellow); }
+
+        /* DECK UNDER PLAYER */
+        .deck {
+            padding: 10px 14px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        .stepper {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px;
+            border-radius: 999px;
+            background: rgba(8, 8, 10, 0.65);
+            border: 1px solid var(--border);
+        }
+        .step-btn {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            border: none;
+            background: transparent;
+            color: var(--text);
+            cursor: pointer;
+            display: grid;
+            place-items: center;
+        }
+        .step-btn:hover:not(:disabled) { background: rgba(242, 185, 75, 0.18); color: var(--yellow); }
+        .step-btn:disabled { opacity: 0.3; cursor: not-allowed; }
+        .step-lbl { padding: 0 10px; font-size: 0.8rem; font-weight: 800; color: var(--yellow); }
+        .deck-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+        .deck-actions .btn { height: 36px; padding: 0 13px; font-size: 0.78rem; }
+
+        /* EPISODE DRAWER */
+        .ep-panel { padding: 16px; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+        .ep-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+        .ep-head h2 { font-family: "Bricolage Grotesque", sans-serif; font-size: 1.06rem; font-weight: 800; }
+        .ep-tools { display: flex; align-items: center; gap: 6px; }
+        .season-select {
+            height: 34px;
+            padding: 0 12px;
+            border-radius: 999px;
+            background: rgba(242, 185, 75, 0.12);
+            border: 1px solid var(--border-hi);
+            color: var(--text);
+            font: inherit;
+            font-size: 0.78rem;
+            font-weight: 700;
+            outline: none;
+            cursor: pointer;
+        }
+        .icon-btn {
+            width: 34px;
+            height: 34px;
+            border-radius: 11px;
+            border: 1px solid var(--border);
+            background: rgba(255, 255, 255, 0.05);
+            color: var(--yellow);
+            cursor: pointer;
+            display: grid;
+            place-items: center;
+        }
+        .icon-btn:hover { background: var(--grad); color: #070709; border-color: transparent; }
+
+        .ep-list { display: flex; flex-direction: column; gap: 8px; max-height: 440px; overflow-y: auto; padding-right: 4px; }
+        .ep-list.grid-mode { display: grid; grid-template-columns: repeat(auto-fill, minmax(52px, 1fr)); gap: 8px; }
+        .ep-row {
+            position: relative;
+            overflow: hidden;
+            width: 100%;
+            text-align: left;
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            padding: 10px 12px 12px;
+            border-radius: 15px;
+            background: rgba(255, 255, 255, 0.035);
+            border: 1px solid rgba(255, 255, 255, 0.04);
+            color: var(--text);
+            cursor: pointer;
+            transition: background 0.15s, border-color 0.15s;
+        }
+        .ep-row:hover { background: rgba(242, 185, 75, 0.1); border-color: var(--border); }
+        .ep-row.active { background: rgba(242, 185, 75, 0.16); border-color: var(--border-hi); }
+        .ep-num {
+            width: 32px;
+            height: 32px;
+            border-radius: 10px;
+            background: rgba(242, 185, 75, 0.12);
+            color: var(--yellow);
+            font-family: "Bricolage Grotesque", sans-serif;
+            font-size: 0.82rem;
+            font-weight: 800;
+            display: grid;
+            place-items: center;
+            flex-shrink: 0;
+        }
+        .ep-row.active .ep-num { background: var(--grad); color: #070709; }
+        .ep-meta { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+        .ep-meta strong { font-size: 0.84rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .ep-meta span { font-size: 0.72rem; color: var(--muted); }
+        .ep-row.active .ep-meta span { color: var(--yellow); font-weight: 700; }
+        .ep-prog { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: rgba(255, 255, 255, 0.06); }
+        .ep-prog i { display: block; height: 100%; width: 0%; background: var(--grad); transition: width 0.25s ease; }
+
+        .ep-list.grid-mode .ep-row { justify-content: center; padding: 10px 6px; }
+        .ep-list.grid-mode .ep-meta { display: none; }
+        .ep-list.grid-mode .ep-num { background: none; width: auto; height: auto; }
+        .ep-list.grid-mode .ep-row.active { background: var(--grad); }
+        .ep-list.grid-mode .ep-row.active .ep-num { color: #070709; }
+
+        /* CONTINUE WATCHING */
+        .section-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+        .section-head h2 { font-family: "Bricolage Grotesque", sans-serif; font-size: 1.05rem; font-weight: 800; display: flex; align-items: center; gap: 8px; }
+        .section-head h2 i { color: var(--yellow); }
+        .cw-panel { padding: 16px; }
+        .cw-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 12px; }
+        .cw-card {
+            position: relative;
+            overflow: hidden;
+            padding: 13px 14px 15px;
+            border-radius: 18px;
+            background: rgba(255, 255, 255, 0.035);
+            border: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            transition: border-color 0.16s, transform 0.16s var(--ease);
+        }
+        .cw-card:hover { border-color: var(--border-hi); transform: translateY(-2px); }
+        .cw-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+        .cw-title { font-size: 0.88rem; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .cw-tag { padding: 2px 8px; border-radius: 999px; font-size: 0.66rem; font-weight: 800; background: rgba(242, 185, 75, 0.14); color: var(--yellow); }
+        .cw-sub { font-size: 0.75rem; color: var(--muted); display: flex; justify-content: space-between; }
+        .cw-acts { display: flex; gap: 6px; margin-top: 2px; }
+        .cw-acts .btn { height: 30px; padding: 0 11px; font-size: 0.74rem; border-radius: 9px; }
+        .cw-bar { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: rgba(255, 255, 255, 0.07); }
+        .cw-bar i { display: block; height: 100%; background: var(--grad); }
+
+        /* COLLAPSIBLE DIAGNOSTICS */
+        details.diag-wrap { padding: 14px 16px; }
+        details.diag-wrap summary {
+            cursor: pointer;
+            font-size: 0.82rem;
+            font-weight: 800;
+            color: var(--muted);
+            list-style: none;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        details.diag-wrap summary::-webkit-details-marker { display: none; }
+        details.diag-wrap[open] summary { color: var(--yellow); margin-bottom: 12px; }
+        .debug-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+        .debug-box h3 { font-size: 0.72rem; font-weight: 800; color: var(--yellow); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 6px; }
+        pre {
+            background: rgba(6, 6, 9, 0.85);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 12px;
+            font-size: 0.74rem;
+            line-height: 1.5;
+            color: #d6d3ce;
+            overflow: auto;
+            max-height: 230px;
+            white-space: pre-wrap;
+            word-break: break-all;
+        }
+        .empty-msg { font-size: 0.84rem; color: var(--muted); padding: 8px 2px; }
+
+        @media (max-width: 1060px) { .bento { grid-template-columns: 1fr; } }
+        @media (max-width: 820px) {
+            .stream-bar { grid-template-columns: 1fr 1fr; }
+            .stream-bar .span-2 { grid-column: 1 / -1; }
+            .debug-grid { grid-template-columns: 1fr; }
+            .vp-vol { display: none; }
+            .vp-controls-wrap { left: 8px; right: 8px; bottom: 8px; padding: 8px 10px 10px; border-radius: 16px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="dim-veil" id="dimVeil" aria-hidden="true"></div>
+
+    <main class="app">
+        <!-- HEADER -->
+        <header class="topbar liquid-glass">
+            <div class="brand">
+                <div class="brand-mark">V</div>
+                <div>VYBE <span>Liquid Player</span></div>
+            </div>
+            <div class="top-pills">
+                <span class="pill" id="statusBadge"><i class="fas fa-circle-dot"></i> Idle</span>
+                <span class="pill" id="resumeBadge" hidden><i class="fas fa-clock-rotate-left"></i> <span>0:00</span></span>
+            </div>
+        </header>
+
+        <!-- EXTRACTOR BAR -->
+        <section class="liquid-glass">
+            <form id="testForm" class="stream-bar">
+                <div class="field span-2">
+                    <label for="workerUrl">Local Extractor / Worker URL</label>
+                    <input type="url" id="workerUrl" value="http://localhost:3001" required>
+                </div>
+                <div class="field">
+                    <label for="mediaType">Type</label>
+                    <select id="mediaType">
+                        <option value="auto" selected>Auto</option>
+                        <option value="movie">Movie</option>
+                        <option value="tv">TV Show</option>
+                    </select>
+                </div>
+                <div class="field">
+                    <label for="mediaId">TMDB / IMDb ID</label>
+                    <input type="text" id="mediaId" value="533535" required>
+                </div>
+                <div class="field" id="seasonWrap" hidden>
+                    <label for="seasonNum">Season</label>
+                    <input type="number" id="seasonNum" value="1" min="1">
+                </div>
+                <div class="field" id="episodeWrap" hidden>
+                    <label for="episodeNum">Ep</label>
+                    <input type="number" id="episodeNum" value="1" min="1">
+                </div>
+                <button type="submit" id="runBtn" class="btn span-2"><i class="fas fa-play"></i> Watch Now</button>
+            </form>
+        </section>
+
+        <!-- MAIN BENTO -->
+        <div class="bento">
+            <div class="cinema-col">
+                <section class="vybe-player" id="vybePlayer" tabindex="0" aria-label="VYBE Liquid Glass Video Player">
+                    <video id="nativeVideo" playsinline crossorigin="anonymous" hidden></video>
+                    <iframe id="embedFrame" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="no-referrer" sandbox="allow-scripts allow-forms allow-presentation allow-same-origin" hidden></iframe>
+
+                    <!-- FLOATING TOP OVERLAY -->
+                    <div class="vp-top" id="vpTop" hidden>
+                        <div class="vp-title-pill"><span class="dot"></span><span id="vpTitleLabel">HD Stream</span></div>
+                        <div class="vp-watermark" aria-hidden="true"><i></i>vybe.site</div>
+                    </div>
+
+                    <!-- CUSTOM SUBTITLE LAYER -->
+                    <div class="vp-sub-layer" id="vpSubLayer" aria-live="polite">
+                        <span class="vp-sub-text" id="vpSubText"></span>
+                    </div>
+
+                    <!-- CINEMA LOADER -->
+                    <div class="vp-loader" id="vpLoader" aria-live="polite">
+                        <div class="vp-logo-ring"><span class="vp-logo-v">V</span></div>
+                        <div class="vp-eq" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+                        <span class="vp-loader-txt" id="vpLoaderTxt">Preparing HD Stream...</span>
+                    </div>
+
+                    <!-- HUD -->
+                    <div class="vp-hud" id="vpHud" aria-live="polite"></div>
+
+                    <!-- PLACEHOLDER -->
+                    <div class="vp-placeholder" id="placeholder">
+                        <i class="fas fa-clapperboard"></i>
+                        <div>Enter any TMDB or IMDb ID above and hit <strong>Watch Now</strong>.</div>
+                    </div>
+
+                    <!-- FLOATING LIQUID GLASS CONTROL DOCK -->
+                    <div class="vp-controls-wrap" id="vpControls" hidden>
+                        <div class="vp-seek-wrap" id="seekWrap">
+                            <div class="vp-seek-track">
+                                <div class="vp-seek-buf" id="seekBuf"></div>
+                                <div class="vp-seek-fill" id="seekFill"></div>
+                            </div>
+                        </div>
+                        <div class="vp-row">
+                            <div class="vp-left">
+                                <button type="button" class="vp-btn" id="btnPlay" aria-label="Play/Pause"><i class="fas fa-play"></i></button>
+                                <button type="button" class="vp-btn" id="btnBack10" title="-10s"><i class="fas fa-rotate-left"></i></button>
+                                <button type="button" class="vp-btn" id="btnFwd10" title="+10s"><i class="fas fa-rotate-right"></i></button>
+                                <button type="button" class="vp-btn" id="btnMute" aria-label="Mute"><i class="fas fa-volume-high"></i></button>
+                                <input type="range" class="vp-vol" id="volSlider" min="0" max="1" step="0.05" value="1" aria-label="Volume">
+                                <span class="vp-time" id="timeDisplay">0:00 / 0:00</span>
+                            </div>
+                            <div class="vp-right">
+                                <!-- SEPARATE SERVER SELECTOR -->
+                                <div class="vp-menu-wrap">
+                                    <button type="button" class="vp-btn" data-menu="menuServer"><i class="fas fa-server"></i><span id="lblServer">Server 1</span></button>
+                                    <div class="vp-menu" id="menuServer"></div>
+                                </div>
+                                <!-- SEPARATE LANGUAGE SELECTOR -->
+                                <div class="vp-menu-wrap">
+                                    <button type="button" class="vp-btn" data-menu="menuLang"><i class="fas fa-language"></i><span id="lblLang">Audio</span></button>
+                                    <div class="vp-menu" id="menuLang"></div>
+                                </div>
+                                <!-- SUBTITLES + STYLE EDITOR -->
+                                <div class="vp-menu-wrap">
+                                    <button type="button" class="vp-btn" data-menu="menuSubs"><i class="fas fa-closed-captioning"></i><span id="lblSubs">Off</span></button>
+                                    <div class="vp-menu" id="menuSubs"></div>
+                                    <div class="vp-menu editor-menu" id="menuSubEditor">
+                                        <div class="vp-menu-head">
+                                            <span class="vp-menu-title">Subtitle Appearance</span>
+                                            <button type="button" class="vp-link-btn" id="btnSubBack">Back</button>
+                                        </div>
+                                        <div class="sub-ed-group">
+                                            <div class="sub-ed-row"><span>Font Size</span><span id="valSubSize">22px</span></div>
+                                            <input type="range" class="sub-ed-range" id="edSubSize" min="14" max="44" step="1" value="22">
+                                        </div>
+                                        <div class="sub-ed-group">
+                                            <div class="sub-ed-row"><span>Text Color</span></div>
+                                            <div class="sub-swatches" id="edSubColors">
+                                                <button type="button" class="sub-swatch" data-color="#ffffff" style="background:#ffffff" aria-label="White"></button>
+                                                <button type="button" class="sub-swatch" data-color="#f2b94b" style="background:#f2b94b" aria-label="VYBE Yellow"></button>
+                                                <button type="button" class="sub-swatch" data-color="#38bdf8" style="background:#38bdf8" aria-label="Cyan"></button>
+                                                <button type="button" class="sub-swatch" data-color="#4ade80" style="background:#4ade80" aria-label="Green"></button>
+                                                <button type="button" class="sub-swatch" data-color="#f472b6" style="background:#f472b6" aria-label="Pink"></button>
+                                            </div>
+                                        </div>
+                                        <div class="sub-ed-group">
+                                            <div class="sub-ed-row"><span>Background Opacity</span><span id="valSubBg">68%</span></div>
+                                            <input type="range" class="sub-ed-range" id="edSubBg" min="0" max="100" step="5" value="68">
+                                        </div>
+                                        <div class="sub-ed-group">
+                                            <div class="sub-ed-row"><span>Vertical Position</span><span id="valSubPos">14%</span></div>
+                                            <input type="range" class="sub-ed-range" id="edSubPos" min="6" max="38" step="2" value="14">
+                                        </div>
+                                        <div class="sub-ed-group">
+                                            <div class="sub-ed-row"><span>Edge Style</span></div>
+                                            <div class="sub-chips" id="edSubEdge">
+                                                <button type="button" class="sub-chip" data-edge="shadow">Drop Shadow</button>
+                                                <button type="button" class="sub-chip" data-edge="outline">Crisp Outline</button>
+                                                <button type="button" class="sub-chip" data-edge="glow">Soft Glow</button>
+                                                <button type="button" class="sub-chip" data-edge="none">None</button>
+                                            </div>
+                                        </div>
+                                        <div class="sub-ed-group">
+                                            <div class="sub-ed-row"><span>Font Family</span></div>
+                                            <div class="sub-chips" id="edSubFont">
+                                                <button type="button" class="sub-chip" data-font="'Plus Jakarta Sans', sans-serif">Modern</button>
+                                                <button type="button" class="sub-chip" data-font="'Bricolage Grotesque', sans-serif">Cinema</button>
+                                                <button type="button" class="sub-chip" data-font="Georgia, serif">Serif</button>
+                                                <button type="button" class="sub-chip" data-font="ui-monospace, monospace">Mono</button>
+                                            </div>
+                                        </div>
+                                        <div class="sub-ed-group">
+                                            <div class="sub-ed-row"><span>Timing Sync</span><span id="valSubDelay">0.00s</span></div>
+                                            <div class="sub-sync-bar">
+                                                <button type="button" id="btnDelayMinus">-0.25s</button>
+                                                <button type="button" id="btnDelayReset">0s</button>
+                                                <button type="button" id="btnDelayPlus">+0.25s</button>
+                                            </div>
+                                        </div>
+                                        <button type="button" class="vp-opt" id="btnSubReset" style="justify-content:center;color:var(--yellow);">Reset Subtitle Style</button>
+                                    </div>
+                                </div>
+                                <div class="vp-menu-wrap">
+                                    <button type="button" class="vp-btn" data-menu="menuQuality"><i class="fas fa-sliders"></i><span id="lblQuality">Auto</span></button>
+                                    <div class="vp-menu" id="menuQuality"></div>
+                                </div>
+                                <div class="vp-menu-wrap">
+                                    <button type="button" class="vp-btn" data-menu="menuSpeed"><span id="lblSpeed">1x</span></button>
+                                    <div class="vp-menu" id="menuSpeed"></div>
+                                </div>
+                                <button type="button" class="vp-btn" id="btnPip" title="Picture-in-Picture"><i class="fas fa-clone"></i></button>
+                                <button type="button" class="vp-btn" id="btnFs" aria-label="Fullscreen"><i class="fas fa-expand"></i></button>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- DECK -->
+                <div class="deck liquid-glass">
+                    <div class="stepper">
+                        <button type="button" class="step-btn" id="btnPrevEp" title="Previous Episode" disabled><i class="fas fa-backward-step"></i></button>
+                        <span class="step-lbl" id="deckLabel">Movie</span>
+                        <button type="button" class="step-btn" id="btnNextEp" title="Next Episode" disabled><i class="fas fa-forward-step"></i></button>
+                    </div>
+                    <div class="deck-actions">
+                        <button type="button" class="btn btn-glass" id="btnLights"><i class="fas fa-moon"></i> Lights Off</button>
+                        <button type="button" class="btn btn-glass" id="btnSaveStamp"><i class="fas fa-bookmark"></i> Save Stamp</button>
+                        <button type="button" class="btn btn-glass" id="btnForceFresh"><i class="fas fa-rotate"></i> Fresh Extract</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- EPISODES DRAWER -->
+            <aside class="ep-panel liquid-glass" aria-label="Seasons and Episodes">
+                <div class="ep-head">
+                    <h2 id="epPanelTitle">Episodes</h2>
+                    <div class="ep-tools">
+                        <select id="seasonDropdown" class="season-select" aria-label="Select Season" hidden></select>
+                        <button type="button" class="icon-btn" id="btnEpView" title="Toggle Grid / List"><i class="fas fa-grip"></i></button>
+                    </div>
+                </div>
+                <div class="ep-list" id="epList"></div>
+            </aside>
+        </div>
+
+        <!-- CONTINUE WATCHING -->
+        <section class="cw-panel liquid-glass" aria-label="Continue Watching">
+            <div class="section-head">
+                <h2><i class="fas fa-clock-rotate-left"></i> Continue Watching &amp; Test Record</h2>
+                <button type="button" class="btn btn-glass" id="btnClearHistory" style="height:32px;padding:0 12px;font-size:0.74rem;">Clear All</button>
+            </div>
+            <div class="cw-grid" id="cwGrid"></div>
+        </section>
+
+        <!-- COLLAPSIBLE DIAGNOSTICS -->
+        <details class="diag-wrap liquid-glass">
+            <summary><span><i class="fas fa-terminal"></i> Developer Diagnostics &amp; JSON Response</span><i class="fas fa-chevron-down"></i></summary>
+            <div class="debug-grid">
+                <div class="debug-box">
+                    <h3>Extractor JSON</h3>
+                    <pre id="jsonOutput">Waiting for request...</pre>
+                </div>
+                <div class="debug-box">
+                    <h3>Playback Log</h3>
+                    <pre id="logOutput">Ready.</pre>
+                </div>
+            </div>
+        </details>
+    </main>
+
+    <script>
+        "use strict";
+
+        const HIST_KEY = "vybe_test_history_v1";
+        const SUB_STYLE_KEY = "vybe_sub_style_v1";
+        const DEFAULT_SUB_STYLE = {
+            size: 22,
+            color: "#ffffff",
+            bgOpacity: 68,
+            pos: 14,
+            edge: "shadow",
+            font: "'Plus Jakarta Sans', sans-serif",
+            delay: 0,
+        };
+
+        const KNOWN_LANG_RE = /\b(hindi|english|tamil|telugu|malayalam|kannada|punjabi|bengali|arabic|french|spanish|korean|japanese|chinese|german|portuguese|russian|italian|turkish|indonesian)\b/i;
+
+        const $ = (id) => document.getElementById(id);
+        const playerEl = $("vybePlayer"), video = $("nativeVideo"), embedFrame = $("embedFrame");
+        const vpTop = $("vpTop"), controlsEl = $("vpControls"), loaderEl = $("vpLoader"), loaderTxt = $("vpLoaderTxt");
+        const placeholderEl = $("placeholder"), hudEl = $("vpHud"), statusBadge = $("statusBadge");
+        const resumeBadge = $("resumeBadge"), subLayer = $("vpSubLayer"), subTextEl = $("vpSubText");
+        const jsonOutput = $("jsonOutput"), logOutput = $("logOutput");
+
+        let hlsInstance = null, dashInstance = null, currentData = null;
+        let langGroups = new Map(), activeLang = "Original", activeServerIdx = 0;
+        let hideTimer = null, hudTimer = null, clickTimer = null, activeSubIdx = -1, lastSaveTs = 0;
+        let activeCuesCache = [];
+        let subStyle = { ...DEFAULT_SUB_STYLE };
+
+        const state = {
+            id: "533535",
+            mediaType: "movie",
+            season: 1,
+            episode: 1,
+            totalSeasons: 5,
+            epsPerSeason: 12,
+        };
+
+        const savedUrl = localStorage.getItem("vybe_test_worker_url");
+        if (savedUrl) $("workerUrl").value = savedUrl;
+
+        try {
+            const savedStyle = JSON.parse(localStorage.getItem(SUB_STYLE_KEY) || "null");
+            if (savedStyle) subStyle = { ...DEFAULT_SUB_STYLE, ...savedStyle };
+        } catch {}
+
+        const qs = new URLSearchParams(location.search);
+        if (qs.get("id")) $("mediaId").value = qs.get("id");
+        if (qs.get("type")) $("mediaType").value = qs.get("type").toLowerCase().startsWith("t") ? "tv" : "movie";
+
+        // Helpers
+        const readHistory = () => { try { return JSON.parse(localStorage.getItem(HIST_KEY)) || {}; } catch { return {}; } };
+        const writeHistory = (m) => { try { localStorage.setItem(HIST_KEY, JSON.stringify(m)); } catch {} };
+
+        const log = (msg) => {
+            logOutput.textContent += `\n[${new Date().toLocaleTimeString()}] ${msg}`;
+            logOutput.scrollTop = logOutput.scrollHeight;
+        };
+
+        const setLoading = (on, text = "Preparing HD Stream...") => {
+            if (text) loaderTxt.textContent = text;
+            loaderEl.classList.toggle("active", Boolean(on));
+        };
+
+        const fmtTime = (s) => {
+            const t = Math.max(0, Math.floor(s || 0));
+            const h = Math.floor(t / 3600), m = Math.floor((t % 3600) / 60), sec = t % 60;
+            return h ? `${h}:${String(m).padStart(2, "0")}:${String(sec).padStart(2, "0")}` : `${m}:${String(sec).padStart(2, "0")}`;
+        };
+
+        const formatLang = (code, fallback = "") => {
+            const c = String(code || "").trim().toLowerCase().split("-")[0];
+            if (!c || c === "und" || c === "unknown") return fallback;
+            try { return new Intl.DisplayNames(["en"], { type: "language" }).of(c) || c.toUpperCase(); }
+            catch { return c.toUpperCase(); }
+        };
+
+        const showHud = (icon, text, side = "") => {
+            hudEl.className = `vp-hud ${side} show`.trim();
+            hudEl.innerHTML = `<i class="fas ${icon}"></i><span>${text}</span>`;
+            clearTimeout(hudTimer);
+            hudTimer = setTimeout(() => hudEl.classList.remove("show"), 800);
+        };
+
+        const setStatus = (text, cls = "") => {
+            statusBadge.innerHTML = `<i class="fas fa-circle-dot"></i> ${text}`;
+            statusBadge.className = `pill ${cls}`.trim();
+        };
+
+        const closeMenus = () => document.querySelectorAll(".vp-menu.open").forEach((m) => m.classList.remove("open"));
+
+        // GROUP SERVERS BY LANGUAGE (SEPARATE LANGUAGE & SERVER MENUS)
+        function detectServerLanguage(srv) {
+            const fromCode = formatLang(srv.lang, "");
+            if (fromCode) return fromCode;
+            const match = String(srv.name || "").match(KNOWN_LANG_RE);
+            if (match) return match[1].charAt(0).toUpperCase() + match[1].slice(1).toLowerCase();
+            return "Original";
+        }
+
+        function buildLanguageGroups(servers = []) {
+            const groups = new Map();
+            servers.forEach((srv, idx) => {
+                const lang = detectServerLanguage(srv);
+                if (!groups.has(lang)) groups.set(lang, []);
+                const list = groups.get(lang);
+                const rawName = String(srv.name || "").trim();
+                const isGenericLangName = !rawName || new RegExp(`^${lang}(\\s*\\(\\d+\\))?$`, "i").test(rawName) || /^audio\s*\d+$/i.test(rawName);
+                const serverLabel = isGenericLangName ? `Server ${list.length + 1}` : rawName;
+                list.push({ srv, idx, lang, serverLabel });
+            });
+            return groups;
+        }
+
+        function renderLanguageMenu(inStreamTracks = [], onSelectInStream = null) {
+            const items = [];
+            if (langGroups.size > 1) {
+                for (const [lang, list] of langGroups.entries()) {
+                    items.push({
+                        kind: "group",
+                        lang,
+                        label: lang,
+                        tag: list.length > 1 ? `${list.length} Servers` : list[0].srv.type.toUpperCase(),
+                        active: lang === activeLang,
+                    });
+                }
+            } else if (inStreamTracks.length > 0) {
+                inStreamTracks.forEach((t) => items.push({ ...t, kind: "track" }));
+            } else {
+                items.push({ kind: "group", lang: activeLang, label: activeLang, tag: "", active: true });
+            }
+
+            const activeItem = items.find((x) => x.active) || items[0];
+            $("lblLang").textContent = (activeItem?.label || "Audio").slice(0, 12);
+
+            renderMenu($("menuLang"), "Language", items, (item) => {
+                if (item.kind === "group" && item.lang !== activeLang) {
+                    const targetGroup = langGroups.get(item.lang);
+                    if (targetGroup?.length) {
+                        loadServerByIndex(targetGroup[0].idx, video.currentTime || 0);
+                        showHud("fa-language", item.lang);
+                    }
+                } else if (item.kind === "track" && onSelectInStream) {
+                    onSelectInStream(item);
+                    showHud("fa-language", item.label);
+                }
+            });
+        }
+
+        function renderServerMenu() {
+            const list = langGroups.get(activeLang) || [];
+            const items = list.map((entry) => ({
+                idx: entry.idx,
+                label: entry.serverLabel,
+                tag: entry.srv.type.toUpperCase(),
+                active: entry.idx === activeServerIdx,
+            }));
+
+            const activeEntry = items.find((x) => x.active) || items[0];
+            $("lblServer").textContent = (activeEntry?.label || "Server 1").slice(0, 12);
+
+            renderMenu($("menuServer"), `${activeLang} Servers`, items, (item) => {
+                if (item.idx !== activeServerIdx) {
+                    loadServerByIndex(item.idx, video.currentTime || 0);
+                    showHud("fa-server", item.label);
+                }
+            });
+        }
+
+        // SUBTITLE STYLE ENGINE + CUSTOM CUE RENDERER
+        function applySubStyle() {
+            localStorage.setItem(SUB_STYLE_KEY, JSON.stringify(subStyle));
+            subLayer.style.setProperty("--sub-bottom", `${subStyle.pos}%`);
+            subLayer.style.bottom = `${subStyle.pos}%`;
+            subTextEl.style.fontSize = `${subStyle.size}px`;
+            subTextEl.style.color = subStyle.color;
+            subTextEl.style.fontFamily = subStyle.font;
+            subTextEl.style.background = `rgba(8, 8, 12, ${(subStyle.bgOpacity / 100).toFixed(2)})`;
+            subTextEl.style.backdropFilter = subStyle.bgOpacity > 10 ? "blur(10px)" : "none";
+
+            const edges = {
+                shadow: "0 2px 6px rgba(0,0,0,0.95), 0 0 2px rgba(0,0,0,0.9)",
+                outline: "-1.5px -1.5px 0 #000, 1.5px -1.5px 0 #000, -1.5px 1.5px 0 #000, 1.5px 1.5px 0 #000",
+                glow: `0 0 12px ${subStyle.color}88, 0 2px 6px #000`,
+                none: "none",
+            };
+            subTextEl.style.textShadow = edges[subStyle.edge] || edges.shadow;
+
+            $("edSubSize").value = subStyle.size;
+            $("valSubSize").textContent = `${subStyle.size}px`;
+            $("edSubBg").value = subStyle.bgOpacity;
+            $("valSubBg").textContent = `${subStyle.bgOpacity}%`;
+            $("edSubPos").value = subStyle.pos;
+            $("valSubPos").textContent = `${subStyle.pos}%`;
+            $("valSubDelay").textContent = `${subStyle.delay >= 0 ? "+" : ""}${subStyle.delay.toFixed(2)}s`;
+
+            document.querySelectorAll("#edSubColors .sub-swatch").forEach((b) => b.classList.toggle("active", b.dataset.color === subStyle.color));
+            document.querySelectorAll("#edSubEdge .sub-chip").forEach((b) => b.classList.toggle("active", b.dataset.edge === subStyle.edge));
+            document.querySelectorAll("#edSubFont .sub-chip").forEach((b) => b.classList.toggle("active", b.dataset.font === subStyle.font));
+        }
+
+        function parseVttTime(str) {
+            const parts = str.trim().replace(",", ".").split(":").map(Number);
+            if (parts.length === 3) return parts[0] * 3600 + parts[1] * 60 + parts[2];
+            if (parts.length === 2) return parts[0] * 60 + parts[1];
+            return 0;
+        }
+
+        function parseVttText(vtt) {
+            const blocks = String(vtt || "").replace(/\r+/g, "").split(/\n\n+/);
+            const cues = [];
+            for (const b of blocks) {
+                const lines = b.split("\n").map((l) => l.trim()).filter(Boolean);
+                const timeIdx = lines.findIndex((l) => l.includes("-->"));
+                if (timeIdx === -1) continue;
+                const [sStr, eStr] = lines[timeIdx].split("-->").map((x) => x.trim().split(" ")[0]);
+                const text = lines.slice(timeIdx + 1).join("\n").replace(/<[^>]+>/g, "");
+                if (text) cues.push({ start: parseVttTime(sStr), end: parseVttTime(eStr), text });
+            }
+            return cues;
+        }
+
+        function renderActiveSubtitle() {
+            if (activeSubIdx === -1 || !activeCuesCache.length) {
+                subTextEl.textContent = "";
+                return;
+            }
+            const t = (video.currentTime || 0) - (subStyle.delay || 0);
+            const matched = activeCuesCache.filter((c) => t >= c.start && t <= c.end).map((c) => c.text);
+            subTextEl.textContent = matched.join("\n");
+        }
+
+        async function selectSubtitleTrack(idx) {
+            activeSubIdx = idx;
+            activeCuesCache = [];
+            subTextEl.textContent = "";
+
+            const subs = currentData?.subtitles || [];
+            $("lblSubs").textContent = idx === -1 ? "Off" : (subs[idx]?.label?.slice(0, 10) || "On");
+            renderSubtitleMenu();
+
+            if (idx === -1 || !subs[idx]) return;
+
+            try {
+                const res = await fetch(subs[idx].proxyUrl || subs[idx].url);
+                const vtt = await res.text();
+                activeCuesCache = parseVttText(vtt);
+                renderActiveSubtitle();
+                log(`Loaded subtitle: ${subs[idx].label} (${activeCuesCache.length} cues)`);
+            } catch (err) {
+                log(`Subtitle load error: ${err.message}`);
+            }
+        }
+
+        function renderSubtitleMenu() {
+            const subs = currentData?.subtitles || [];
+            const menu = $("menuSubs");
+            menu.innerHTML = `
+                <div class="vp-menu-head">
+                    <span class="vp-menu-title">Subtitles</span>
+                    <button type="button" class="vp-link-btn" id="btnOpenSubEd"><i class="fas fa-sliders"></i> Style</button>
+                </div>
+            `;
+
+            const items = [
+                { idx: -1, label: "Off", active: activeSubIdx === -1 },
+                ...subs.map((s, i) => ({ idx: i, label: s.label, tag: (s.lang || "").toUpperCase(), active: activeSubIdx === i })),
+            ];
+
+            items.forEach((item) => {
+                const btn = document.createElement("button");
+                btn.type = "button";
+                btn.className = `vp-opt ${item.active ? "active" : ""}`;
+                btn.innerHTML = `<span>${item.label}</span>${item.tag ? `<small>${item.tag}</small>` : ""}`;
+                btn.addEventListener("click", (e) => {
+                    e.stopPropagation();
+                    selectSubtitleTrack(item.idx);
+                    showHud("fa-closed-captioning", item.idx === -1 ? "CC Off" : item.label);
+                    closeMenus();
+                });
+                menu.appendChild(btn);
+            });
+
+            menu.querySelector("#btnOpenSubEd").addEventListener("click", (e) => {
+                e.stopPropagation();
+                closeMenus();
+                $("menuSubEditor").classList.add("open");
+                if (!subTextEl.textContent && activeSubIdx === -1) {
+                    subTextEl.textContent = "Sample Subtitle Preview — VYBE";
+                }
+            });
+        }
+
+        // Subtitle Editor Listeners
+        $("menuSubEditor").addEventListener("click", (e) => e.stopPropagation());
+        $("btnSubBack").addEventListener("click", () => { closeMenus(); $("menuSubs").classList.add("open"); renderActiveSubtitle(); });
+        $("edSubSize").addEventListener("input", (e) => { subStyle.size = +e.target.value; applySubStyle(); });
+        $("edSubBg").addEventListener("input", (e) => { subStyle.bgOpacity = +e.target.value; applySubStyle(); });
+        $("edSubPos").addEventListener("input", (e) => { subStyle.pos = +e.target.value; applySubStyle(); });
+        $("edSubColors").addEventListener("click", (e) => { const b = e.target.closest(".sub-swatch"); if (b) { subStyle.color = b.dataset.color; applySubStyle(); } });
+        $("edSubEdge").addEventListener("click", (e) => { const b = e.target.closest(".sub-chip"); if (b) { subStyle.edge = b.dataset.edge; applySubStyle(); } });
+        $("edSubFont").addEventListener("click", (e) => { const b = e.target.closest(".sub-chip"); if (b) { subStyle.font = b.dataset.font; applySubStyle(); } });
+        $("btnDelayMinus").addEventListener("click", () => { subStyle.delay = Number((subStyle.delay - 0.25).toFixed(2)); applySubStyle(); renderActiveSubtitle(); });
+        $("btnDelayPlus").addEventListener("click", () => { subStyle.delay = Number((subStyle.delay + 0.25).toFixed(2)); applySubStyle(); renderActiveSubtitle(); });
+        $("btnDelayReset").addEventListener("click", () => { subStyle.delay = 0; applySubStyle(); renderActiveSubtitle(); });
+        $("btnSubReset").addEventListener("click", () => { subStyle = { ...DEFAULT_SUB_STYLE }; applySubStyle(); renderActiveSubtitle(); });
+
+        // CONTINUE WATCHING
+        function saveProgress(force = false) {
+            if (!state.id || !video.duration || Number.isNaN(video.duration)) return;
+            const now = Date.now();
+            if (!force && now - lastSaveTs < 2500) return;
+            lastSaveTs = now;
+
+            const ct = Math.floor(video.currentTime || 0);
+            const dur = Math.floor(video.duration || 0);
+            if (dur <= 0) return;
+
+            const pct = Math.min(100, Math.max(0, Math.round((ct / dur) * 100)));
+            const ended = pct >= 96;
+            const epKey = state.mediaType === "movie" ? "movie" : `${state.season}-${state.episode}`;
+
+            const map = readHistory();
+            const prev = map[state.id] || {};
+            map[state.id] = {
+                id: state.id,
+                mediaType: state.mediaType,
+                season: state.season,
+                episode: state.episode,
+                currentTime: ct,
+                duration: dur,
+                percent: pct,
+                ended,
+                episodes: { ...(prev.episodes || {}), [epKey]: { currentTime: ct, duration: dur, percent: pct, ended, updatedAt: now } },
+                updatedAt: now,
+            };
+
+            writeHistory(map);
+            resumeBadge.hidden = false;
+            resumeBadge.querySelector("span").textContent = `${fmtTime(ct)} (${pct}%)`;
+            renderEpisodeDrawer();
+            renderContinueWatching();
+        }
+
+        function getSavedTimestamp(id, mediaType, season, episode) {
+            const epKey = mediaType === "movie" ? "movie" : `${season}-${episode}`;
+            const ep = readHistory()[id]?.episodes?.[epKey];
+            if (!ep || ep.ended || ep.currentTime < 5) return 0;
+            if (ep.duration > 0 && ep.duration - ep.currentTime < 15) return 0;
+            return ep.currentTime;
+        }
+
+        function renderContinueWatching() {
+            const grid = $("cwGrid");
+            const items = Object.values(readHistory()).sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+            grid.innerHTML = "";
+            if (!items.length) {
+                grid.innerHTML = `<div class="empty-msg">No watch history yet. Play a movie or episode to record timestamps here.</div>`;
+                return;
+            }
+            const frag = document.createDocumentFragment();
+            items.forEach((item) => {
+                const isTv = item.mediaType === "tv";
+                const card = document.createElement("div");
+                card.className = "cw-card";
+                card.innerHTML = `
+                    <div class="cw-top">
+                        <div class="cw-title">ID: ${item.id}</div>
+                        <span class="cw-tag">${isTv ? `S${item.season} · E${item.episode}` : "MOVIE"}</span>
+                    </div>
+                    <div class="cw-sub">
+                        <span>${fmtTime(item.currentTime)} / ${fmtTime(item.duration)}</span>
+                        <span>${item.ended ? "Watched" : `${item.percent}%`}</span>
+                    </div>
+                    <div class="cw-acts">
+                        <button type="button" class="btn" data-cw-play="${item.id}"><i class="fas fa-play"></i> Resume</button>
+                        <button type="button" class="btn btn-glass" data-cw-del="${item.id}"><i class="fas fa-trash"></i></button>
+                    </div>
+                    <div class="cw-bar"><i style="width:${item.percent || 0}%"></i></div>
+                `;
+                frag.appendChild(card);
+            });
+            grid.appendChild(frag);
+        }
+
+        $("cwGrid").addEventListener("click", (e) => {
+            const playBtn = e.target.closest("[data-cw-play]");
+            if (playBtn) {
+                const item = readHistory()[playBtn.dataset.cwPlay];
+                if (!item) return;
+                $("mediaId").value = item.id;
+                $("mediaType").value = item.mediaType === "tv" ? "tv" : "movie";
+                $("seasonNum").value = item.season || 1;
+                $("episodeNum").value = item.episode || 1;
+                syncFormVisibility();
+                runExtraction(false);
+                return;
+            }
+            const delBtn = e.target.closest("[data-cw-del]");
+            if (delBtn) {
+                const map = readHistory();
+                delete map[delBtn.dataset.cwDel];
+                writeHistory(map);
+                renderContinueWatching();
+                renderEpisodeDrawer();
+            }
+        });
+
+        $("btnClearHistory").addEventListener("click", () => {
+            localStorage.removeItem(HIST_KEY);
+            renderContinueWatching();
+            renderEpisodeDrawer();
+        });
+
+        // EPISODE DRAWER
+        function renderEpisodeDrawer() {
+            const epList = $("epList");
+            const seasonDD = $("seasonDropdown");
+            const isTv = state.mediaType === "tv";
+            const saved = readHistory()[state.id]?.episodes || {};
+
+            $("epPanelTitle").textContent = isTv ? `Season ${state.season}` : "Movie Stream";
+            $("deckLabel").textContent = isTv ? `S${state.season} · E${state.episode}` : "Full Movie";
+            $("vpTitleLabel").textContent = isTv ? `ID ${state.id} · S${state.season} E${state.episode}` : `ID ${state.id} · HD Movie`;
+            $("btnPrevEp").disabled = !isTv || (state.season <= 1 && state.episode <= 1);
+            $("btnNextEp").disabled = !isTv;
+
+            if (!isTv) {
+                seasonDD.hidden = true;
+                const mv = saved["movie"];
+                const pct = mv?.ended ? 100 : (mv?.percent || 0);
+                epList.innerHTML = `
+                    <button type="button" class="ep-row active" data-ep="1">
+                        <div class="ep-num"><i class="fas fa-play"></i></div>
+                        <div class="ep-meta">
+                            <strong>Full Movie (${state.id})</strong>
+                            <span>${mv ? `${fmtTime(mv.currentTime)} / ${fmtTime(mv.duration)} · ${pct}%` : "Ready to stream"}</span>
+                        </div>
+                        <div class="ep-prog"><i style="width:${pct}%"></i></div>
+                    </button>
+                `;
+                return;
+            }
+
+            seasonDD.hidden = false;
+            if (seasonDD.options.length !== state.totalSeasons) {
+                seasonDD.innerHTML = Array.from({ length: state.totalSeasons }, (_, i) => `<option value="${i + 1}">Season ${i + 1}</option>`).join("");
+            }
+            seasonDD.value = String(state.season);
+
+            const frag = document.createDocumentFragment();
+            for (let i = 1; i <= state.epsPerSeason; i++) {
+                const prog = saved[`${state.season}-${i}`];
+                const pct = prog?.ended ? 100 : (prog?.percent || 0);
+                const isAct = i === state.episode;
+                const btn = document.createElement("button");
+                btn.type = "button";
+                btn.className = `ep-row ${isAct ? "active" : ""}`;
+                btn.dataset.ep = String(i);
+                btn.innerHTML = `
+                    <div class="ep-num">${i}</div>
+                    <div class="ep-meta">
+                        <strong>Episode ${i}</strong>
+                        <span>${isAct ? "Playing" : prog?.ended ? "Watched" : pct > 0 ? `${fmtTime(prog.currentTime)} · ${pct}%` : `S${state.season} · E${i}`}</span>
+                    </div>
+                    <div class="ep-prog"><i style="width:${pct}%"></i></div>
+                `;
+                frag.appendChild(btn);
+            }
+            epList.innerHTML = "";
+            epList.appendChild(frag);
+        }
+
+        $("seasonDropdown").addEventListener("change", (e) => {
+            state.season = +e.target.value || 1;
+            state.episode = 1;
+            $("seasonNum").value = state.season;
+            $("episodeNum").value = state.episode;
+            renderEpisodeDrawer();
+            runExtraction(false);
+        });
+        $("epList").addEventListener("click", (e) => {
+            const row = e.target.closest(".ep-row");
+            if (!row || state.mediaType !== "tv") return;
+            state.episode = +row.dataset.ep || 1;
+            $("episodeNum").value = state.episode;
+            renderEpisodeDrawer();
+            runExtraction(false);
+        });
+        $("btnPrevEp").addEventListener("click", () => {
+            if (state.mediaType !== "tv") return;
+            if (state.episode > 1) state.episode--;
+            else if (state.season > 1) { state.season--; state.episode = state.epsPerSeason; }
+            $("seasonNum").value = state.season;
+            $("episodeNum").value = state.episode;
+            renderEpisodeDrawer();
+            runExtraction(false);
+        });
+        $("btnNextEp").addEventListener("click", () => {
+            if (state.mediaType !== "tv") return;
+            if (state.episode < state.epsPerSeason) state.episode++;
+            else { state.season++; state.episode = 1; }
+            $("seasonNum").value = state.season;
+            $("episodeNum").value = state.episode;
+            renderEpisodeDrawer();
+            runExtraction(false);
+        });
+        $("btnEpView").addEventListener("click", (e) => {
+            const grid = $("epList").classList.toggle("grid-mode");
+            e.currentTarget.innerHTML = grid ? '<i class="fas fa-list"></i>' : '<i class="fas fa-grip"></i>';
+        });
+
+        // PLAYER ENGINE
+        function resetPlayer() {
+            if (hlsInstance) { hlsInstance.destroy(); hlsInstance = null; }
+            if (dashInstance) { dashInstance.reset(); dashInstance = null; }
+            video.pause();
+            video.removeAttribute("src");
+            video.load();
+            video.hidden = true;
+            embedFrame.src = "about:blank";
+            embedFrame.hidden = true;
+            vpTop.hidden = true;
+            controlsEl.hidden = true;
+            placeholderEl.hidden = false;
+            subTextEl.textContent = "";
+            activeCuesCache = [];
+            closeMenus();
+        }
+
+        function renderMenu(menuEl, title, items, onSelect) {
+            menuEl.innerHTML = `<div class="vp-menu-head"><span class="vp-menu-title">${title}</span></div>`;
+            if (!items.length) {
+                menuEl.innerHTML += `<div class="vp-opt" style="opacity:.5;pointer-events:none;">None available</div>`;
+                return;
+            }
+            items.forEach((item) => {
+                const btn = document.createElement("button");
+                btn.type = "button";
+                btn.className = `vp-opt ${item.active ? "active" : ""}`;
+                btn.innerHTML = `<span>${item.label}</span>${item.tag ? `<small>${item.tag}</small>` : ""}`;
+                btn.addEventListener("click", (e) => {
+                    e.stopPropagation();
+                    onSelect(item);
+                    closeMenus();
+                });
+                menuEl.appendChild(btn);
+            });
+        }
+
+        function populateSpeedMenu() {
+            const speeds = [0.5, 0.75, 1, 1.25, 1.5, 2];
+            renderMenu(
+                $("menuSpeed"),
+                "Playback Speed",
+                speeds.map((s) => ({ value: s, label: `${s}x`, active: video.playbackRate === s })),
+                (item) => {
+                    video.playbackRate = item.value;
+                    $("lblSpeed").textContent = item.label;
+                    populateSpeedMenu();
+                    showHud("fa-gauge-high", item.label);
+                }
+            );
+        }
+
+        function populateDashTracks() {
+            if (!dashInstance) return;
+            const isV5 = typeof dashInstance.getRepresentationsByType === "function";
+            const reps = isV5 ? (dashInstance.getRepresentationsByType("video") || []) : (dashInstance.getBitrateInfoListFor?.("video") || []);
+
+            const setQuality = (qIdx) => {
+                const isAuto = qIdx === -1;
+                dashInstance.updateSettings({ streaming: { abr: { autoSwitchBitrate: { video: isAuto } } } });
+                if (!isAuto) {
+                    if (isV5 && typeof dashInstance.setRepresentationForTypeByIndex === "function") dashInstance.setRepresentationForTypeByIndex("video", qIdx);
+                    else if (typeof dashInstance.setQualityFor === "function") dashInstance.setQualityFor("video", qIdx);
+                }
+                const picked = reps[qIdx];
+                $("lblQuality").textContent = isAuto ? "Auto" : (picked?.height ? `${picked.height}p` : `Q${qIdx + 1}`);
+                renderMenu(
+                    $("menuQuality"),
+                    "Quality",
+                    [
+                        { idx: -1, label: "Auto", active: isAuto },
+                        ...reps.map((b, i) => {
+                            const kbps = Math.round((b.bandwidth || b.bitrate || 0) / 1000);
+                            return { idx: i, label: b.height ? `${b.height}p` : `${kbps} kbps`, tag: kbps ? `${kbps}k` : "", active: qIdx === i };
+                        }),
+                    ],
+                    (item) => { setQuality(item.idx); showHud("fa-sliders", item.label); }
+                );
+            };
+            setQuality(-1);
+
+            const audios = dashInstance.getTracksFor?.("audio") || [];
+            const curAudio = dashInstance.getCurrentTrackFor?.("audio");
+            const trackItems = audios.map((t, i) => ({
+                track: t,
+                label: t.labels?.[0]?.text || formatLang(t.lang, audios.length > 1 ? `Audio ${i + 1}` : "Original"),
+                tag: t.lang && t.lang !== "und" ? t.lang.toUpperCase() : "",
+                active: t === (curAudio || audios[0]),
+            }));
+            renderLanguageMenu(trackItems, (item) => { dashInstance.setCurrentTrack(item.track); populateDashTracks(); });
+        }
+
+        function populateHlsTracks() {
+            if (!hlsInstance) return;
+            const levels = hlsInstance.levels || [];
+            const setLevel = (lvlIdx) => {
+                hlsInstance.currentLevel = lvlIdx;
+                $("lblQuality").textContent = lvlIdx === -1 ? "Auto" : `${levels[lvlIdx]?.height || ""}p`;
+                renderMenu(
+                    $("menuQuality"),
+                    "Quality",
+                    [
+                        { idx: -1, label: "Auto", active: lvlIdx === -1 },
+                        ...levels.map((l, i) => ({ idx: i, label: l.height ? `${l.height}p` : `Level ${i + 1}`, active: lvlIdx === i })),
+                    ],
+                    (item) => { setLevel(item.idx); showHud("fa-sliders", item.label); }
+                );
+            };
+            setLevel(-1);
+
+            const audios = hlsInstance.audioTracks || [];
+            const curIdx = hlsInstance.audioTrack >= 0 ? hlsInstance.audioTrack : 0;
+            const trackItems = audios.map((t, i) => ({
+                idx: i,
+                label: t.name || formatLang(t.lang, `Audio ${i + 1}`),
+                tag: (t.lang || "").toUpperCase(),
+                active: i === curIdx,
+            }));
+            renderLanguageMenu(trackItems, (item) => { hlsInstance.audioTrack = item.idx; populateHlsTracks(); });
+        }
+
+        function loadServerByIndex(idx, resumeAt = 0) {
+            if (!currentData?.servers?.[idx]) return;
+            activeServerIdx = idx;
+            const srv = currentData.servers[idx];
+            activeLang = detectServerLanguage(srv);
+            const playUrl = srv.proxyUrl || srv.url;
+
+            resetPlayer();
+            placeholderEl.hidden = true;
+            video.hidden = false;
+            vpTop.hidden = false;
+            controlsEl.hidden = false;
+            setLoading(true, resumeAt > 1 ? `Resuming ${activeLang} at ${fmtTime(resumeAt)}...` : `Loading ${activeLang} Stream...`);
+
+            renderLanguageMenu();
+            renderServerMenu();
+            renderSubtitleMenu();
+            populateSpeedMenu();
+
+            let didSeek = false;
+            const applyResume = () => {
+                if (didSeek || resumeAt <= 1) return;
+                if (video.duration && resumeAt < video.duration - 2) {
+                    video.currentTime = resumeAt;
+                    didSeek = true;
+                    showHud("fa-clock-rotate-left", `Resumed ${fmtTime(resumeAt)}`);
+                }
+            };
+
+            if (srv.type === "dash" && window.dashjs) {
+                dashInstance = window.dashjs.MediaPlayer().create();
+                dashInstance.initialize(video, playUrl, true);
+                dashInstance.on(window.dashjs.MediaPlayer.events.STREAM_INITIALIZED, () => { applyResume(); populateDashTracks(); setLoading(false); });
+                dashInstance.on(window.dashjs.MediaPlayer.events.PLAYBACK_METADATA_LOADED, () => { applyResume(); populateDashTracks(); });
+                dashInstance.on(window.dashjs.MediaPlayer.events.ERROR, (ev) => { setLoading(false); log(`DASH error: ${ev?.error?.message || "Playback error"}`); });
+            } else if (srv.type === "hls" && window.Hls && window.Hls.isSupported()) {
+                hlsInstance = new window.Hls({ enableWorker: true });
+                hlsInstance.loadSource(playUrl);
+                hlsInstance.attachMedia(video);
+                hlsInstance.on(window.Hls.Events.MANIFEST_PARSED, () => { applyResume(); populateHlsTracks(); setLoading(false); video.play().catch(() => {}); });
+                hlsInstance.on(window.Hls.Events.ERROR, (_, data) => { if (data.fatal) setLoading(false); log(`HLS error: ${data.details}`); });
+            } else {
+                video.src = playUrl;
+                video.addEventListener("loadedmetadata", () => { applyResume(); setLoading(false); }, { once: true });
+                video.play().catch(() => {});
+            }
+        }
+
+        // CONTROLS & SHORTCUTS
+        const seekBy = (delta) => {
+            if (!video.duration) return;
+            video.currentTime = Math.min(video.duration, Math.max(0, video.currentTime + delta));
+            showHud(delta < 0 ? "fa-backward" : "fa-forward", `${delta > 0 ? "+" : ""}${delta}s`, delta < 0 ? "left" : "right");
+        };
+        const togglePlay = () => {
+            if (video.paused) { video.play().catch(() => {}); showHud("fa-play", "Play"); }
+            else { video.pause(); saveProgress(true); showHud("fa-pause", "Paused"); }
+        };
+        const toggleFullscreen = () => {
+            if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+            else playerEl.requestFullscreen?.().catch(() => {});
+        };
+        const toggleLights = () => {
+            const on = document.body.classList.toggle("lights-off");
+            $("btnLights").classList.toggle("active", on);
+            $("btnLights").innerHTML = `<i class="fas ${on ? "fa-sun" : "fa-moon"}"></i> ${on ? "Lights On" : "Lights Off"}`;
+        };
+
+        video.addEventListener("click", () => {
+            closeMenus();
+            renderActiveSubtitle();
+            clearTimeout(clickTimer);
+            clickTimer = setTimeout(() => togglePlay(), 210);
+        });
+        video.addEventListener("dblclick", (e) => {
+            clearTimeout(clickTimer);
+            const rect = video.getBoundingClientRect();
+            const ratio = (e.clientX - rect.left) / rect.width;
+            if (ratio < 0.33) seekBy(-10);
+            else if (ratio > 0.67) seekBy(10);
+            else toggleFullscreen();
+        });
+
+        $("btnPlay").addEventListener("click", togglePlay);
+        $("btnBack10").addEventListener("click", () => seekBy(-10));
+        $("btnFwd10").addEventListener("click", () => seekBy(10));
+        $("btnFs").addEventListener("click", toggleFullscreen);
+        $("btnLights").addEventListener("click", toggleLights);
+        $("dimVeil").addEventListener("click", () => { if (document.body.classList.contains("lights-off")) toggleLights(); });
+        $("btnPip").addEventListener("click", async () => {
+            try {
+                if (document.pictureInPictureElement) await document.exitPictureInPicture();
+                else if (document.pictureInPictureEnabled && !video.hidden) await video.requestPictureInPicture();
+            } catch {}
+        });
+
+        const syncMuteIcon = () => {
+            $("btnMute").innerHTML = `<i class="fas ${video.muted || video.volume === 0 ? "fa-volume-xmark" : "fa-volume-high"}"></i>`;
+            $("volSlider").value = video.muted ? 0 : video.volume;
+        };
+        $("btnMute").addEventListener("click", () => {
+            video.muted = !video.muted;
+            syncMuteIcon();
+            showHud(video.muted ? "fa-volume-xmark" : "fa-volume-high", video.muted ? "Muted" : `${Math.round(video.volume * 100)}%`);
+        });
+        $("volSlider").addEventListener("input", (e) => {
+            video.volume = +e.target.value;
+            video.muted = video.volume === 0;
+            syncMuteIcon();
+        });
+
+        document.addEventListener("keydown", (e) => {
+            if (video.hidden || e.metaKey || e.ctrlKey || e.altKey || document.activeElement?.matches("input,textarea,select")) return;
+            const k = e.key.toLowerCase();
+            if (k === " " || k === "k") { e.preventDefault(); togglePlay(); }
+            else if (k === "arrowleft" || k === "j") { e.preventDefault(); seekBy(-10); }
+            else if (k === "arrowright" || k === "l") { e.preventDefault(); seekBy(10); }
+            else if (k === "arrowup") { e.preventDefault(); video.muted = false; video.volume = Math.min(1, Number((video.volume + 0.1).toFixed(2))); syncMuteIcon(); showHud("fa-volume-high", `${Math.round(video.volume * 100)}%`); }
+            else if (k === "arrowdown") { e.preventDefault(); video.volume = Math.max(0, Number((video.volume - 0.1).toFixed(2))); video.muted = video.volume === 0; syncMuteIcon(); showHud(video.muted ? "fa-volume-xmark" : "fa-volume-low", `${Math.round(video.volume * 100)}%`); }
+            else if (k === "f") { e.preventDefault(); toggleFullscreen(); }
+            else if (k === "m") { e.preventDefault(); $("btnMute").click(); }
+            else if (k === "l") { e.preventDefault(); toggleLights(); }
+            else if (k === "c" && currentData?.subtitles?.length) {
+                e.preventDefault();
+                selectSubtitleTrack(activeSubIdx === -1 ? 0 : -1);
+                showHud("fa-closed-captioning", activeSubIdx === -1 ? "CC Off" : "CC On");
+            }
+        });
+
+        $("seekWrap").addEventListener("click", (e) => {
+            if (!video.duration) return;
+            const r = e.currentTarget.getBoundingClientRect();
+            video.currentTime = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)) * video.duration;
+            renderActiveSubtitle();
+            saveProgress(true);
+        });
+
+        video.addEventListener("play", () => { $("btnPlay").innerHTML = '<i class="fas fa-pause"></i>'; setLoading(false); });
+        video.addEventListener("pause", () => { $("btnPlay").innerHTML = '<i class="fas fa-play"></i>'; saveProgress(true); });
+        video.addEventListener("waiting", () => setLoading(true, "Buffering..."));
+        video.addEventListener("playing", () => setLoading(false));
+        video.addEventListener("timeupdate", () => {
+            renderActiveSubtitle();
+            if (!video.duration) return;
+            $("seekFill").style.width = `${(video.currentTime / video.duration) * 100}%`;
+            $("timeDisplay").textContent = `${fmtTime(video.currentTime)} / ${fmtTime(video.duration)}`;
+            if (video.buffered.length) {
+                $("seekBuf").style.width = `${(video.buffered.end(video.buffered.length - 1) / video.duration) * 100}%`;
+            }
+            saveProgress(false);
+        });
+
+        window.addEventListener("pagehide", () => saveProgress(true));
+        $("btnSaveStamp").addEventListener("click", () => { saveProgress(true); showHud("fa-bookmark", `Saved ${fmtTime(video.currentTime)}`); });
+        $("btnForceFresh").addEventListener("click", () => runExtraction(true));
+
+        document.querySelectorAll("[data-menu]").forEach((btn) => {
+            btn.addEventListener("click", (e) => {
+                e.stopPropagation();
+                const target = $(btn.dataset.menu);
+                const wasOpen = target.classList.contains("open");
+                closeMenus();
+                if (!wasOpen) target.classList.add("open");
+            });
+        });
+        document.addEventListener("click", () => { closeMenus(); renderActiveSubtitle(); });
+
+        const pokeControls = () => {
+            playerEl.classList.remove("controls-hidden");
+            clearTimeout(hideTimer);
+            if (!video.paused) hideTimer = setTimeout(() => { if (!document.querySelector(".vp-menu.open")) playerEl.classList.add("controls-hidden"); }, 3000);
+        };
+        playerEl.addEventListener("mousemove", pokeControls);
+        playerEl.addEventListener("touchstart", pokeControls, { passive: true });
+
+        function syncFormVisibility() {
+            const isTv = $("mediaType").value === "tv";
+            $("seasonWrap").hidden = !isTv;
+            $("episodeWrap").hidden = !isTv;
+        }
+        $("mediaType").addEventListener("change", syncFormVisibility);
+
+        // EXTRACTION RUNNER
+        async function runExtraction(forceFresh = false) {
+            const base = $("workerUrl").value.trim().replace(/\/+$/, "");
+            const id = $("mediaId").value.trim();
+            const typeVal = $("mediaType").value;
+            const seasonParam = typeVal === "movie" ? "movie" : typeVal === "auto" ? "auto" : ($("seasonNum").value || "1");
+            const episodeParam = typeVal === "tv" ? ($("episodeNum").value || "1") : "1";
+
+            if (!base || !id) return;
+            localStorage.setItem("vybe_test_worker_url", base);
+
+            state.id = id;
+            state.season = typeVal === "tv" ? (+$("seasonNum").value || 1) : 1;
+            state.episode = typeVal === "tv" ? (+$("episodeNum").value || 1) : 1;
+
+            resetPlayer();
+            placeholderEl.hidden = true;
+            setLoading(true, "Extracting HD Streams & Subtitles...");
+            setStatus("Extracting...", "");
+            $("runBtn").disabled = true;
+
+            const endpoint = `${base}/stream-gateway/nxsha/${encodeURIComponent(id)}/${encodeURIComponent(seasonParam)}/${encodeURIComponent(episodeParam)}${forceFresh ? "?fresh=1" : ""}`;
+            log(`GET ${endpoint}`);
+
+            try {
+                const t0 = performance.now();
+                const res = await fetch(endpoint);
+                const data = await res.json();
+                const ms = Math.round(performance.now() - t0);
+                currentData = data;
+                langGroups = buildLanguageGroups(data.servers || []);
+
+                state.mediaType = data.detectedType === "tv" || typeVal === "tv" ? "tv" : "movie";
+                if (typeVal === "auto") {
+                    $("mediaType").value = state.mediaType;
+                    syncFormVisibility();
+                }
+
+                renderEpisodeDrawer();
+                jsonOutput.textContent = JSON.stringify(data, null, 2);
+                log(`HTTP ${res.status} in ${ms}ms | ${langGroups.size} lang(s) | ${data.servers?.length || 0} server(s) | ${data.subtitles?.length || 0} sub(s)${data.cached ? " [CACHED]" : ""}`);
+
+                if (data.mode === "direct" && data.servers?.length) {
+                    setStatus(`NATIVE · ${langGroups.size} LANG · ${data.servers.length} SERVERS`, "direct");
+                    const savedTime = getSavedTimestamp(state.id, state.mediaType, state.season, state.episode);
+                    loadServerByIndex(0, savedTime);
+                } else if (data.target) {
+                    setLoading(false);
+                    setStatus("EMBED FALLBACK", "embed");
+                    embedFrame.hidden = false;
+                    embedFrame.src = data.target;
+                } else {
+                    setLoading(false);
+                    placeholderEl.hidden = false;
+                    setStatus("FAILED", "error");
+                }
+            } catch (err) {
+                setLoading(false);
+                placeholderEl.hidden = false;
+                setStatus("ERROR", "error");
+                log(`Request failed: ${err.message}`);
+            } finally {
+                $("runBtn").disabled = false;
+            }
+        }
+
+        $("testForm").addEventListener("submit", (e) => {
+            e.preventDefault();
+            runExtraction(false);
+        });
+
+        // Init
+        applySubStyle();
+        syncFormVisibility();
+        renderEpisodeDrawer();
+        renderContinueWatching();
+    </script>
+</body>
+</html>
