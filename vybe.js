@@ -6,8 +6,6 @@ export const PROXY = "https://dramakan-tmdb-proxy.zabaazcreations.workers.dev";
 export const API = `${PROXY}/3`;
 export const IMG = `${PROXY}/image/t/p`;
 export const KEY = "hidden_by_proxy";
-
-// Future Custom Logo Hook: paste your logo file path here (e.g. "logo.svg" or "logo.png") to swap everywhere at once
 export const CUSTOM_LOGO = "";
 
 export const FB_CONFIG = {
@@ -69,26 +67,53 @@ export const CATS = [
     ["1990s Classics", "m", "/discover/movie?primary_release_date.gte=1990-01-01&primary_release_date.lte=1999-12-31&sort_by=vote_count.desc", "era m"]
 ];
 
+// Dynamic Chromatic Liquid Glass Engine (Pixel-Matched Displacement + Frost)
+function buildGlassMap(w, h, r, border = 0.08, blur = 10) {
+    const b = Math.min(w, h) * (border * 0.5);
+    const svg = `<svg viewBox="0 0 ${w} ${h}" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="r" x1="100%" y1="0%" x2="0%" y2="0%"><stop offset="0%" stop-color="#000"/><stop offset="100%" stop-color="red"/></linearGradient><linearGradient id="b" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#000"/><stop offset="100%" stop-color="blue"/></linearGradient></defs><rect width="${w}" height="${h}" fill="#000"/><rect width="${w}" height="${h}" rx="${r}" fill="url(#r)"/><rect width="${w}" height="${h}" rx="${r}" fill="url(#b)" style="mix-blend-mode:difference"/><rect x="${b}" y="${b}" width="${Math.max(1, w - b * 2)}" height="${Math.max(1, h - b * 2)}" rx="${r}" fill="hsl(0 0% 50% / 0.93)" style="filter:blur(${blur}px)"/></svg>`;
+    return `data:image/svg+xml,${encodeURIComponent(svg)}`;
+}
+
+function attachLiquidGlass(el, id, { scale = -150, displace = 2.0, border = 0.08, blur = 10 } = {}) {
+    if (!el) return;
+    const ns = "http://www.w3.org/2000/svg";
+    let svg = el.querySelector(`:scope > svg.v-lg-svg[data-lg="${id}"]`);
+    if (!svg) {
+        svg = document.createElementNS(ns, "svg");
+        svg.setAttribute("class", "v-lg-svg");
+        svg.setAttribute("data-lg", id);
+        svg.setAttribute("aria-hidden", "true");
+        svg.innerHTML = `<defs><filter id="${id}" color-interpolation-filters="sRGB"><feImage x="0" y="0" width="100%" height="100%" preserveAspectRatio="none" result="map"/><feDisplacementMap in="SourceGraphic" in2="map" xChannelSelector="R" yChannelSelector="B" scale="${scale}" result="dR"/><feColorMatrix in="dR" type="matrix" values="1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0" result="red"/><feDisplacementMap in="SourceGraphic" in2="map" xChannelSelector="R" yChannelSelector="B" scale="${scale + 10}" result="dG"/><feColorMatrix in="dG" type="matrix" values="0 0 0 0 0 0 1 0 0 0 0 0 0 0 0 0 0 0 1 0" result="green"/><feDisplacementMap in="SourceGraphic" in2="map" xChannelSelector="R" yChannelSelector="B" scale="${scale + 20}" result="dB"/><feColorMatrix in="dB" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 1 0 0 0 0 0 1 0" result="blue"/><feBlend in="red" in2="green" mode="screen" result="rg"/><feBlend in="rg" in2="blue" mode="screen" result="out"/><feGaussianBlur in="out" stdDeviation="${displace}"/></filter></defs>`;
+        el.appendChild(svg);
+    }
+
+    const img = svg.querySelector("feImage");
+    let last = "";
+    const update = () => {
+        const w = Math.round(el.offsetWidth);
+        const h = Math.round(el.offsetHeight);
+        if (!w || !h) return;
+        const r = Math.min(Math.round(parseFloat(getComputedStyle(el).borderTopLeftRadius) || Math.min(w, h) / 2), Math.min(w, h) / 2);
+        const key = `${w}x${h}x${r}`;
+        if (key === last) return;
+        last = key;
+        img.setAttribute("href", buildGlassMap(w, h, r, border, blur));
+    };
+
+    update();
+    new ResizeObserver(update).observe(el);
+}
+
 function renderBrandMark(uid) {
     if (CUSTOM_LOGO) return `<img class="v-custom-logo" src="${CUSTOM_LOGO}" alt="VYBE">`;
-    return `<svg viewBox="0 0 32 32" fill="none" aria-hidden="true">
-        <defs>
-            <linearGradient id="vybeGold-${uid}" x1="4" y1="3" x2="28" y2="29" gradientUnits="userSpaceOnUse">
-                <stop offset="0%" stop-color="#FCE4A0"/>
-                <stop offset="55%" stop-color="#EFAF37"/>
-                <stop offset="100%" stop-color="#D47A14"/>
-            </linearGradient>
-        </defs>
-        <path d="M5.5 6.5L14.2 26.5H17.8L26.5 6.5H22.1L16 21.1L9.9 6.5H5.5Z" fill="url(#vybeGold-${uid})"/>
-        <path d="M13.5 6.5L16 12.6L18.5 6.5H13.5Z" fill="#FAF6EB" fill-opacity="0.92"/>
-    </svg>`;
+    return `<svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><defs><linearGradient id="vybeGold-${uid}" x1="4" y1="3" x2="28" y2="29" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#FCE4A0"/><stop offset="55%" stop-color="#EFAF37"/><stop offset="100%" stop-color="#D47A14"/></linearGradient></defs><path d="M5.5 6.5L14.2 26.5H17.8L26.5 6.5H22.1L16 21.1L9.9 6.5H5.5Z" fill="url(#vybeGold-${uid})"/><path d="M13.5 6.5L16 12.6L18.5 6.5H13.5Z" fill="#FAF6EB" fill-opacity="0.92"/></svg>`;
 }
 
 const PAGES = new Map();
 const HTML_CACHE = new Map();
 
 let fb = null, unsubHist = null, toastT = null, activePage = null, adSeq = 0;
-let navSeq = 0, ghostCleanupT = null;
+let navSeq = 0, ghostCleanupT = null, prevRailTop = null, prevDockLeft = null;
 
 export const slug = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 export const isVip = () =>
@@ -120,7 +145,6 @@ export async function getFb() {
     return (fb = { auth: au.getAuth(app), db: fs.getFirestore(app), au, fs });
 }
 
-// Sandboxed Banner-Only Ad Builder (Zero Popunders)
 const buildSrcdoc = (opts, src) =>
     "<!DOCTYPE html><ht" + "ml><bo" + 'dy style="margin:0;overflow:hidden;background:transparent;display:flex;justify-content:center;align-items:center;">' +
     "<scr" + "ipt>atOptions=" + JSON.stringify(opts) + ";</scr" + "ipt>" +
@@ -162,7 +186,6 @@ export function makeBannerAd() {
     return band;
 }
 
-// My List Toggle (Local + Firebase Sync)
 export async function toggleMyList(btn, title, img, link, id) {
     if (!id) return;
     let list = [], map = {};
@@ -213,13 +236,12 @@ export async function toggleMyList(btn, title, img, link, id) {
     }
 }
 
-// Command Palette Spotlight Search
 let searchFilter = "all", searchRaw = [], searchFocusIdx = -1;
 
-function getRecents() {
+const getRecents = () => {
     try { return JSON.parse(localStorage.getItem("vybe_recent_searches")) || []; }
     catch { return []; }
-}
+};
 
 function saveRecent(term) {
     const clean = term.trim();
@@ -242,7 +264,6 @@ function toggleSearch(open) {
 function renderDefaultSearch(box) {
     const recents = getRecents();
     box.innerHTML = "";
-
     if (recents.length) {
         const lbl = document.createElement("div");
         lbl.className = "v-search-sec";
@@ -315,35 +336,8 @@ function renderSearchResults(box) {
     box.appendChild(frag);
 }
 
-// Persistent Native App Shell
 function mountShell() {
     if (document.getElementById("vybe-rail")) return;
-
-    if (!document.getElementById("vybe-watch-slot-styles")) {
-        const ws = document.createElement("style");
-        ws.id = "vybe-watch-slot-styles";
-        ws.textContent = `
-            .v-rail-item.has-live-stream,
-            .v-dock-item.has-live-stream { position: relative; }
-            .v-live-dot {
-                position: absolute;
-                width: 6px;
-                height: 6px;
-                border-radius: 50%;
-                background: #34d399;
-                box-shadow: 0 0 8px rgba(52, 211, 153, 0.9);
-                pointer-events: none;
-                animation: vLivePulse 1.8s ease-in-out infinite;
-            }
-            .v-rail-item .v-live-dot { top: 8px; right: 8px; }
-            .v-dock-item .v-live-dot { top: 6px; right: calc(50% - 14px); }
-            @keyframes vLivePulse {
-                0%, 100% { transform: scale(1); opacity: 1; }
-                50% { transform: scale(1.3); opacity: 0.65; }
-            }
-        `;
-        document.head.appendChild(ws);
-    }
 
     const glow = document.createElement("div");
     glow.className = "v-glow";
@@ -358,7 +352,7 @@ function mountShell() {
 
     const rail = document.createElement("aside");
     rail.id = "vybe-rail";
-    rail.className = "v-rail v-glass";
+    rail.className = "v-rail";
     rail.setAttribute("aria-label", "App Navigation");
     rail.innerHTML = `
         <a href="index.html" class="v-rail-mark" aria-label="VYBE Home">${renderBrandMark("rail")}</a>
@@ -374,22 +368,19 @@ function mountShell() {
             <a href="feedback.html" class="v-rail-item" data-nav="feedback" data-tip="Feedback"><i class="fa-solid fa-comment-dots"></i></a>
         </nav>`;
 
-    const topbar = document.createElement("header");
+    const topbar = document.createElement("div");
     topbar.id = "vybe-topbar";
     topbar.className = "v-topbar";
+    topbar.setAttribute("role", "region");
+    topbar.setAttribute("aria-label", "Quick Controls");
     topbar.innerHTML = `
-        <a href="index.html" class="v-brand" aria-label="VYBE Home">
-            <span class="v-brand-emblem">${renderBrandMark("top")}</span>
-            <span class="v-brand-word">VYBE</span>
-        </a>
         <button type="button" class="v-cmd-trigger" id="vybeCmdOpen" aria-label="Search VYBE">
             <span class="v-cmd-left"><i class="fas fa-search"></i><span>Search movies, series, anime...</span></span>
             <span class="v-kbd">⌘K</span>
         </button>
         <div class="v-top-actions">
-            <button type="button" class="v-icon-btn v-mobile-search-btn" id="vybeMobileSearchBtn" aria-label="Search"><i class="fas fa-search"></i></button>
-            <a href="filter.html" class="v-icon-btn" title="Filters" aria-label="Filters"><i class="fas fa-sliders-h"></i></a>
-            <a href="login.html" class="v-auth-btn" id="vybeTopAuth"><i class="fa-solid fa-user"></i> Sign In</a>
+            <a href="filter.html" class="v-icon-btn" id="vybeFilterBtn" title="Filters" aria-label="Filters"><i class="fas fa-sliders-h"></i></a>
+            <a href="login.html" class="v-auth-btn" id="vybeTopAuth"><span class="v-auth-inner"><i class="fa-solid fa-user"></i> Sign In</span></a>
         </div>`;
 
     const searchSheet = document.createElement("div");
@@ -451,25 +442,16 @@ function mountShell() {
         <a href="mylist.html" class="v-dock-item" data-dock="mylist"><i class="fa-solid fa-bookmark"></i><span>Saved</span></a>
         <a href="login.html" class="v-dock-item" id="vybeDockAuth" data-dock="profile"><i class="fa-solid fa-user"></i><span>You</span></a>`;
 
-    const fade = document.createElement("div");
-    fade.className = "v-dock-fade";
-    fade.setAttribute("aria-hidden", "true");
-
     document.body.prepend(glow, grain, bar, rail, topbar, searchSheet, toastEl);
-    document.body.append(footer, dock, fade);
+    document.body.append(footer, dock);
 
-    // Topbar Scroll Frost
-    let sTick = false;
-    window.addEventListener("scroll", () => {
-        if (sTick) return;
-        sTick = true;
-        requestAnimationFrame(() => {
-            topbar.classList.toggle("scrolled", window.scrollY > 18);
-            sTick = false;
-        });
-    }, { passive: true });
+    // Chromatic Liquid Glass with Soft Translucent Frost for Legibility
+    attachLiquidGlass(dock, "lg-dock", { scale: -150, displace: 2.2, border: 0.09, blur: 10 });
+    attachLiquidGlass(rail, "lg-rail", { scale: -150, displace: 1.8, border: 0.09, blur: 10 });
+    attachLiquidGlass(document.getElementById("vybeCmdOpen"), "lg-search", { scale: -135, displace: 1.4, border: 0.08, blur: 9 });
+    attachLiquidGlass(document.getElementById("vybeFilterBtn"), "lg-filter", { scale: -100, displace: 1.4, border: 0.12, blur: 8 });
+    attachLiquidGlass(document.getElementById("vybeTopAuth"), "lg-auth", { scale: -110, displace: 1.4, border: 0.1, blur: 8 });
 
-    // Desktop Rail Hover Ghost Tracker
     const railNav = document.getElementById("vybe-rail-nav");
     const railHover = document.getElementById("vybe-rail-hover");
     railNav?.addEventListener("pointermove", (e) => {
@@ -480,21 +462,18 @@ function mountShell() {
     });
     railNav?.addEventListener("pointerleave", () => railHover?.classList.remove("show"));
 
-    // Keep Gliders Snapped Silently on Resize / Orientation Change & Player Mode Changes
     const ro = new ResizeObserver(() => syncGliders(false));
     if (dock) ro.observe(dock);
     if (railNav) ro.observe(railNav);
     window.addEventListener("resize", () => syncGliders(false));
     window.addEventListener("vybe:player-mode", () => syncNav(false));
 
-    // Wire Command Palette Search
     const sInp = document.getElementById("vybe-spotlight-input");
     const sList = document.getElementById("vybe-spotlight-list");
     const sClear = document.getElementById("vybeSearchClear");
     renderDefaultSearch(sList);
 
     document.getElementById("vybeCmdOpen")?.addEventListener("click", () => toggleSearch(true));
-    document.getElementById("vybeMobileSearchBtn")?.addEventListener("click", () => toggleSearch(true));
     document.getElementById("vybeSearchClose")?.addEventListener("click", () => toggleSearch(false));
     searchSheet.addEventListener("click", (e) => { if (e.target === searchSheet) toggleSearch(false); });
 
@@ -538,12 +517,7 @@ function mountShell() {
 
     sList.addEventListener("click", (e) => {
         const rec = e.target.closest("[data-recent-term]");
-        if (rec) {
-            sInp.value = rec.dataset.recentTerm;
-            runSearch();
-            sInp.focus();
-            return;
-        }
+        if (rec) { sInp.value = rec.dataset.recentTerm; runSearch(); sInp.focus(); return; }
         if (e.target.closest(".v-search-row") && sInp.value.trim()) saveRecent(sInp.value);
     });
 
@@ -573,7 +547,6 @@ function mountShell() {
     });
 }
 
-// Route Key + Critically-Damped Silky Glider Sync
 function getRouteKey(href = location.href) {
     const u = new URL(href, location.href);
     const file = (u.pathname.split("/").pop() || "index.html").toLowerCase();
@@ -592,7 +565,6 @@ function syncHomeWatchSlot(key) {
     const pState = window.VybePlayer?.getState?.();
     const isWatchPage = key === "watch";
     const hasMiniWatch = Boolean(pState?.activePlayback && pState?.watchUrl && key !== "home" && !isWatchPage);
-
     const railHome = document.querySelector('.v-rail-item[data-nav="home"]');
     const dockHome = document.querySelector('.v-dock-item[data-dock="home"]');
 
@@ -637,14 +609,25 @@ function syncHomeWatchSlot(key) {
     }
 }
 
+function triggerSquish(el, a, b) {
+    el.classList.remove(a, b);
+    void el.offsetWidth;
+    el.classList.add(a);
+}
+
 function syncGliders(animate = false) {
     const railAct = document.querySelector(".v-rail-item.active");
     const railGlider = document.getElementById("vybe-rail-glider");
     if (railGlider) {
         if (railAct) {
+            const top = railAct.offsetTop;
             if (!animate) railGlider.classList.add("no-anim");
-            railGlider.style.transform = `translate3d(0, ${railAct.offsetTop}px, 0)`;
+            else if (prevRailTop !== null && prevRailTop !== top) {
+                triggerSquish(railGlider, top > prevRailTop ? "squish-d" : "squish-u", top > prevRailTop ? "squish-u" : "squish-d");
+            }
+            railGlider.style.transform = `translate3d(0, ${top}px, 0)`;
             railGlider.classList.add("ready");
+            prevRailTop = top;
             if (!animate) {
                 railGlider.getBoundingClientRect();
                 railGlider.classList.remove("no-anim");
@@ -657,10 +640,15 @@ function syncGliders(animate = false) {
     const dockAct = document.querySelector(".v-dock-item.active");
     const dockPill = document.getElementById("vybe-dock-pill");
     if (dockPill && dockAct && dockAct.offsetWidth > 0) {
+        const left = dockAct.offsetLeft;
         if (!animate) dockPill.classList.add("no-anim");
+        else if (prevDockLeft !== null && prevDockLeft !== left) {
+            triggerSquish(dockPill, left > prevDockLeft ? "squish-r" : "squish-l", left > prevDockLeft ? "squish-l" : "squish-r");
+        }
         dockPill.style.width = `${dockAct.offsetWidth}px`;
-        dockPill.style.transform = `translate3d(${dockAct.offsetLeft}px, 0, 0)`;
+        dockPill.style.transform = `translate3d(${left}px, 0, 0)`;
         dockPill.classList.add("ready");
+        prevDockLeft = left;
         if (!animate) {
             dockPill.getBoundingClientRect();
             dockPill.classList.remove("no-anim");
@@ -672,28 +660,20 @@ function syncNav(animate = false, overrideKey = null) {
     const key = overrideKey || getRouteKey();
     syncHomeWatchSlot(key);
 
-    // Watch highlights in the Home slot on BOTH Mobile Dock and PC Rail
     const dockKey = ["home", "category", "updates", "mylist", "profile"].includes(key) ? key : "home";
     const railKey = ["home", "category", "updates", "mylist", "profile", "feedback"].includes(key)
         ? key
         : (key === "watch" ? "home" : "");
 
-    document.querySelectorAll(".v-rail-item[data-nav]").forEach((el) => {
-        el.classList.toggle("active", el.dataset.nav === railKey);
-    });
-    document.querySelectorAll(".v-dock-item[data-dock]").forEach((el) => {
-        el.classList.toggle("active", el.dataset.dock === dockKey);
-    });
-
+    document.querySelectorAll(".v-rail-item[data-nav]").forEach((el) => el.classList.toggle("active", el.dataset.nav === railKey));
+    document.querySelectorAll(".v-dock-item[data-dock]").forEach((el) => el.classList.toggle("active", el.dataset.dock === dockKey));
     syncGliders(animate);
 }
 
 export function setActiveNav(navKey) {
-    const key = navKey === "home" && getRouteKey() === "watch" ? "watch" : navKey;
-    syncNav(false, key);
+    syncNav(false, navKey === "home" && getRouteKey() === "watch" ? "watch" : navKey);
 }
 
-// Auth, Profile Avatar (Synced across Top Bar + PC Rail + Mobile Dock) & Cloud Watch-History
 function setAvatarUI(profiles) {
     if (!profiles?.length) return;
     const prof = profiles.find((p) => p.id === localStorage.getItem("dramakan_active_profile_id")) || profiles[0];
@@ -707,22 +687,17 @@ function setAvatarUI(profiles) {
     if (topBtn) {
         topBtn.href = "profile.html";
         topBtn.classList.add("avatar-only");
-        topBtn.innerHTML = isEmoji
-            ? `<span class="v-av-emoji">${av}</span>`
-            : `<img class="v-av-img" src="${av}" alt="Profile">`;
+        const inner = topBtn.querySelector(".v-auth-inner") || topBtn;
+        inner.innerHTML = isEmoji ? `<span class="v-av-emoji">${av}</span>` : `<img class="v-av-img" src="${av}" alt="Profile">`;
     }
     if (railBtn) {
         railBtn.href = "profile.html";
         railBtn.dataset.tip = prof.name || "Profile";
-        railBtn.innerHTML = isEmoji
-            ? `<span class="v-rail-av">${av}</span>`
-            : `<img class="v-rail-av" src="${av}" alt="Profile">`;
+        railBtn.innerHTML = isEmoji ? `<span class="v-rail-av">${av}</span>` : `<img class="v-rail-av" src="${av}" alt="Profile">`;
     }
     if (dockBtn) {
         dockBtn.href = "profile.html";
-        dockBtn.innerHTML = isEmoji
-            ? `<span class="dock-av">${av}</span><span>You</span>`
-            : `<img class="dock-av" src="${av}" alt="Profile"><span>You</span>`;
+        dockBtn.innerHTML = isEmoji ? `<span class="dock-av">${av}</span><span>You</span>` : `<img class="dock-av" src="${av}" alt="Profile"><span>You</span>`;
     }
 }
 
@@ -734,7 +709,8 @@ function resetAuthUI() {
     if (topBtn) {
         topBtn.href = "login.html";
         topBtn.classList.remove("avatar-only");
-        topBtn.innerHTML = '<i class="fa-solid fa-user"></i> Sign In';
+        const inner = topBtn.querySelector(".v-auth-inner") || topBtn;
+        inner.innerHTML = '<i class="fa-solid fa-user"></i> Sign In';
     }
     if (railBtn) {
         railBtn.href = "login.html";
@@ -814,7 +790,6 @@ async function initAuth() {
     }
 }
 
-// Fast Cached Page Loader + Background Prefetch
 async function loadPageHtml(href) {
     const key = new URL(href, location.href).pathname;
     if (HTML_CACHE.has(key)) return HTML_CACHE.get(key);
@@ -833,7 +808,6 @@ function prefetchUrl(href) {
     } catch {}
 }
 
-// Single-File Page Registry & Depth Cross-Dissolve Hybrid SPA Router
 function drainQueue() {
     (window.__VYBE_Q__ || []).splice(0).forEach(([name, mod]) => PAGES.set(name, mod));
 }
@@ -842,8 +816,7 @@ async function mountView() {
     drainQueue();
     const view = document.getElementById("vybe-view");
     if (!view) return;
-    const name = view.dataset.page;
-    const mod = PAGES.get(name);
+    const mod = PAGES.get(view.dataset.page);
     if (!mod || activePage === view) return;
     activePage = view;
     await mod.mount?.(view, Vybe);
@@ -895,7 +868,6 @@ export async function navigate(url, push = true) {
         const prevName = curView?.dataset.page;
         const prevScrollY = window.scrollY;
 
-        // Snapshot outgoing view for seamless overlapping cross-dissolve (zero black flash)
         let ghost = null;
         if (curView) {
             ghost = curView.cloneNode(true);
@@ -911,7 +883,6 @@ export async function navigate(url, push = true) {
         if (prevName) PAGES.get(prevName)?.unmount?.();
         activePage = null;
 
-        // Keep outgoing page's CSS alive briefly so ghost dissolves cleanly with full styling
         document.querySelectorAll("style[data-page-style]").forEach((s) => {
             s.removeAttribute("data-page-style");
             s.setAttribute("data-ghost-style", "");
@@ -958,7 +929,6 @@ export async function navigate(url, push = true) {
 }
 
 function bindRouter() {
-    // Prefetch nav tabs on hover / touchstart for zero-latency swaps
     const onPre = (e) => {
         const a = e.target.closest?.("a[href]");
         if (!a || a.target === "_blank" || a.hasAttribute("data-no-spa")) return;
@@ -990,19 +960,6 @@ function bindRouter() {
     window.addEventListener("popstate", () => navigate(location.href, false));
 }
 
-export const Vybe = { PROXY, API, IMG, KEY, CATS, slug, isVip, savedIds, toast, getFb, makeBannerAd, toggleMyList, navigate, boot, setActiveNav };
-window.Vybe = Vybe;
-
-document.addEventListener("DOMContentLoaded", () => {
-    // Seed cache with current page HTML for instant return trips
-    HTML_CACHE.set(location.pathname, document.documentElement.outerHTML);
-    mountShell();
-    bindRouter();
-    syncNav(false);
-    initAuth();
-    mountView();
-initVybeTv();
-});
 async function initNativeNotifications() {
     if (window.__vybeNotifWatcherStarted) return;
     window.__vybeNotifWatcherStarted = true;
@@ -1024,11 +981,7 @@ async function initNativeNotifications() {
 
     try {
         const { auth, db, fs } = await getFb();
-        const q = fs.query(
-            fs.collection(db, "notifications"),
-            fs.orderBy("createdAt", "desc"),
-            fs.limit(10)
-        );
+        const q = fs.query(fs.collection(db, "notifications"), fs.orderBy("createdAt", "desc"), fs.limit(10));
 
         fs.onSnapshot(q, (snap) => {
             const user = auth.currentUser;
@@ -1048,29 +1001,19 @@ async function initNativeNotifications() {
             });
 
             const seen = getSeen();
-            // First launch: remember old posts silently so users don't get spammed
-            if (!Array.isArray(seen)) {
-                saveSeen(docs.map((d) => d.id));
-                return;
-            }
+            if (!Array.isArray(seen)) { saveSeen(docs.map((d) => d.id)); return; }
 
             const seenSet = new Set(seen);
             const fresh = docs.filter((d) => !seenSet.has(d.id));
             if (!fresh.length) return;
 
             saveSeen([...fresh.map((d) => d.id), ...seen]);
-
-            // Clear updates.html 1-hour cache so the new movie loads right away
             localStorage.removeItem("Dramakan_Community_Cache");
             localStorage.removeItem("Dramakan_Community_Time");
 
             const newest = fresh[0];
             if (window.vybeNative?.notify) {
-                window.vybeNative.notify({
-                    title: newest.title,
-                    body: newest.body,
-                    url: newest.url
-                });
+                window.vybeNative.notify({ title: newest.title, body: newest.body, url: newest.url });
             } else {
                 toast(`${newest.title}: ${newest.body}`);
             }
@@ -1078,13 +1021,17 @@ async function initNativeNotifications() {
     } catch {}
 }
 
+export const Vybe = { PROXY, API, IMG, KEY, CATS, slug, isVip, savedIds, toast, getFb, makeBannerAd, toggleMyList, navigate, boot, setActiveNav };
+window.Vybe = Vybe;
+
 document.addEventListener("DOMContentLoaded", () => {
-    // Seed cache with current page HTML for instant return trips
     HTML_CACHE.set(location.pathname, document.documentElement.outerHTML);
     mountShell();
     bindRouter();
     syncNav(false);
+    requestAnimationFrame(() => syncGliders(false));
     initAuth();
     initNativeNotifications();
     mountView();
+    initVybeTv();
 });
