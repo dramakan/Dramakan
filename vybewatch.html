@@ -583,7 +583,7 @@
 
     <script type="module" data-page-script="watch">
         "use strict";
-
+const ENABLE_VYBE_VIDEO_ADS = false; // Flip back to true once Nxsha's video ad is removed
         const DIRECT_VAST = "https://loyal-product.com/d/mLFSzid.GcNSvsZtGyUa/VePmK9tuqZsU_lMk/PbTSc/2/M/zeQw1tMgTFcitGN/zzY/zcN/DpUUynMSQk";
         const HILLTOP_URLS = [
             "//untimely-hello.com/b.XjV/sbdaG_lq0bYIWwcz/ueJmI9YuxZ/U/l/knPaTPcI2vNQDjAg5SMwTIcYtcNvzsYG0kMQD/kZy/M/QQ",
@@ -1155,7 +1155,7 @@
                 pillTimer = setTimeout(() => $("dk-autoplay-pill")?.classList.remove("visible"), 2400);
             };
             const unlockKey = (s, e) => `dk_ep_unlocked_${dramaId}_s${s}_e${e}`;
-            const isUnlocked = (s = currentSeason, e = currentEpisode) => isVipUser || sessionStorage.getItem(unlockKey(s, e)) === "true";
+            const isUnlocked = (s = currentSeason, e = currentEpisode) => !ENABLE_VYBE_VIDEO_ADS || isVipUser || sessionStorage.getItem(unlockKey(s, e)) === "true";
 
             // Auto Landscape Fullscreen (Mobile)
             const isPhone = () => window.matchMedia("(pointer: coarse)").matches || /Android|iPhone|iPod|Mobile/i.test(navigator.userAgent);
@@ -1244,14 +1244,15 @@
             }
 
             const preloadReel = (force = false) => {
-                if (force) reelPreloadP = preloadedReel = null;
-                return (reelPreloadP ||= fetchReelAd().then((res) => {
-                    if (signal.aborted) return res;
-                    preloadedReel = res;
-                    if (res.status === "ready" && res.data?.mediaUrl) { const v = $("dk-reel-video"); if (v) { v.src = res.data.mediaUrl; v.load(); } }
-                    return res;
-                }));
-            };
+    if (!ENABLE_VYBE_VIDEO_ADS) return Promise.resolve({ status: "disabled" });
+    if (force) reelPreloadP = preloadedReel = null;
+    return (reelPreloadP ||= fetchReelAd().then((res) => {
+        if (signal.aborted) return res;
+        preloadedReel = res;
+        if (res.status === "ready" && res.data?.mediaUrl) { const v = $("dk-reel-video"); if (v) { v.src = res.data.mediaUrl; v.load(); } }
+        return res;
+    }));
+};
 
             if (returning) { portal.setLoading(false); $("dk-stream-gate").style.display = "none"; }
             else portal.setLoading(true, "Connecting to VYBE...");
@@ -1606,8 +1607,8 @@
 
                 const stopMidRoll = () => { clearInterval(midRollId); clearInterval(breakTimer); $("dk-break-notice").style.display = "none"; midRollSecs = 0; midRollMarks = []; firedMarks.clear(); };
                 const startMidRoll = (mins) => {
-                    stopMidRoll();
-                    if (isVipUser || !mins || mins <= 60) return;
+    stopMidRoll();
+    if (!ENABLE_VYBE_VIDEO_ADS || isVipUser || !mins || mins <= 60) return;
                     midRollMarks = mins <= 95 ? [1500, 3000] : [1500, 3300, 5100];
                     midRollId = setInterval(() => {
                         if (isVipUser || document.hidden || reelPlaying || reelLock || gate.style.display === "flex" || portal.state.mode !== "docked") return;
@@ -1710,7 +1711,8 @@
                 }
 
                 async function launchReel(mode = "preroll") {
-                    if (reelLock || reelPlaying) return;
+    if (!ENABLE_VYBE_VIDEO_ADS) return finishReel();
+    if (reelLock || reelPlaying) return;
                     portal.setLoading(false); reelLock = true; reelMode = mode;
                     let res = preloadedReel;
                     if (!res) {
@@ -1769,8 +1771,9 @@
                     const s = +season, e = +ep;
                     if (seasonsArr.length > 1 && currentSeason !== s) await renderEpisodeGrid(s);
                     currentSeason = s; currentEpisode = e;
-                    await authReady;
-                    if (signal.aborted) return;
+                    currentSeason = s; currentEpisode = e;
+if (ENABLE_VYBE_VIDEO_ADS) await authReady;
+if (signal.aborted) return;
 
                     const iframe = $("video-player-iframe"), sP = isMovie ? "movie" : s, eP = isMovie ? "1" : e;
                     const sameLive = !forceReload && portal.state.activePlayback && portal.state.dramaId === dramaId && portal.state.season === s && portal.state.episode === e && portal.state.streamTarget;
