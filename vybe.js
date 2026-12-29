@@ -67,7 +67,7 @@ export const CATS = [
     ["1990s Classics", "m", "/discover/movie?primary_release_date.gte=1990-01-01&primary_release_date.lte=1999-12-31&sort_by=vote_count.desc", "era m"]
 ];
 
-// Dynamic Chromatic Liquid Glass Engine (Pixel-Matched Displacement + Frost)
+// Dynamic Chromatic Liquid Glass Engine (Pixel-Matched Displacement + Smooth Resize Debounce)
 function buildGlassMap(w, h, r, border = 0.08, blur = 10) {
     const b = Math.min(w, h) * (border * 0.5);
     const svg = `<svg viewBox="0 0 ${w} ${h}" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="r" x1="100%" y1="0%" x2="0%" y2="0%"><stop offset="0%" stop-color="#000"/><stop offset="100%" stop-color="red"/></linearGradient><linearGradient id="b" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#000"/><stop offset="100%" stop-color="blue"/></linearGradient></defs><rect width="${w}" height="${h}" fill="#000"/><rect width="${w}" height="${h}" rx="${r}" fill="url(#r)"/><rect width="${w}" height="${h}" rx="${r}" fill="url(#b)" style="mix-blend-mode:difference"/><rect x="${b}" y="${b}" width="${Math.max(1, w - b * 2)}" height="${Math.max(1, h - b * 2)}" rx="${r}" fill="hsl(0 0% 50% / 0.93)" style="filter:blur(${blur}px)"/></svg>`;
@@ -88,7 +88,7 @@ function attachLiquidGlass(el, id, { scale = -150, displace = 2.0, border = 0.08
     }
 
     const img = svg.querySelector("feImage");
-    let last = "";
+    let last = "", debounceT = null;
     const update = () => {
         const w = Math.round(el.offsetWidth);
         const h = Math.round(el.offsetHeight);
@@ -101,7 +101,10 @@ function attachLiquidGlass(el, id, { scale = -150, displace = 2.0, border = 0.08
     };
 
     update();
-    new ResizeObserver(update).observe(el);
+    new ResizeObserver(() => {
+        clearTimeout(debounceT);
+        debounceT = setTimeout(update, 140);
+    }).observe(el);
 }
 
 function renderBrandMark(uid) {
@@ -250,6 +253,27 @@ function saveRecent(term) {
     localStorage.setItem("vybe_recent_searches", JSON.stringify(next));
 }
 
+let prevSfLeft = null;
+function syncSearchFilterGlider(animate = false) {
+    const bar = document.getElementById("vybeSearchFilters");
+    const glider = document.getElementById("vybeSfGlider");
+    const act = bar?.querySelector(".v-sf-btn.active");
+    if (!glider || !act || !act.offsetWidth) return;
+    const left = act.offsetLeft;
+    if (!animate) glider.classList.add("no-anim");
+    else if (prevSfLeft !== null && prevSfLeft !== left) {
+        triggerSquish(glider, left > prevSfLeft ? "squish-r" : "squish-l", left > prevSfLeft ? "squish-l" : "squish-r");
+    }
+    glider.style.width = `${act.offsetWidth}px`;
+    glider.style.transform = `translate3d(${left}px, 0, 0)`;
+    glider.classList.add("ready");
+    prevSfLeft = left;
+    if (!animate) {
+        glider.getBoundingClientRect();
+        glider.classList.remove("no-anim");
+    }
+}
+
 function toggleSearch(open) {
     const sheet = document.getElementById("vybe-search-sheet");
     const inp = document.getElementById("vybe-spotlight-input");
@@ -257,9 +281,11 @@ function toggleSearch(open) {
     sheet.classList.toggle("open", open);
     if (open) {
         searchFocusIdx = -1;
+        requestAnimationFrame(() => syncSearchFilterGlider(false));
         setTimeout(() => inp?.focus(), 60);
     }
 }
+
 
 function renderDefaultSearch(box) {
     const recents = getRecents();
@@ -350,12 +376,20 @@ function mountShell() {
     const bar = document.createElement("div");
     bar.id = "vybe-bar";
 
+    const railAura = document.createElement("div");
+    railAura.id = "vybe-rail-aura";
+    railAura.className = "v-rail-aura";
+    railAura.setAttribute("aria-hidden", "true");
+
     const rail = document.createElement("aside");
     rail.id = "vybe-rail";
     rail.className = "v-rail";
     rail.setAttribute("aria-label", "App Navigation");
     rail.innerHTML = `
-        <a href="index.html" class="v-rail-mark" aria-label="VYBE Home">${renderBrandMark("rail")}</a>
+        <a href="index.html" class="v-rail-mark" aria-label="VYBE Home">
+            <span class="v-rail-mark-ico">${renderBrandMark("rail")}</span>
+            <span class="v-rail-brand">VYBE</span>
+        </a>
         <span class="v-rail-sep" aria-hidden="true"></span>
         <nav class="v-rail-nav" id="vybe-rail-nav">
             <div class="v-rail-hover" id="vybe-rail-hover" aria-hidden="true"></div>
@@ -389,27 +423,30 @@ function mountShell() {
     searchSheet.setAttribute("role", "dialog");
     searchSheet.setAttribute("aria-modal", "true");
     searchSheet.setAttribute("aria-label", "Command Search");
-    searchSheet.innerHTML = `
-        <div class="v-search-box">
-            <div class="v-search-head">
+   searchSheet.innerHTML = `
+        <div class="v-search-box" id="vybeSearchBox">
+            <div class="v-search-head" id="vybeSearchHead">
                 <i class="fas fa-search"></i>
                 <input id="vybe-spotlight-input" type="text" inputmode="search" placeholder="Search films, series, anime..." autocomplete="off" spellcheck="false">
                 <button type="button" class="v-search-clear" id="vybeSearchClear" hidden>Clear</button>
                 <button type="button" class="v-search-esc" id="vybeSearchClose" aria-label="Close">ESC</button>
             </div>
-            <div class="v-search-filters" id="vybeSearchFilters" role="tablist" aria-label="Filter results">
-                <button type="button" class="v-sf-btn active" data-sf="all">All</button>
-                <button type="button" class="v-sf-btn" data-sf="movie">Films</button>
-                <button type="button" class="v-sf-btn" data-sf="tv">Series</button>
-            </div>
-            <div class="v-search-list" id="vybe-spotlight-list"></div>
-            <div class="v-search-foot">
-                <div class="v-search-hints">
-                    <span><kbd>↑</kbd><kbd>↓</kbd> Navigate</span>
-                    <span><kbd>↵</kbd> Open</span>
-                    <span><kbd>Esc</kbd> Close</span>
+            <div class="v-search-panel" id="vybeSearchPanel">
+                <div class="v-search-filters" id="vybeSearchFilters" role="tablist" aria-label="Filter results">
+                    <div class="v-sf-glider" id="vybeSfGlider" aria-hidden="true"></div>
+                    <button type="button" class="v-sf-btn active" data-sf="all">All</button>
+                    <button type="button" class="v-sf-btn" data-sf="movie">Films</button>
+                    <button type="button" class="v-sf-btn" data-sf="tv">Series</button>
                 </div>
-                <span>VYBE Spotlight</span>
+                <div class="v-search-list" id="vybe-spotlight-list"></div>
+                <div class="v-search-foot">
+                    <div class="v-search-hints">
+                        <span><kbd>↑</kbd><kbd>↓</kbd> Navigate</span>
+                        <span><kbd>↵</kbd> Open</span>
+                        <span><kbd>Esc</kbd> Close</span>
+                    </div>
+                    <span>VYBE Spotlight</span>
+                </div>
             </div>
         </div>`;
 
@@ -442,15 +479,57 @@ function mountShell() {
         <a href="mylist.html" class="v-dock-item" data-dock="mylist"><i class="fa-solid fa-bookmark"></i><span>Saved</span></a>
         <a href="login.html" class="v-dock-item" id="vybeDockAuth" data-dock="profile"><i class="fa-solid fa-user"></i><span>You</span></a>`;
 
-    document.body.prepend(glow, grain, bar, rail, topbar, searchSheet, toastEl);
+    document.body.prepend(glow, grain, bar, railAura, rail, topbar, searchSheet, toastEl);
     document.body.append(footer, dock);
 
     // Chromatic Liquid Glass with Soft Translucent Frost for Legibility
     attachLiquidGlass(dock, "lg-dock", { scale: -150, displace: 2.2, border: 0.09, blur: 10 });
-    attachLiquidGlass(rail, "lg-rail", { scale: -150, displace: 1.8, border: 0.09, blur: 10 });
+    attachLiquidGlass(rail, "lg-rail", { scale: -145, displace: 1.9, border: 0.09, blur: 10 });
     attachLiquidGlass(document.getElementById("vybeCmdOpen"), "lg-search", { scale: -135, displace: 1.4, border: 0.08, blur: 9 });
     attachLiquidGlass(document.getElementById("vybeFilterBtn"), "lg-filter", { scale: -100, displace: 1.4, border: 0.12, blur: 8 });
     attachLiquidGlass(document.getElementById("vybeTopAuth"), "lg-auth", { scale: -110, displace: 1.4, border: 0.1, blur: 8 });
+    attachLiquidGlass(document.getElementById("vybeSearchHead"), "lg-searchhead", { scale: -135, displace: 1.4, border: 0.08, blur: 9 });
+    attachLiquidGlass(document.getElementById("vybeSearchPanel"), "lg-searchpanel", { scale: -150, displace: 2.0, border: 0.08, blur: 10 });
+const searchBox = document.getElementById("vybeSearchBox");
+    attachLiquidGlass(searchBox, "lg-searchbox", { scale: -115, displace: 2.4, border: 0.055, blur: 10 });
+    let sBoxRaf = 0;
+    searchBox?.addEventListener("pointermove", (e) => {
+        if (sBoxRaf) return;
+        const cx = e.clientX, cy = e.clientY;
+        sBoxRaf = requestAnimationFrame(() => {
+            sBoxRaf = 0;
+            const rect = searchBox.getBoundingClientRect();
+            searchBox.style.setProperty("--sx", `${Math.round(cx - rect.left)}px`);
+            searchBox.style.setProperty("--sy", `${Math.round(cy - rect.top)}px`);
+        });
+    }, { passive: true });
+    // Living Cursor-Tracked Specular Light on PC Sidebar
+    let rRaf = 0;
+    rail.addEventListener("pointermove", (e) => {
+        if (rRaf) return;
+        const cx = e.clientX, cy = e.clientY;
+        rRaf = requestAnimationFrame(() => {
+            rRaf = 0;
+            const rect = rail.getBoundingClientRect();
+            rail.style.setProperty("--rx", `${Math.round(cx - rect.left)}px`);
+            rail.style.setProperty("--ry", `${Math.round(cy - rect.top)}px`);
+        });
+    }, { passive: true });
+    rail.addEventListener("pointerleave", () => {
+        rail.style.setProperty("--rx", "50%");
+        rail.style.setProperty("--ry", "24%");
+    });
+
+    // Subtle Scroll-Reactive Glass Shimmer on PC Sidebar
+    let scRaf = 0;
+    window.addEventListener("scroll", () => {
+        if (scRaf) return;
+        scRaf = requestAnimationFrame(() => {
+            scRaf = 0;
+            const shift = ((window.scrollY % 1200) / 1200) * 18 - 9;
+            rail.style.setProperty("--sp", `${shift.toFixed(1)}%`);
+        });
+    }, { passive: true });
 
     const railNav = document.getElementById("vybe-rail-nav");
     const railHover = document.getElementById("vybe-rail-hover");
@@ -477,11 +556,12 @@ function mountShell() {
     document.getElementById("vybeSearchClose")?.addEventListener("click", () => toggleSearch(false));
     searchSheet.addEventListener("click", (e) => { if (e.target === searchSheet) toggleSearch(false); });
 
-    document.getElementById("vybeSearchFilters")?.addEventListener("click", (e) => {
+   document.getElementById("vybeSearchFilters")?.addEventListener("click", (e) => {
         const b = e.target.closest(".v-sf-btn");
         if (!b || b.dataset.sf === searchFilter) return;
         searchFilter = b.dataset.sf;
         document.querySelectorAll("#vybeSearchFilters .v-sf-btn").forEach((x) => x.classList.toggle("active", x === b));
+        syncSearchFilterGlider(true);
         if (sInp.value.trim()) renderSearchResults(sList);
     });
 
@@ -571,7 +651,7 @@ function syncHomeWatchSlot(key) {
     if (isWatchPage) {
         if (railHome) {
             railHome.href = "index.html";
-            railHome.dataset.tip = "Watching · Home";
+            railHome.dataset.tip = "Watching";
             railHome.classList.add("is-watch-slot");
             railHome.classList.remove("has-live-stream");
             railHome.innerHTML = '<i class="fa-solid fa-circle-play"></i>';
@@ -585,7 +665,7 @@ function syncHomeWatchSlot(key) {
     } else if (hasMiniWatch) {
         if (railHome) {
             railHome.href = pState.watchUrl;
-            railHome.dataset.tip = `Back to ${pState.title || "Watch"}`;
+            railHome.dataset.tip = pState.title || "Now Playing";
             railHome.classList.add("is-watch-slot", "has-live-stream");
             railHome.innerHTML = '<i class="fa-solid fa-circle-play"></i><span class="v-live-dot" aria-hidden="true"></span>';
         }
@@ -618,6 +698,7 @@ function triggerSquish(el, a, b) {
 function syncGliders(animate = false) {
     const railAct = document.querySelector(".v-rail-item.active");
     const railGlider = document.getElementById("vybe-rail-glider");
+    const railAura = document.getElementById("vybe-rail-aura");
     if (railGlider) {
         if (railAct) {
             const top = railAct.offsetTop;
@@ -627,6 +708,11 @@ function syncGliders(animate = false) {
             }
             railGlider.style.transform = `translate3d(0, ${top}px, 0)`;
             railGlider.classList.add("ready");
+            if (railAura) {
+                const navH = railAct.parentElement?.offsetHeight || 300;
+                const pct = Math.round(24 + (top / Math.max(navH, 1)) * 56);
+                railAura.style.setProperty("--aura-y", `${pct}%`);
+            }
             prevRailTop = top;
             if (!animate) {
                 railGlider.getBoundingClientRect();
