@@ -1,3 +1,5 @@
+import { initVybeTv } from "./vybe-tv.js";
+
 "use strict";
 
 export const PROXY = "https://dramakan-tmdb-proxy.zabaazcreations.workers.dev";
@@ -999,6 +1001,7 @@ document.addEventListener("DOMContentLoaded", () => {
     syncNav(false);
     initAuth();
     mountView();
+initVybeTv();
 });
 async function initNativeNotifications() {
     if (window.__vybeNotifWatcherStarted) return;
