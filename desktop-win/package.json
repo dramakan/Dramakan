@@ -1,0 +1,66 @@
+{
+  "name": "vybe-desktop",
+  "version": "1.0.0",
+  "description": "VYBE Desktop App for Windows with Native Notifications & Direct Updater",
+  "main": "main.js",
+  "scripts": {
+    "sync": "node sync-logo.js && node sync-web.js",
+    "start": "node sync-logo.js && node sync-web.js && electron .",
+    "build:win": "node sync-logo.js && node sync-web.js && electron-builder --win --x64"
+  },
+  "devDependencies": {
+    "electron": "^33.2.1",
+    "electron-builder": "^25.1.8",
+    "jimp": "0.22.12"
+  },
+  "build": {
+    "appId": "com.vybe.desktop",
+    "productName": "VYBE",
+    "directories": {
+      "app": ".",
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "shell.html",
+      "offline.html",
+      "desktop-config.json",
+      "site/**/*",
+      "build/icon.png",
+      "build/icon.ico"
+    ],
+    "asar": true,
+    "win": {
+      "icon": "build/icon.ico",
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "VYBE",
+      "installerIcon": "build/icon.ico",
+      "uninstallerIcon": "build/icon.ico",
+      "artifactName": "${productName}-Setup-${version}.${ext}"
+    },
+    "portable": {
+      "artifactName": "${productName}-Portable-${version}.${ext}"
+    }
+  }
+}

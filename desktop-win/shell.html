@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>VYBE</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
+  html, body {
+    width: 100%;
+    height: 100%;
+    background: #09090c;
+    overflow: hidden;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  }
+  .drag-bar {
+    height: 32px;
+    width: 100%;
+    background: #09090c;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 144px 0 10px;
+    -webkit-app-region: drag;
+  }
+  .nav-group, .right-group {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    -webkit-app-region: no-drag;
+  }
+  .nav-btn {
+    width: 24px;
+    height: 22px;
+    border: none;
+    border-radius: 5px;
+    background: transparent;
+    color: rgba(255, 255, 255, 0.38);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background 0.15s ease, color 0.15s ease;
+  }
+  .nav-btn:hover {
+    background: rgba(255, 255, 255, 0.08);
+    color: rgba(255, 255, 255, 0.9);
+  }
+  .nav-btn svg {
+    width: 13px;
+    height: 13px;
+    stroke: currentColor;
+    stroke-width: 2;
+    fill: none;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .update-pill {
+    height: 21px;
+    padding: 0 9px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    background: rgba(255, 255, 255, 0.04);
+    color: rgba(255, 255, 255, 0.52);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    cursor: pointer;
+    transition: all 0.18s ease;
+  }
+  .update-pill:hover {
+    background: rgba(255, 255, 255, 0.1);
+    color: #fff;
+  }
+  .update-pill.available {
+    background: linear-gradient(90deg, #f5a623, #ffbe45);
+    border-color: transparent;
+    color: #09090c;
+    font-weight: 700;
+  }
+  .update-pill.available:hover {
+    filter: brightness(1.08);
+  }
+  .update-pill.busy {
+    border-color: rgba(245, 166, 35, 0.45);
+    color: #f5a623;
+    cursor: wait;
+  }
+  .loading-bg {
+    height: calc(100vh - 32px);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    color: rgba(255, 255, 255, 0.45);
+    font-size: 13px;
+  }
+  .brand {
+    font-size: 24px;
+    font-weight: 800;
+    letter-spacing: 0.18em;
+    color: #f5a623;
+  }
+</style>
+</head>
+<body>
+  <div class="drag-bar">
+    <div class="nav-group">
+      <button class="nav-btn" title="Back (Alt+Left)" onclick="window.vybeShell && window.vybeShell.back()">
+        <svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"></polyline></svg>
+      </button>
+      <button class="nav-btn" title="Forward (Alt+Right)" onclick="window.vybeShell && window.vybeShell.forward()">
+        <svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"></polyline></svg>
+      </button>
+      <button class="nav-btn" title="Reload (F5)" onclick="window.vybeShell && window.vybeShell.reload()">
+        <svg viewBox="0 0 24 24"><polyline points="23 4 23 10 17 10"></polyline><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path></svg>
+      </button>
+    </div>
+
+    <div class="right-group">
+      <button id="updateBtn" class="update-pill" title="Check for VYBE updates">
+        <span id="updateLabel">Check Update</span>
+      </button>
+      <button class="nav-btn" title="Test Windows Native Notification" onclick="testNotif()">
+        <svg viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>
+      </button>
+    </div>
+  </div>
+  <div class="loading-bg">
+    <div class="brand">VYBE</div>
+    <div>Loading...</div>
+  </div>
+
+<script>
+  const updateBtn = document.getElementById("updateBtn");
+  const updateLabel = document.getElementById("updateLabel");
+  let latestUpdate = null;
+
+  function testNotif() {
+    if (window.vybeNative) {
+      window.vybeNative.notify({
+        title: "VYBE Notifications Active",
+        body: "Native Windows notifications are working! You'll be alerted when updates or episodes drop."
+      });
+    }
+  }
+
+  async function handleUpdateClick() {
+    if (!window.vybeNative) return;
+    if (latestUpdate && latestUpdate.hasUpdate && latestUpdate.downloadUrl) {
+      updateBtn.classList.remove("available");
+      updateBtn.classList.add("busy");
+      updateLabel.textContent = "Downloading 0%...";
+      const res = await window.vybeNative.downloadAndInstallUpdate(latestUpdate.downloadUrl);
+      if (!res || !res.ok) {
+        updateBtn.classList.remove("busy");
+        updateBtn.classList.add("available");
+        updateLabel.textContent = `Retry v${latestUpdate.latestVersion}`;
+      }
+      return;
+    }
+
+    updateBtn.classList.add("busy");
+    updateLabel.textContent = "Checking...";
+    const info = await window.vybeNative.checkUpdate(true);
+    updateBtn.classList.remove("busy");
+    applyUpdateState(info, true);
+  }
+
+  function applyUpdateState(info, manual) {
+    if (!info) {
+      updateLabel.textContent = "Check Update";
+      return;
+    }
+    latestUpdate = info;
+    if (info.hasUpdate) {
+      updateBtn.classList.add("available");
+      updateLabel.textContent = `Update v${info.latestVersion} ↓`;
+      updateBtn.title = info.notes || "Click to download & install the new version";
+    } else if (manual) {
+      updateBtn.classList.remove("available");
+      updateLabel.textContent = `Up to date (v${info.currentVersion})`;
+      setTimeout(() => {
+        if (!latestUpdate || !latestUpdate.hasUpdate) updateLabel.textContent = "Check Update";
+      }, 3000);
+    }
+  }
+
+  updateBtn.addEventListener("click", handleUpdateClick);
+
+  if (window.vybeShell && window.vybeShell.onUpdateStatus) {
+    window.vybeShell.onUpdateStatus((payload) => {
+      if (payload.type === "available") {
+        applyUpdateState(payload.info, false);
+      } else if (payload.type === "progress") {
+        updateBtn.classList.remove("available");
+        updateBtn.classList.add("busy");
+        updateLabel.textContent = `Downloading ${payload.percent}%`;
+      } else if (payload.type === "installing") {
+        updateLabel.textContent = "Launching installer...";
+      }
+    });
+  }
+</script>
+</body>
+</html>

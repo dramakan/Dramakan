@@ -1,0 +1,50 @@
+name: Build VYBE (Windows EXE + Android APK)
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'desktop-win/**'
+      - 'android-apk/**'
+      - 'APP_LOGO.*'
+      - 'app-version.json'
+      - '.github/workflows/build-vybe-all.yml'
+
+jobs:
+  build-windows-exe:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - working-directory: desktop-win
+        run: npm install
+      - working-directory: desktop-win
+        run: npm run build:win
+      - uses: actions/upload-artifact@v4
+        with:
+          name: VYBE-Windows-EXE
+          path: desktop-win/dist/*.exe
+          if-no-files-found: error
+
+  build-android-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+      - working-directory: android-apk
+        run: npm install
+      - working-directory: android-apk
+        run: npm run build:apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: VYBE-Android-APK
+          path: android-apk/dist/VYBE-Android-1.0.0.apk
+          if-no-files-found: error

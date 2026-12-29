@@ -1000,3 +1000,88 @@ document.addEventListener("DOMContentLoaded", () => {
     initAuth();
     mountView();
 });
+async function initNativeNotifications() {
+    if (window.__vybeNotifWatcherStarted) return;
+    window.__vybeNotifWatcherStarted = true;
+
+    const SEEN_KEY = "vybe_seen_notif_ids";
+    const getSeen = () => {
+        try { return JSON.parse(localStorage.getItem(SEEN_KEY) || "null"); }
+        catch { return null; }
+    };
+    const saveSeen = (ids) => {
+        try { localStorage.setItem(SEEN_KEY, JSON.stringify(ids.slice(0, 40))); } catch {}
+    };
+    const toFullUrl = (rawLink = "") => {
+        const s = String(rawLink || "").trim();
+        if (!s) return new URL("updates.html", location.origin).href;
+        if (/^https?:\/\//i.test(s)) return s;
+        return new URL(s.replace(/^watch\.html/i, "vybewatch.html"), location.origin).href;
+    };
+
+    try {
+        const { auth, db, fs } = await getFb();
+        const q = fs.query(
+            fs.collection(db, "notifications"),
+            fs.orderBy("createdAt", "desc"),
+            fs.limit(10)
+        );
+
+        fs.onSnapshot(q, (snap) => {
+            const user = auth.currentUser;
+            const docs = [];
+            snap.forEach((docSnap) => {
+                const d = docSnap.data() || {};
+                const isGlobal = d.target === "all" || d.target === "viewers";
+                const isMine = Boolean(user && (d.target === user.uid || d.target === user.email));
+                if (isGlobal || isMine) {
+                    docs.push({
+                        id: docSnap.id,
+                        title: d.title || "New on VYBE",
+                        body: d.message || d.body || "Tap to open VYBE.",
+                        url: toFullUrl(d.link)
+                    });
+                }
+            });
+
+            const seen = getSeen();
+            // First launch: remember old posts silently so users don't get spammed
+            if (!Array.isArray(seen)) {
+                saveSeen(docs.map((d) => d.id));
+                return;
+            }
+
+            const seenSet = new Set(seen);
+            const fresh = docs.filter((d) => !seenSet.has(d.id));
+            if (!fresh.length) return;
+
+            saveSeen([...fresh.map((d) => d.id), ...seen]);
+
+            // Clear updates.html 1-hour cache so the new movie loads right away
+            localStorage.removeItem("Dramakan_Community_Cache");
+            localStorage.removeItem("Dramakan_Community_Time");
+
+            const newest = fresh[0];
+            if (window.vybeNative?.notify) {
+                window.vybeNative.notify({
+                    title: newest.title,
+                    body: newest.body,
+                    url: newest.url
+                });
+            } else {
+                toast(`${newest.title}: ${newest.body}`);
+            }
+        });
+    } catch {}
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+    // Seed cache with current page HTML for instant return trips
+    HTML_CACHE.set(location.pathname, document.documentElement.outerHTML);
+    mountShell();
+    bindRouter();
+    syncNav(false);
+    initAuth();
+    initNativeNotifications();
+    mountView();
+});
